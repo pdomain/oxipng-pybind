@@ -1,0 +1,292 @@
+{
+  "graph_rule": 1,
+  "sections": {
+    "arch-api-break": {},
+    "arch-crossing": {},
+    "arch-dead-code": {
+      "oxipng/_pyoxipng_compat.py::obj": {
+        "value": 1
+      },
+      "oxipng/_pyoxipng_compat.py::owner": {
+        "value": 1
+      }
+    },
+    "arch-dead-shim": {},
+    "arch-divergent": {},
+    "arch-middle-man": {
+      "oxipng/__init__.py::Deflaters": {
+        "value": 1
+      },
+      "oxipng/__init__.py::StripChunks": {
+        "value": 1
+      }
+    },
+    "arch-passthrough": {
+      "oxipng/__init__.py::<module>": {
+        "value": 6
+      },
+      "scripts/_toml_compat.py::<module>": {
+        "value": 1
+      }
+    },
+    "arch-repeated-literal": {
+      "literal::GITHUB_OUTPUT": {
+        "value": 2
+      }
+    },
+    "arch-shim": {},
+    "arch-single-impl": {},
+    "arch-unstable-interface": {},
+    "arch-unused-dependency": {},
+    "arch-version-pair": {},
+    "boundary-edges": {},
+    "boundary-edges-full": {},
+    "clones": {
+      "oxipng/__init__.py <> oxipng/__init__.py": {
+        "value": 34
+      },
+      "scripts/audit_dependency_overrides.py <> scripts/classify_dependency_refresh.py": {
+        "value": 9
+      },
+      "scripts/audit_github_settings.py <> scripts/update_github_actions.py": {
+        "value": 21
+      },
+      "scripts/generate_third_party_notices.py <> scripts/validate_release_tag.py": {
+        "value": 10
+      }
+    },
+    "edges": {
+      "scripts -> oxipng : oxipng/__init__.py": {
+        "value": 1
+      }
+    },
+    "exceptions": {},
+    "fork-or-upstream": {},
+    "functions": {
+      "src/lib.rs::new_pyoxipng_compat": {
+        "value": 26
+      },
+      "src/lib.rs::parse_filters": {
+        "value": 20
+      },
+      "src/lib.rs::parse_options": {
+        "value": 63
+      },
+      "src/lib.rs::parse_strip": {
+        "value": 19
+      }
+    },
+    "module-capability": {},
+    "module-cluster": {
+      "oxipng::clusters": {
+        "value": 0
+      },
+      "scripts::clusters": {
+        "value": 1
+      },
+      "src::clusters": {
+        "value": 0
+      }
+    },
+    "module-cochange": {},
+    "module-consumer": {},
+    "module-prefixes": {},
+    "module-surface": {
+      "oxipng::export": {
+        "value": 14
+      }
+    },
+    "reimplementation": {
+      "scripts/scan_upstream_surface.py::load_rustdoc_json#json-io": {
+        "value": 1
+      },
+      "scripts/scan_upstream_surface.py::write_outputs#json-io": {
+        "value": 1
+      }
+    },
+    "smell-async": {},
+    "smell-changelog-comment": {},
+    "smell-cognitive-complexity": {
+      "scripts/check_wheel_tags.py::check_wheels": {
+        "value": 1
+      },
+      "scripts/scan_upstream_surface.py::public_items_from_rustdoc_json": {
+        "value": 1
+      },
+      "tests/test_real_pngs.py::<module>": {
+        "value": 1
+      }
+    },
+    "smell-cognitive-complexity-full": {},
+    "smell-commented-out-code": {},
+    "smell-commented-out-code-full": {},
+    "smell-complex-boolean": {},
+    "smell-deep-nesting": {},
+    "smell-doc-signature-mismatch": {},
+    "smell-file-complexity": {
+      "scripts/bump_upstream.py::<module>": {
+        "value": 1
+      },
+      "scripts/classify_dependency_refresh.py::<module>": {
+        "value": 1
+      },
+      "scripts/scan_upstream_surface.py::<module>": {
+        "value": 1
+      },
+      "scripts/update_github_actions.py::<module>": {
+        "value": 1
+      },
+      "scripts/verify_release_artifacts.py::<module>": {
+        "value": 1
+      },
+      "src/lib.rs::<module>": {
+        "value": 1
+      }
+    },
+    "smell-furb": {
+      "scripts/verify_release_version.py::tag_version": {
+        "value": 1
+      }
+    },
+    "smell-hedging-comment": {},
+    "smell-narrating-comment": {},
+    "smell-numbered-name": {},
+    "smell-or-true": {},
+    "smell-perf": {},
+    "smell-placeholder": {},
+    "smell-skipped-test": {},
+    "smell-suppression": {
+      "oxipng/__init__.py::<module>": {
+        "value": 23
+      },
+      "oxipng/__init__.py::_set_signature": {
+        "value": 1
+      },
+      "oxipng/__init__.py::analyze": {
+        "value": 1
+      },
+      "oxipng/__init__.py::optimize": {
+        "value": 1
+      },
+      "oxipng/__init__.py::optimize_from_memory": {
+        "value": 1
+      },
+      "scripts/audit_dependency_overrides.py::<module>": {
+        "value": 1
+      },
+      "scripts/audit_dependency_overrides.py::resolve_probe_lock": {
+        "value": 1
+      },
+      "scripts/audit_github_settings.py::run_gh": {
+        "value": 1
+      },
+      "scripts/bump_upstream.py::crates_io_version_available": {
+        "value": 1
+      },
+      "scripts/bump_upstream.py::ensure_label": {
+        "value": 1
+      },
+      "scripts/bump_upstream.py::find_surface_issue": {
+        "value": 1
+      },
+      "scripts/bump_upstream.py::latest_upstream_version": {
+        "value": 1
+      },
+      "scripts/bump_upstream.py::read_pinned_upstream_version": {
+        "value": 1
+      },
+      "scripts/bump_upstream.py::read_pyproject_version": {
+        "value": 1
+      },
+      "scripts/bump_upstream.py::update_cargo_lock": {
+        "value": 1
+      },
+      "scripts/bump_upstream.py::update_cargo_toml": {
+        "value": 1
+      },
+      "scripts/bump_upstream.py::update_pyproject_toml": {
+        "value": 1
+      },
+      "scripts/bump_upstream.py::update_uv_lock": {
+        "value": 1
+      },
+      "scripts/bump_upstream.py::upsert_surface_issue": {
+        "value": 2
+      },
+      "scripts/classify_dependency_refresh.py::<module>": {
+        "value": 1
+      },
+      "scripts/classify_dependency_refresh.py::cargo_package_reaches_shipped_graph": {
+        "value": 1
+      },
+      "scripts/classify_dependency_refresh.py::run_stdout": {
+        "value": 1
+      },
+      "scripts/generate_third_party_notices.py::<module>": {
+        "value": 1
+      },
+      "scripts/generate_third_party_notices.py::load_cargo_metadata": {
+        "value": 1
+      },
+      "scripts/scan_upstream_surface.py::load_rustdoc_json": {
+        "value": 1
+      },
+      "scripts/smoke_wheel.py::make_pillow_png_bytes": {
+        "value": 1
+      },
+      "scripts/smoke_wheel.py::verify_png_bytes_with_pillow": {
+        "value": 1
+      },
+      "scripts/smoke_wheel.py::verify_png_with_pillow": {
+        "value": 1
+      },
+      "scripts/update_github_actions.py::run_gh": {
+        "value": 1
+      },
+      "scripts/validate_release_tag.py::<module>": {
+        "value": 1
+      },
+      "scripts/validate_release_tag.py::pypi_version_exists": {
+        "value": 2
+      },
+      "scripts/validate_release_tag.py::run_git": {
+        "value": 1
+      },
+      "scripts/verify_release_checks.py::load_runs": {
+        "value": 1
+      },
+      "scripts/verify_release_checks.py::load_workflow_ids": {
+        "value": 1
+      },
+      "scripts/verify_release_version.py::<module>": {
+        "value": 1
+      }
+    },
+    "smell-swallowed-exception": {},
+    "smell-swallowed-exception-full": {},
+    "smell-test-without-assertion": {},
+    "smell-todo-without-owner": {},
+    "smell-too-many-parameters": {
+      "oxipng/__init__.py::analyze": {
+        "value": 1
+      },
+      "oxipng/__init__.py::optimize": {
+        "value": 1
+      },
+      "oxipng/__init__.py::optimize_from_memory": {
+        "value": 1
+      },
+      "src/lib.rs::from_parts": {
+        "value": 1
+      }
+    },
+    "smell-too-many-returns": {
+      "src/lib.rs::parse_filters": {
+        "value": 1
+      }
+    },
+    "smell-vague-name": {},
+    "vendor-or-clean-room": {}
+  },
+  "version": 1
+}

@@ -1,0 +1,51 @@
+[growth]
+mode = "observe"
+dup_min_lines = 8
+source = ["**/*.py", "**/*.rs"]
+tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+generated = []
+vendor = []
+
+[hygiene]
+require_files = ["AGENTS.md"]
+pytest_timeout = true
+max_unpushed_commits = 30
+
+[[module]]
+name = "tests"
+paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
+budget_lines = 6576
+reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."
+
+[[module]]
+name = "oxipng"
+paths = ["oxipng/**"]
+budget_lines = 557
+reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = ["scripts"]
+
+[[module]]
+name = "scripts"
+paths = ["scripts/**"]
+budget_lines = 2818
+reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."
+owns = ""
+capabilities = ["network", "subprocess"]
+consumers = []
+
+[[module]]
+name = "src"
+paths = ["src/**"]
+budget_lines = 1339
+reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."
+owns = ""
+capabilities = []
+consumers = []
+
+[[module]]
+name = "unassigned"
+paths = []
+budget_lines = 4
+reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."

@@ -12,6 +12,8 @@ through PyO3 and maturin. It exposes the `oxipng` Python module, the native
 This repo does not own PNG optimization logic. Keep optimizer behavior in
 upstream `oxipng` unless a plan says otherwise.
 
+Use [AGENTIC-DOCS.md](AGENTIC-DOCS.md) for documentation retrieval, lifecycle, and checks.
+
 ## Agent Index
 
 - **Kind:** process

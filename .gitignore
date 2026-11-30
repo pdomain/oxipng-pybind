@@ -13,3 +13,6 @@ target/
 .worktrees/
 *.egg-info/
 *.pyc
+
+/.docgraph/
+/.agentic-docs/

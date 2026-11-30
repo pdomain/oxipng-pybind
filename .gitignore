@@ -15,4 +15,4 @@ target/
 *.pyc
 
 /.docgraph/
-/.agentic-docs/
+/.agent-practice-docs/

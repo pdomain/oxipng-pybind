@@ -18,8 +18,9 @@ last_verified: 2026-10-25
 
 Use in order; stop when results are found:
 
-1. MCP `agentic_docs_search` / `agentic_docs_neighbors` — preferred (in-session, ranked).
-2. `agentic-docs search` / `agentic-docs neighbors` via Bash — MCP absent, package installed.
+1. MCP `agentic_docs_search` / `agentic_docs_neighbors` when the Agentic Docs server is registered.
+2. `agentic-docs search` / `agentic-docs neighbors` when the Agentic Docs CLI is available.
+   On managed hosts, confirm that `agentic-docs mcp --help` identifies the Agentic Docs server.
 3. `rg` over `docs/` — agentic-docs absent; read each hit's `## Agent Index`.
 
 Empty-result rule: an empty `agentic_docs_search` result is not proof of absence.
@@ -31,14 +32,14 @@ build failure; check `agentic-docs status`.
 Keep tool output compact; load full bodies only when the decision or edit needs
 them. Default ladder:
 
-1. `agentic_docs_search(limit=3, view="compact")` — one targeted query; read
+1. `agentic_docs_search(query="topic", limit=3, view="compact")` — one targeted query; read
    path/title/status/score/caution before any body. `limit=3` is the shared
    default; widen only for inherently broad sweeps.
-2. `agentic_docs_show(body_mode="agent_index+headings")` — orient on the Agent Index and
+2. `agentic_docs_show(path="docs/file.md", body_mode="agent_index+headings")` — orient on the Agent Index and
    section map with no prose body.
-3. `agentic_docs_show(body_mode="section", heading=..., max_chars=4000)` — one named
+3. `agentic_docs_show(path="docs/file.md", body_mode="section", heading=..., max_chars=4000)` — one named
    section under a char cap (or `rg -n` / `sed -n` once the file is known).
-4. `agentic_docs_show(body_mode="full")` only when sectioned context is insufficient.
+4. `agentic_docs_show(path="docs/file.md", body_mode="full")` only when sectioned context is insufficient.
 
 Reindex same-turn after editing indexed docs. This budget never overrides
 required current-state, intent, or governance reads.
@@ -72,6 +73,8 @@ are added:
 - `agentic-docs reindex` — rebuild after writes.
 
 ## Workflow skill routing
+
+Use the skills below from the `agentic-docs` plugin or its source checkout.
 
 - Use `doc-retirer` for retirement, deletion, tombstones, supersession, and
   "what do we keep" decisions. For implemented specs, use its kind=spec profile.

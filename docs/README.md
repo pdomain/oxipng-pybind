@@ -31,7 +31,7 @@ specs, and reports.
 ## Agent context
 
 - [Agent guidance (AGENTS.md)](../AGENTS.md)
-- [Agentic Docs rules (AGENTIC-DOCS.md)](../AGENTIC-DOCS.md)
+- [Agent Practice Docs rules (AGENT-PRACTICE-DOCS.md)](../AGENT-PRACTICE-DOCS.md)
 - [Codex-specific context (CODEX.md)](../CODEX.md)
 
 ## Usage

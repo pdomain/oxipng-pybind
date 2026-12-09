@@ -102,8 +102,31 @@ def latest_release(action: str, *, runner: GhRunner = run_gh) -> ActionRelease:
     return ActionRelease(tag=tag, sha=sha)
 
 
-def latest_stable_rust_toolchain(*, runner: GhRunner = run_gh) -> str:
-    """Return latest stable Rust toolchain version from rust-lang/rust tags."""
+def gh_json_list(endpoint: str, *, runner: GhRunner = run_gh) -> list[dict[str, object]]:
+    """Fetch every page of a GitHub API list endpoint as one list of objects."""
+    result = runner(["gh", "api", "--paginate", "--slurp", endpoint])
+    pages: object = json.loads(result.stdout)
+    if not isinstance(pages, list):
+        raise TypeError(f"{endpoint} did not return a JSON list of pages")
+    items: list[dict[str, object]] = []
+    for page in cast("list[object]", pages):
+        if not isinstance(page, list):
+            raise TypeError(f"{endpoint} did not return a JSON list")
+        items.extend(
+            cast("dict[str, object]", item)
+            for item in cast("list[object]", page)
+            if isinstance(item, dict)
+        )
+    return items
+
+
+def _version_key(version: str) -> tuple[int, ...]:
+    """Return a numeric sort key for a dotted version string."""
+    return tuple(int(part) for part in version.split("."))
+
+
+def latest_stable_rust_release(*, runner: GhRunner = run_gh) -> str:
+    """Return latest stable Rust version from rust-lang/rust releases."""
     release = gh_json("repos/rust-lang/rust/releases/latest", runner=runner)
     tag = release.get("tag_name")
     if not isinstance(tag, str):
@@ -112,6 +135,46 @@ def latest_stable_rust_toolchain(*, runner: GhRunner = run_gh) -> str:
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError(f"unexpected stable Rust release tag: {tag}")
     return version
+
+
+def rust_toolchain_action_versions(major: str, *, runner: GhRunner = run_gh) -> set[str]:
+    """Return exact ``X.Y.Z`` versions that exist as refs in the Rust toolchain action.
+
+    Checks both branches and tags, since ``uses: owner/repo@ref`` accepts either.
+    """
+    versions: set[str] = set()
+    for kind in ("heads", "tags"):
+        refs = gh_json_list(
+            f"repos/{MANAGED_RUST_TOOLCHAIN}/git/matching-refs/{kind}/{major}.", runner=runner
+        )
+        for ref in refs:
+            name = ref.get("ref")
+            if not isinstance(name, str):
+                continue
+            version = name.removeprefix(f"refs/{kind}/")
+            if re.fullmatch(r"\d+\.\d+\.\d+", version):
+                versions.add(version)
+    return versions
+
+
+def latest_stable_rust_toolchain(*, runner: GhRunner = run_gh) -> str:
+    """Return the newest Rust toolchain action ref not newer than stable Rust.
+
+    The action has one ref per Rust version, but it can lag behind a new patch
+    release and it pre-creates refs for future minor releases. So the result is
+    the stable version when the action has a ref for it, otherwise the newest
+    exact version ref below it.
+    """
+    stable = latest_stable_rust_release(runner=runner)
+    major = stable.split(".", 1)[0]
+    available = [
+        version
+        for version in rust_toolchain_action_versions(major, runner=runner)
+        if _version_key(version) <= _version_key(stable)
+    ]
+    if not available:
+        raise ValueError(f"{MANAGED_RUST_TOOLCHAIN} has no exact version ref at or below {stable}")
+    return max(available, key=_version_key)
 
 
 def compute_managed_state(*, runner: GhRunner = run_gh) -> tuple[dict[str, ActionRelease], str]:

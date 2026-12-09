@@ -304,3 +304,140 @@ def test_render_review_report_marks_new_action_without_prior_sha() -> None:
 
     assert "sha:       (new) -> a1b2c3d4" in report
     assert "Updated files:\n  .github/workflows/ci.yml" in report
+
+
+def _rust_toolchain_runner(
+    *, stable_tag: str, heads: list[str], tags: list[str], calls: list[list[str]]
+) -> update_github_actions.GhRunner:
+    """Fake gh runner serving rust-lang releases and dtolnay/rust-toolchain refs."""
+    payloads: dict[str, object] = {
+        "repos/rust-lang/rust/releases/latest": {"tag_name": stable_tag},
+        "repos/dtolnay/rust-toolchain/git/matching-refs/heads/1.": [
+            [
+                {"ref": f"refs/heads/{name}", "object": {"sha": "0" * 40, "type": "commit"}}
+                for name in heads
+            ]
+        ],
+        "repos/dtolnay/rust-toolchain/git/matching-refs/tags/1.": [
+            [
+                {"ref": f"refs/tags/{name}", "object": {"sha": "0" * 40, "type": "commit"}}
+                for name in tags
+            ]
+        ],
+    }
+
+    def runner(command: list[str]) -> subprocess.CompletedProcess[str]:
+        calls.append(command)
+        return completed_json(payloads[command[-1]])
+
+    return runner
+
+
+def test_latest_stable_rust_toolchain_uses_exact_stable_ref_when_it_exists() -> None:
+    """The stable Rust release is used when dtolnay/rust-toolchain has a ref for it."""
+    calls: list[list[str]] = []
+    runner = _rust_toolchain_runner(
+        stable_tag="1.100.1",
+        heads=["1.100", "1.100.0", "1.100.1", "1.101", "1.101.0"],
+        tags=[],
+        calls=calls,
+    )
+
+    assert update_github_actions.latest_stable_rust_toolchain(runner=runner) == "1.100.1"
+    assert calls == [
+        ["gh", "api", "repos/rust-lang/rust/releases/latest"],
+        [
+            "gh",
+            "api",
+            "--paginate",
+            "--slurp",
+            "repos/dtolnay/rust-toolchain/git/matching-refs/heads/1.",
+        ],
+        [
+            "gh",
+            "api",
+            "--paginate",
+            "--slurp",
+            "repos/dtolnay/rust-toolchain/git/matching-refs/tags/1.",
+        ],
+    ]
+
+
+def test_latest_stable_rust_toolchain_falls_back_when_patch_ref_is_missing() -> None:
+    """A patch release with no action ref falls back to the newest existing exact ref.
+
+    dtolnay/rust-toolchain pre-creates branches for future minor releases, so refs
+    newer than the stable Rust release must never be chosen.
+    """
+    runner = _rust_toolchain_runner(
+        stable_tag="1.100.1",
+        heads=["1.99", "1.99.0", "1.99.1", "1.100", "1.100.0", "1.101", "1.101.0", "stable"],
+        tags=[],
+        calls=[],
+    )
+
+    assert update_github_actions.latest_stable_rust_toolchain(runner=runner) == "1.100.0"
+
+
+def test_latest_stable_rust_toolchain_accepts_tag_refs() -> None:
+    """An exact version published only as a tag counts as an existing ref."""
+    runner = _rust_toolchain_runner(
+        stable_tag="1.100.1",
+        heads=["1.100", "1.100.0"],
+        tags=["1.100.1"],
+        calls=[],
+    )
+
+    assert update_github_actions.latest_stable_rust_toolchain(runner=runner) == "1.100.1"
+
+
+def test_latest_stable_rust_toolchain_rejects_when_no_ref_exists() -> None:
+    """No usable action ref at or below the stable release fails before any rewrite."""
+    runner = _rust_toolchain_runner(
+        stable_tag="1.100.1",
+        heads=["1.100", "1.101.0", "master"],
+        tags=["v1"],
+        calls=[],
+    )
+
+    with pytest.raises(ValueError, match=r"no exact version ref at or below 1\.100\.1"):
+        update_github_actions.latest_stable_rust_toolchain(runner=runner)
+
+
+def test_gh_json_list_flattens_pages_and_skips_non_objects() -> None:
+    """Every slurped page is read, and entries that are not objects are dropped."""
+
+    def runner(_command: list[str]) -> subprocess.CompletedProcess[str]:
+        return completed_json([[{"ref": "refs/heads/1.99.0"}, "junk"], [{"ref": 7}]])
+
+    assert update_github_actions.gh_json_list("endpoint", runner=runner) == [
+        {"ref": "refs/heads/1.99.0"},
+        {"ref": 7},
+    ]
+
+
+@pytest.mark.parametrize("payload", [{"message": "Not Found"}, [{"ref": "refs/heads/1.0.0"}]])
+def test_gh_json_list_rejects_non_list_pages(payload: object) -> None:
+    """A body that is not a list of list pages fails instead of looking empty."""
+
+    def runner(_command: list[str]) -> subprocess.CompletedProcess[str]:
+        return completed_json(payload)
+
+    with pytest.raises(TypeError, match="did not return a JSON list"):
+        update_github_actions.gh_json_list("endpoint", runner=runner)
+
+
+def test_rust_toolchain_action_versions_ignores_malformed_refs() -> None:
+    """Branches and tags without an exact X.Y.Z name are not candidates."""
+    calls: list[list[str]] = []
+    runner = _rust_toolchain_runner(
+        stable_tag="1.100.1",
+        heads=["1.99.0", "1.100", "stable"],
+        tags=["v1", "1.98.1"],
+        calls=calls,
+    )
+
+    assert update_github_actions.rust_toolchain_action_versions("1", runner=runner) == {
+        "1.99.0",
+        "1.98.1",
+    }

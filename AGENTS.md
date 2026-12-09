@@ -65,18 +65,6 @@ instead of copying its details.
 This repo does not keep `docs/archive/`. Use Git history for old plans, specs,
 and reports.
 
-## Superpowers Redirect
-
-When a Superpowers skill says to save to one of these paths, save to
-`docs/plans/<file>.md` instead:
-
-- `docs/superpowers/specs/<file>.md`
-- `docs/superpowers/plans/<file>.md`
-- `docs/specs/<file>.md`
-- `docs/plans/<file>.md`
-
-This repo keeps all current Superpowers specs and plans in `docs/plans/`.
-
 <!-- workspace-process:start -->
 
 ## Before Coding
@@ -84,26 +72,18 @@ This repo keeps all current Superpowers specs and plans in `docs/plans/`.
 These workspace defaults apply to coding tasks. User-level settings or direct
 conversation instructions can override them.
 
-1. Invoke relevant Superpowers skills before starting. Use process skills
-   before implementation skills.
-2. Run `git status --short`. Read this file, `CONVENTIONS.md`, and
+1. Run `git status --short`. Read this file, `CONVENTIONS.md`, and
    `CONTRIBUTING.md`.
-3. Check relevant `docs/` folders for plans, specs, decisions, and
+2. Check relevant `docs/` folders for plans, specs, decisions, and
    architecture.
-4. For issue work, confirm the issue is open with
+3. For issue work, confirm the issue is open with
    `gh issue view <N> --repo <owner/repo>` and note its milestone.
-5. Check open PRs and branches for work touching the same area.
-6. Check `.claude/agent-memory/<repo>/feedback_*.md` for corrections that are
-   not yet in `CONVENTIONS.md`.
-7. Use an `Explore` subagent for broad code searches. Dispatch subagents for
+4. Check open PRs and branches for work touching the same area.
+5. Use an `Explore` subagent for broad code searches. Dispatch subagents for
    non-trivial independent work, and run independent agent calls in parallel.
-8. Use the `using-git-worktrees` skill before code changes in the interactive
-   checkout at `/workspaces/ocr-container/<repo>/`. Full-power implementation
-   agents should use `isolation: "worktree"`. Docs agents and the `driver`
-   agent may skip this when directed.
-9. Write a failing test first when behavior changes or the plan calls for TDD.
-10. Before committing, run focused verification plus `make ci AI=1`.
-11. Commit locally only when asked. Do not push without explicit user direction.
+6. Write a failing test first when behavior changes or the plan calls for TDD.
+7. Before committing, run focused verification plus `make ci AI=1`.
+8. Commit locally only when asked. Do not push without explicit user direction.
 
 <!-- workspace-process:end -->
 

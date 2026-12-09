@@ -80,7 +80,7 @@ Use the skills below from the `agent-practice-docs` plugin or its source checkou
   "what do we keep" decisions. For implemented specs, use its kind=spec profile.
 - Use `doc-cleanup` only for mechanical cleanup: formatting, metadata
   normalization, generated detritus, empty folders, or exact duplicates.
-- After any Superpowers verification step: run doc-retirer if a spec was
+- After verifying a change, run doc-retirer if a spec was
   implemented, then context-curator, then `agent-practice-docs check --strict`, then emit a
   postflight manifest.
 
@@ -89,7 +89,6 @@ Use the skills below from the `agent-practice-docs` plugin or its source checkou
 - Preserve user changes. Never move or delete files you did not author this
   session without a git-clean check first.
 - doc-retirer must run in an isolated worktree for write retirements.
-- Invoke required Superpowers skills before task actions.
 - Never promote raw agent memory to instruction without evidence.
 - Every write must pass `agent-practice-docs check --strict` and reindex before it is
   retrievable truth.

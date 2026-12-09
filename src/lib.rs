@@ -226,13 +226,10 @@ fn parse_level(value: &Bound<'_, PyAny>) -> PyResult<u8> {
         .extract()
         .map_err(|_| PyValueError::new_err("level must be an integer from 0 to 6"))?;
 
-    if !(0..=6).contains(&parsed) {
-        return Err(PyValueError::new_err(
-            "level must be between 0 and 6 inclusive",
-        ));
-    }
-
-    Ok(parsed as u8)
+    u8::try_from(parsed)
+        .ok()
+        .filter(|level| *level <= 6)
+        .ok_or_else(|| PyValueError::new_err("level must be between 0 and 6 inclusive"))
 }
 
 fn parse_interlace(value: &Bound<'_, PyAny>) -> PyResult<Option<bool>> {
@@ -338,7 +335,7 @@ fn parse_deflater(
 
     match value_as_string(value, "deflate")?.as_str() {
         "libdeflater" => Ok(preset_deflater),
-        "zopfli" => Ok(oxi::Deflater::Zopfli(Default::default())),
+        "zopfli" => Ok(oxi::Deflater::Zopfli(oxi::ZopfliOptions::default())),
         _ => Err(PyValueError::new_err(
             "deflate must be one of: libdeflater, zopfli",
         )),
@@ -444,153 +441,137 @@ fn parse_filters(value: &Bound<'_, PyAny>) -> PyResult<IndexSet<oxi::FilterStrat
     ))
 }
 
+const DEFAULT_LEVEL: u8 = 2;
+
 fn parse_options(kwargs: Option<&Bound<'_, PyDict>>, mode: ParseMode) -> PyResult<ParsedOptions> {
-    let mut level = 2_u8;
-    let mut interlace = None;
-    let mut strip = None;
-    let mut deflate = None;
-    let mut filters = None;
-    let mut fix_errors = false;
-    let mut force = false;
-    let mut backup = false;
-    let mut preserve_attrs = false;
-    let mut optimize_alpha = None;
-    let mut bit_depth_reduction = None;
-    let mut color_type_reduction = None;
-    let mut palette_reduction = None;
-    let mut grayscale_reduction = None;
-    let mut idat_recoding = None;
-    let mut scale_16 = None;
-    let mut fast_evaluation = None;
-    let mut timeout = None;
-    let mut max_decompressed_size = None;
+    // The preset must exist before other options override it. An invalid level
+    // falls back here and is reported by `apply_option`, so errors still come
+    // out in keyword order.
+    let level = match kwargs {
+        Some(dict) => dict
+            .get_item("level")?
+            .and_then(|value| parse_level(&value).ok())
+            .unwrap_or(DEFAULT_LEVEL),
+        None => DEFAULT_LEVEL,
+    };
+    let mut parsed = ParsedOptions {
+        options: oxi::Options::from_preset(level),
+        backup: false,
+        preserve_attrs: false,
+    };
 
     if let Some(dict) = kwargs {
         for (key, value) in dict.iter() {
             let key: String = key.extract()?;
-
-            match key.as_str() {
-                "level" => level = parse_level(&value)?,
-                "interlace" => {
-                    if !value.is_none() {
-                        interlace = Some(parse_interlace(&value)?);
-                    }
-                }
-                "strip" => {
-                    if !value.is_none() {
-                        strip = Some(parse_strip(&value)?);
-                    }
-                }
-                "deflate" => {
-                    if !value.is_none() {
-                        deflate = Some(value.unbind());
-                    }
-                }
-                "filter" => {
-                    if !value.is_none() {
-                        filters = Some(parse_filters(&value)?);
-                    }
-                }
-                "fix_errors" => fix_errors = parse_bool(&value, "fix_errors")?,
-                "force" => force = parse_bool(&value, "force")?,
-                "backup" if matches!(mode, ParseMode::File) => {
-                    backup = parse_bool(&value, "backup")?;
-                }
-                "preserve_attrs" if matches!(mode, ParseMode::File) => {
-                    preserve_attrs = parse_bool(&value, "preserve_attrs")?;
-                }
-                "optimize_alpha" => {
-                    optimize_alpha = parse_advanced_bool(&value, "optimize_alpha")?;
-                }
-                "bit_depth_reduction" => {
-                    bit_depth_reduction = parse_advanced_bool(&value, "bit_depth_reduction")?;
-                }
-                "color_type_reduction" => {
-                    color_type_reduction = parse_advanced_bool(&value, "color_type_reduction")?;
-                }
-                "palette_reduction" => {
-                    palette_reduction = parse_advanced_bool(&value, "palette_reduction")?;
-                }
-                "grayscale_reduction" => {
-                    grayscale_reduction = parse_advanced_bool(&value, "grayscale_reduction")?;
-                }
-                "idat_recoding" => {
-                    idat_recoding = parse_advanced_bool(&value, "idat_recoding")?;
-                }
-                "scale_16" => {
-                    scale_16 = parse_advanced_bool(&value, "scale_16")?;
-                }
-                "fast_evaluation" => {
-                    fast_evaluation = parse_advanced_bool(&value, "fast_evaluation")?;
-                }
-                "timeout" => {
-                    timeout = parse_timeout(&value)?;
-                }
-                "max_decompressed_size" => {
-                    max_decompressed_size = parse_max_decompressed_size(&value)?;
-                }
-                "backup" | "preserve_attrs" => {
-                    return Err(PyTypeError::new_err(format!("unsupported option: {key}")));
-                }
-                _ => {
-                    return Err(PyTypeError::new_err(format!("unsupported option: {key}")));
-                }
-            }
+            apply_option(&mut parsed, &key, &value, mode)?;
         }
     }
+    Ok(parsed)
+}
 
-    let mut options = oxi::Options::from_preset(level);
-    if let Some(value) = optimize_alpha {
-        options.optimize_alpha = value;
+/// Applies one keyword argument on top of the preset in `parsed`.
+///
+/// Presets set only `deflater`, `filters` and `fast_evaluation`, so the
+/// deflate override still starts from the preset's deflater.
+fn apply_option(
+    parsed: &mut ParsedOptions,
+    key: &str,
+    value: &Bound<'_, PyAny>,
+    mode: ParseMode,
+) -> PyResult<()> {
+    let options = &mut parsed.options;
+    match key {
+        "level" => {
+            parse_level(value)?;
+        }
+        "interlace" => {
+            if !value.is_none() {
+                options.interlace = parse_interlace(value)?;
+            }
+        }
+        "strip" => {
+            if !value.is_none() {
+                options.strip = parse_strip(value)?;
+            }
+        }
+        "deflate" => {
+            if !value.is_none() {
+                options.deflater = parse_deflater(value, options.deflater)?;
+            }
+        }
+        "filter" => {
+            if !value.is_none() {
+                options.filters = parse_filters(value)?;
+            }
+        }
+        "fix_errors" => options.fix_errors = parse_bool(value, "fix_errors")?,
+        "force" => options.force = parse_bool(value, "force")?,
+        "backup" if matches!(mode, ParseMode::File) => {
+            parsed.backup = parse_bool(value, "backup")?;
+        }
+        "preserve_attrs" if matches!(mode, ParseMode::File) => {
+            parsed.preserve_attrs = parse_bool(value, "preserve_attrs")?;
+        }
+        "optimize_alpha" => {
+            set_if_some(
+                &mut options.optimize_alpha,
+                parse_advanced_bool(value, key)?,
+            );
+        }
+        "bit_depth_reduction" => {
+            set_if_some(
+                &mut options.bit_depth_reduction,
+                parse_advanced_bool(value, key)?,
+            );
+        }
+        "color_type_reduction" => {
+            set_if_some(
+                &mut options.color_type_reduction,
+                parse_advanced_bool(value, key)?,
+            );
+        }
+        "palette_reduction" => {
+            set_if_some(
+                &mut options.palette_reduction,
+                parse_advanced_bool(value, key)?,
+            );
+        }
+        "grayscale_reduction" => {
+            set_if_some(
+                &mut options.grayscale_reduction,
+                parse_advanced_bool(value, key)?,
+            );
+        }
+        "idat_recoding" => {
+            set_if_some(&mut options.idat_recoding, parse_advanced_bool(value, key)?);
+        }
+        "scale_16" => {
+            set_if_some(&mut options.scale_16, parse_advanced_bool(value, key)?);
+        }
+        "fast_evaluation" => {
+            set_if_some(
+                &mut options.fast_evaluation,
+                parse_advanced_bool(value, key)?,
+            );
+        }
+        "timeout" => options.timeout = parse_timeout(value)?,
+        "max_decompressed_size" => {
+            if let Some(size) = parse_max_decompressed_size(value)? {
+                options.max_decompressed_size = Some(size);
+            }
+        }
+        // Also covers `backup` and `preserve_attrs` outside file mode.
+        _ => {
+            return Err(PyTypeError::new_err(format!("unsupported option: {key}")));
+        }
     }
-    if let Some(value) = bit_depth_reduction {
-        options.bit_depth_reduction = value;
-    }
-    if let Some(value) = color_type_reduction {
-        options.color_type_reduction = value;
-    }
-    if let Some(value) = palette_reduction {
-        options.palette_reduction = value;
-    }
-    if let Some(value) = grayscale_reduction {
-        options.grayscale_reduction = value;
-    }
-    if let Some(value) = idat_recoding {
-        options.idat_recoding = value;
-    }
-    if let Some(value) = scale_16 {
-        options.scale_16 = value;
-    }
-    if let Some(value) = fast_evaluation {
-        options.fast_evaluation = value;
-    }
-    options.timeout = timeout;
-    if let Some(value) = max_decompressed_size {
-        options.max_decompressed_size = Some(value);
-    }
-    if let Some(value) = interlace {
-        options.interlace = value;
-    }
-    if let Some(value) = strip {
-        options.strip = value;
-    }
-    if let Some(value) = deflate {
-        Python::attach(|py| {
-            options.deflater = parse_deflater(value.bind(py), options.deflater)?;
-            Ok::<(), PyErr>(())
-        })?;
-    }
-    if let Some(value) = filters {
-        options.filters = value;
-    }
-    options.fix_errors = fix_errors;
-    options.force = force;
+    Ok(())
+}
 
-    Ok(ParsedOptions {
-        options,
-        backup,
-        preserve_attrs,
-    })
+fn set_if_some(target: &mut bool, value: Option<bool>) {
+    if let Some(value) = value {
+        *target = value;
+    }
 }
 
 fn map_png_error(error: oxi::PngError) -> PyErr {
@@ -844,7 +825,8 @@ fn validate_indexed_pixels(
     }
     let width = width as usize;
     let row_bytes = (width * bit_depth).div_ceil(8);
-    let mask = ((1_u16 << bit_depth) - 1) as u8;
+    let mask = u8::try_from((1_u16 << bit_depth) - 1)
+        .map_err(|_| PyValueError::new_err("bit depth mask must fit in one byte"))?;
 
     for row in 0..height as usize {
         let start = row * row_bytes;
@@ -867,11 +849,10 @@ fn validate_indexed_pixels(
     Ok(())
 }
 
-fn raw_channels_per_pixel(color_type: &oxi::ColorType) -> usize {
+fn raw_channels_per_pixel(color_type: &oxi::ColorType) -> u8 {
     match color_type {
-        oxi::ColorType::Grayscale { .. } => 1,
+        oxi::ColorType::Grayscale { .. } | oxi::ColorType::Indexed { .. } => 1,
         oxi::ColorType::RGB { .. } => 3,
-        oxi::ColorType::Indexed { .. } => 1,
         oxi::ColorType::GrayscaleAlpha => 2,
         oxi::ColorType::RGBA => 4,
     }
@@ -893,7 +874,7 @@ fn validate_raw_image_data_length(
     bit_depth: oxi::BitDepth,
 ) -> PyResult<()> {
     let channels = raw_channels_per_pixel(color_type);
-    let bpp = u128::from(bit_depth as u16) * u128::from(channels as u16);
+    let bpp = u128::from(bit_depth as u16) * u128::from(channels);
     let row_bits = bpp
         .checked_mul(u128::from(width))
         .ok_or_else(|| PyValueError::new_err("raw image data length overflow"))?;
@@ -1258,7 +1239,8 @@ fn optimize_from_memory(
 }
 
 #[pymodule]
-fn _oxipng(py: Python<'_>, module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_oxipng")]
+fn oxipng_extension(py: Python<'_>, module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("PngError", py.get_type::<PngError>())?;
     module.add_class::<PyRawImage>()?;
     module.add_class::<PyOptimizationResult>()?;

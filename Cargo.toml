@@ -27,3 +27,6 @@ abi3-py311 = ["pyo3/abi3-py311"]
 [profile.release]
 lto = "fat"
 strip = "symbols"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }

@@ -1,7 +1,7 @@
 ---
 kind: usage
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Create PNGs From Raw Pixels
 
@@ -139,8 +139,8 @@ raw.add_png_chunk(b"tEXt", b"Comment\x00created from raw pixels")
 png_bytes = raw.create_optimized_png()
 ```
 
-The chunk name must be four ASCII letters. It must also be public, ancillary,
-and safe to copy.
+The chunk name must be four ASCII letters, passed as bytes. It must also be
+ancillary, public, and safe to copy, with an uppercase third letter.
 
 The binding rejects structural chunks, such as `IHDR`, `PLTE`, `IDAT`, `IEND`,
 `tRNS`, and `iCCP`.
@@ -166,13 +166,16 @@ png_bytes = raw.create_optimized_png()
 
 ## Errors RawImage Can Raise
 
-Bad argument values raise `ValueError`. Examples include invalid bit depths,
-color types, palette values, transparency values, and chunk names.
+Bad argument values raise `ValueError`. Examples include unsupported bit
+depths, unknown color types, bad palette or transparency values, and invalid
+chunk names.
 
-Unsupported keywords raise `TypeError`.
+Unsupported keywords raise `TypeError`. So do data or chunk names that are not
+bytes-like, such as a `str` chunk name.
 
-Invalid raw image data raises `PngError`. One example is data with the wrong
-length for the image shape.
+Invalid raw image data raises `PngError`. Examples include data with the wrong
+length for the image shape, and a supported bit depth that does not fit the
+color type, such as bit depth 4 with `ColorType.rgb`.
 
 ```python
 from oxipng import BitDepth, ColorType, PngError, RawImage
@@ -203,7 +206,8 @@ raw = RawImage(data, width, height, color_type=ColorType.rgba())
 ```
 
 This path emits `DeprecationWarning`. The pyoxipng order requires a descriptor
-such as `ColorType.rgba()`. Do not mix it with the stable enum value:
+such as `ColorType.rgba()`. Do not mix it with the stable enum value. This call
+raises `TypeError`:
 
 ```python
 from oxipng import ColorType, RawImage

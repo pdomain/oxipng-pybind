@@ -2,7 +2,7 @@
 Status: active
 Owner: pdomain
 Created: 2026-07-17
-Last verified: 2026-10-25
+Last verified: 2026-12-10
 Kind: process
 Level: I1
 ---
@@ -14,7 +14,7 @@ Level: I1
 - **Kind:** process
 - **Status:** active
 - **Level:** I1
-- **Last verified:** 2026-10-25
+- **Last verified:** 2026-12-10
 - **Read when:** filing a bug / defect / investigation report, or looking up an
   open issue's status, evidence, or resolution.
 - **Search terms:** issues folder, bug report, defect report, issue template,
@@ -60,9 +60,12 @@ than in per-machine harness memory.
 
 ## Recommended structure
 
-Summary · Impact · Environment/versions · Evidence (reproduction & diagnosis,
-with commands/output) · Root-cause hypotheses (ranked) · Defects to fix ·
-Recommended next steps · What is NOT broken (scopes the fix) · Resolution.
+Summary · Impact · Environment / versions · Evidence (reproduction &
+diagnosis, with commands/output) · Root-cause hypotheses (ranked) · Defects to
+fix · Next steps · What is NOT broken (scopes the fix) · Resolution.
+
+Use these exact headings: `agent-practice-docs.toml` requires the sections
+from Summary through Resolution, except What is NOT broken.
 
 Lead with the **smallest decisive evidence**, separate **observation** from
 **hypothesis**, and always include a **What is NOT broken** section.

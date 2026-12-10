@@ -1,12 +1,12 @@
 ---
 kind: architecture
 status: built
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Test Architecture
 
 The test suite is organized as behavior contracts, one file per domain,
-backed by a small set of directly-tested helper modules. Tests cover the
+backed by a small set of helper modules, most with direct tests. Tests cover the
 Python binding, automation scripts, packaging, and release policy.
 
 The suite does not test PNG optimizer behavior. That logic, and its tests,
@@ -22,7 +22,7 @@ other tests.
 | --- | --- |
 | `helpers/png.py` | PNG fixture generation, structural validity, chunk and text parsing, RGBA decode and pixel-preservation checks (Pillow-gated). |
 | `helpers/warnings.py` | Explicit call-site checks for absent `DeprecationWarning` and for pyoxipng compatibility warnings. |
-| `helpers/automation.py` | Fake HTTP responses, `subprocess.run` recorders, executable resolvers, GitHub output assertions. |
+| `helpers/automation.py` | Fake HTTP responses, `subprocess.run` recorders, executable resolvers, fake `gh` JSON results. |
 | `helpers/artifacts.py` | Fake wheels, sdists, wheel filenames, and GitHub workflow-run dictionaries. |
 | `helpers/workflows.py` | Workflow YAML loading, `on`-trigger resolution, step lookup and ordering, `uses:` ref parsing, reviewed-action allowlist checks. |
 
@@ -36,9 +36,12 @@ Each public contract area owns a focused file, not one mixed module.
   `test_pyoxipng_compat.py`, `test_raw_image_api.py`.
 - PNG fidelity and executable docs examples: `test_real_pngs.py`,
   `test_docs_examples.py`.
-- Automation scripts, split by domain: upstream version and release-tag
-  validation, upstream bump, dependency-refresh classification, surface
-  scanning, Actions update, settings audit, and third-party notices.
+- Automation scripts, split by domain: release-version and release-tag
+  validation, upstream bump, dependency-refresh classification, dependency
+  override audit, surface scanning, Actions update, settings audit,
+  third-party notices, AI log filtering, and wheel smoke tests.
+- Packaging metadata and Pylint consumer checks:
+  `test_packaging_metadata.py`, `test_pylint_consumers.py`.
 - Workflow and Makefile policy: `test_workflow_security.py`,
   `test_workflow_release_policy.py`, `test_workflow_automation_policy.py`, and
   Makefile-only checks in `test_makefile.py`.
@@ -46,8 +49,8 @@ Each public contract area owns a focused file, not one mixed module.
   `test_release_artifacts.py`, `test_wheel_tags.py`, `test_release_checks.py`,
   `test_release_version.py`.
 
-`tests/typecheck/` holds fixtures for basedpyright only; they are not pytest
-modules. They only work as long as basedpyright still reports unused
+`tests/typecheck/` holds a fixture for basedpyright only; it is not a pytest
+module. It only works as long as basedpyright still reports unused
 `pyright: ignore` comments.
 
 ## Test design principles
@@ -70,6 +73,6 @@ modules. They only work as long as basedpyright still reports unused
   `tests/test_option_validation.py`, `tests/test_pyoxipng_compat.py`,
   `tests/test_workflow_*.py`, `tests/test_release_*.py`, `tests/test_wheel_tags.py`,
   `tests/typecheck/typing_filter_options.py`
-- Verified 2026-10-25: the documented structure was checked against the
+- Verified 2026-12-10: the documented structure was checked against the
   current `tests/` tree. The mixed `test_api.py`, `test_workflows.py`, and
   `test_scripts.py` modules are gone.

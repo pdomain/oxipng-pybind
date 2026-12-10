@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # oxipng-pybind Conventions
 
@@ -38,6 +38,12 @@ Do not call bare `python`, `python3`, `pytest`, `ruff`, `pyright`, or
 `pre-commit` from Make targets, scripts, hooks, or workflows. See
 [Local Development](docs/process/local-development.md) for focused test
 commands.
+
+One exception: workflow jobs that do not install the project environment call
+the runner's `python` directly. These are the wheel, sdist, release-tag, and
+publish checks in `wheels.yml`, the version and tag checks in
+`release-tag.yml`, and the inline helper in the `upstream-bump.yml` publish
+job.
 
 This rule does not cover a one-off command a person types directly into a
 shell.

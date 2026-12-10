@@ -1,7 +1,7 @@
 ---
 kind: runbook
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Manual Release Process
 
@@ -217,16 +217,17 @@ the TestPyPI artifacts match the commit that will become the real release.
 
    ```bash
    curl -sS -o /dev/null -w '%{http_code}\n' \
-     https://pypi.org/pypi/oxipng-pybind/10.1.1.post4/json
+     https://pypi.org/pypi/oxipng-pybind/10.2.1.post4/json
    ```
 
 6. Before committing, run the full local gate and validate the planned tag.
+   Use the same version as step 5 in the tag.
    Skip the `master` check only because the version change is not committed yet.
 
    ```bash
    make ci AI=1
    uv run --no-sync --group dev python scripts/validate_release_tag.py \
-     --tag v10.1.1.post4 --skip-master-check
+     --tag v10.2.1.post4 --skip-master-check
    ```
 
 7. Commit and push the changelog, `pyproject.toml`, and `uv.lock` together.
@@ -275,11 +276,11 @@ the TestPyPI artifacts match the commit that will become the real release.
 Choose the exact PyPI version first. The release tag must match
 `project.version` in `pyproject.toml`.
 
-Use a Python post release, such as `10.1.1.post1`, for wrapper-only
+Use a Python post release, such as `10.2.1.post1`, for wrapper-only
 corrections.
 
 Keep the Cargo package version on the upstream semver base, such as
-`10.1.1`. Cargo does not use Python `.postN` versions.
+`10.2.1`. Cargo does not use Python `.postN` versions.
 
 Before tagging, update the Python package version and lockfile:
 
@@ -325,11 +326,12 @@ Ignore non-blocking GitHub runner notices unless a job fails.
 
 ## Push the Release Tag
 
-Tag the checked commit with the exact project version:
+Tag the checked commit with the exact project version. Replace the example
+tag with `v` plus the version from `pyproject.toml`:
 
 ```bash
-git tag v10.1.1.post1
-git push origin v10.1.1.post1
+git tag v10.2.1.post1
+git push origin v10.2.1.post1
 ```
 
 The tag starts the real PyPI publish workflow. The workflow validates that:
@@ -348,6 +350,7 @@ Watch the tag-triggered `wheels` workflow.
 
 The real publish is complete only when these jobs pass:
 
+- `wait for release checks`
 - `validate release tag`
 - `sdist`
 - every wheel job
@@ -367,8 +370,8 @@ Fix the version on `master` and wait for checks. Then move the tag, but only if
 no artifacts were published:
 
 ```bash
-git tag -f v10.1.1.post1 <fixed-commit>
-git push --force origin v10.1.1.post1
+git tag -f v10.2.1.post1 <fixed-commit>
+git push --force origin v10.2.1.post1
 ```
 
 Do not move a tag after PyPI publishing succeeds. PyPI files are immutable.

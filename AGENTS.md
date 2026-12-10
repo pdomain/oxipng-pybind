@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # oxipng-pybind — Agent Guidance
 
@@ -12,7 +12,9 @@ through PyO3 and maturin. It exposes the `oxipng` Python module, the native
 This repo does not own PNG optimization logic. Keep optimizer behavior in
 upstream `oxipng` unless a plan says otherwise.
 
-Use [AGENT-PRACTICE-DOCS.md](AGENT-PRACTICE-DOCS.md) for documentation retrieval, lifecycle, and checks.
+Read [AGENT-PRACTICE-DOCS.md](AGENT-PRACTICE-DOCS.md) before documentation
+work. Its rules are authoritative for retrieval, lifecycle, context, checks,
+and write safety.
 
 ## Agent Index
 
@@ -87,7 +89,7 @@ conversation instructions can override them.
 
 <!-- workspace-process:end -->
 
-<!-- >>> repo-setup:repo-facts sha256:cdde2060b7e4456a7d26183ba8331fe03ced3db0e19305c0d17f8559779c41a9 -->
+<!-- >>> repo-setup:repo-facts sha256:434650202aa6dd6daf2ebc5642d8222d854433b146c070e5d532266b098242df -->
 ## Repository Facts
 
 Stack: Rust + Python. PyO3 0.29 and maturin expose the upstream `oxipng` crate
@@ -99,7 +101,8 @@ Stack: Rust + Python. PyO3 0.29 and maturin expose the upstream `oxipng` crate
   pyoxipng compatibility layer.
 - Build backend is maturin (`module-name = "_oxipng"`, set in
   `pyproject.toml`); Python is `>=3.10` and wheels are ABI3.
-- Tests: Rust tests run under Cargo; Python tests in `tests/` need the compiled
+- Tests: `make test-rust` runs `cargo test`, which compiles the crate; there
+  are no Rust unit tests yet. Python tests in `tests/` need the compiled
   extension installed first.
 - `oxipng/` here is this repo's binding package; the `oxipng` crate itself is
   upstream and is not vendored.

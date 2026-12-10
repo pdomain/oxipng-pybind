@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Release Artifacts
 

@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Upstream Bumps
 
@@ -16,11 +16,12 @@ weekly and on demand.
 The prepare job uses read-only repository permissions. It:
 
 1. Reads the latest release from upstream `oxipng`.
-2. Updates `Cargo.toml`, `Cargo.lock`, `pyproject.toml`, and `uv.lock`.
-3. Fetches the matching upstream source tag.
-4. Copies the prior API surface manifest when the target version needs one.
-5. Runs `scripts/scan_upstream_surface.py --update-docs`.
-6. Prepends an upstream release note in `CHANGELOG.md` under `Release Notes`.
+2. Updates `Cargo.toml`, `Cargo.lock`, `pyproject.toml`, and `uv.lock`, and
+   prepends an upstream release note in `CHANGELOG.md` under `Release Notes`.
+3. Regenerates third-party notices.
+4. Fetches the matching upstream source tag.
+5. Copies the prior API surface manifest when the target version needs one.
+6. Runs `scripts/scan_upstream_surface.py --update-docs`.
 7. Runs the full CI gate before any pull request is published.
 
 The publish job has write permissions. It opens or updates the bump pull
@@ -44,10 +45,10 @@ run.
 
 Before tagging, the workflow runs these checks, in order:
 
-1. `ci.yml` passes on the same commit.
-2. `api-matrix.yml` passes on the same commit.
-3. The strict release tag check passes.
-4. No matching Git tag exists.
+1. The strict release tag check passes.
+2. No matching Git tag exists.
+3. `ci.yml` passes on the same commit.
+4. `api-matrix.yml` passes on the same commit.
 5. The version is absent from PyPI.
 
 Automated tags use `v<project.version>`, such as `v10.1.1` or
@@ -116,8 +117,9 @@ commit SHAs. Review updated SHAs before merging workflow maintenance changes.
 
 Use the required repository settings in [GitHub Settings](github-settings.md).
 
-The `UPSTREAM_BUMP_TOKEN` token must be able to create pull requests so bump
-PRs trigger normal PR CI checks.
+The `UPSTREAM_BUMP_TOKEN` token must be able to push branches, create pull
+requests, and create issues and labels. Bump PRs then trigger normal PR CI
+checks, and the publish job can update the `upstream-surface` issue.
 
 ## How Bump Pull Requests Merge
 

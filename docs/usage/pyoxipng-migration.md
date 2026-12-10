@@ -1,7 +1,7 @@
 ---
 kind: usage
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Move From pyoxipng
 
@@ -76,11 +76,15 @@ Migration rule:
 | `RowFilter.Bigrams` | `FilterStrategy.bigrams` |
 | `RowFilter.BigEnt` | `FilterStrategy.bigent` |
 | `RowFilter.Brute` | `FilterStrategy.brute` |
-| `[RowFilter.none, RowFilter.sub]` | `FilterStrategy.predefined(["none", "sub"])` |
+| `[RowFilter.none, RowFilter.sub]` | `[FilterStrategy.none, FilterStrategy.sub]` |
 
-`FilterStrategy.predefined(...)` preserves order. It accepts ordered iterables
-and rejects mappings and scalar values. Pass `sorted(values)` if old code built
-predefined filters from a set.
+A list of filters still means "try each and keep the best result".
+
+`FilterStrategy.predefined(...)` is new. It sets one row filter per image row,
+in order. Rows past the end of the sequence use `none`. Entries must be
+`none`, `sub`, `up`, `average`, or `paeth`, and the sequence must not be empty.
+It rejects mappings and scalar values. It accepts a set, but a set has no
+stable order. Pass an ordered sequence instead.
 
 For full option values, see
 [Options Surface](../architecture/options-surface.md#filter-values).
@@ -144,7 +148,8 @@ raw = RawImage(data, 1, 1, color_type=ColorType.rgba)
 ```
 
 The pyoxipng order requires a descriptor such as `ColorType.rgba()`. The stable
-order requires an enum value such as `ColorType.rgba`.
+order requires an enum value such as `ColorType.rgba`, or its string name
+`"rgba"`.
 
 For constructor details, defaults, palette rules, and examples, see
 [Create PNGs From Raw Pixels](raw-image.md).

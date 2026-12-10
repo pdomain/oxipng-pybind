@@ -1,7 +1,7 @@
 ---
 kind: usage
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Build From Source
 
@@ -16,7 +16,7 @@ Install these tools first:
 
 - [Python 3.10 or newer](https://www.python.org/downloads/)
 - [uv](https://docs.astral.sh/uv/)
-- [Rust and Cargo](https://www.rust-lang.org/tools/install)
+- [Rust and Cargo](https://www.rust-lang.org/tools/install) 1.85.1 or newer
 - `make`
 - A platform C compiler and linker
 

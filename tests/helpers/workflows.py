@@ -16,13 +16,13 @@ REVIEWED_ACTION_REFS = {
     "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
     "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
     "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
-    "astral-sh/setup-uv": "68559e99cc807c1eb7e9238fd43a15bba460eec2",
-    "taiki-e/install-action": "75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f",
+    "astral-sh/setup-uv": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
+    "taiki-e/install-action": "b1bff72f9b577aab3eca17ec2d85fb5926c2c457",
     "peter-evans/create-pull-request": "3ffccacd46053766916f087ce41d627c0b8cf2d1",
     "PyO3/maturin-action": "e83996d129638aa358a18fbd1dfb82f0b0fb5d3b",
     "pypa/gh-action-pypi-publish": "7245906fb61fa33a13554f9d5fb856fe61758086",
 }
-RUST_TOOLCHAIN_VERSION = "1.100.0"
+RUST_TOOLCHAIN_VERSION = "1.100.1"
 
 
 def load_workflow(relative: str) -> Workflow:

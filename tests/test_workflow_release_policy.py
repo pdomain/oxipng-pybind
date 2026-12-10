@@ -200,7 +200,7 @@ def test_wheel_workflow_waits_on_tag_commit_checks() -> None:
     assert '--commit "$sha"' in run
 
 
-def test_release_tag_workflow_creates_tags_only_after_main_checks() -> None:
+def test_release_tag_workflow_creates_tags_only_after_master_checks() -> None:
     """Automated release tags are created only for eligible upstream bump commits."""
     workflow = load_workflow(".github/workflows/release-tag.yml")
     trigger = workflow_trigger(workflow)
@@ -210,7 +210,7 @@ def test_release_tag_workflow_creates_tags_only_after_main_checks() -> None:
     assert trigger["workflow_run"] == {
         "workflows": ["ci"],
         "types": ["completed"],
-        "branches": ["main"],
+        "branches": ["master"],
     }
     assert "workflow_dispatch" in trigger
     assert workflow["permissions"] == {"contents": "read", "actions": "read"}
@@ -221,29 +221,29 @@ def test_release_tag_workflow_creates_tags_only_after_main_checks() -> None:
     assert job["permissions"] == {"contents": "write", "actions": "read"}
 
     eligibility = step_by_name(steps, "Check automated release eligibility")
-    assert "git fetch --quiet origin main --tags" in eligibility["run"]
-    assert "git checkout --quiet origin/main" in eligibility["run"]
-    assert 'main_sha="$(git rev-parse HEAD)"' in eligibility["run"]
+    assert "git fetch --quiet origin master --tags" in eligibility["run"]
+    assert "git checkout --quiet origin/master" in eligibility["run"]
+    assert 'master_sha="$(git rev-parse HEAD)"' in eligibility["run"]
     assert "${{ github.event.workflow_run.head_sha }}" in eligibility["run"]
     assert (
         'if [ "${{ github.event_name }}" = "workflow_run" ] &&\n'
-        '  [ "$main_sha" != "${{ github.event.workflow_run.head_sha }}" ]; then'
+        '  [ "$master_sha" != "${{ github.event.workflow_run.head_sha }}" ]; then'
     ) in eligibility["run"]
     assert 'echo "eligible=false" >> "$GITHUB_OUTPUT"' in eligibility["run"]
     assert 'if [ "$subject" != "chore: bump upstream oxipng" ]; then' in eligibility["run"]
     assert "git show HEAD^:pyproject.toml" in eligibility["run"]
     assert 'if [ "$before_version" = "$version" ]; then' in eligibility["run"]
     assert (
-        'python scripts/validate_release_tag.py --tag "$tag" --skip-main-check --skip-pypi-check'
+        'python scripts/validate_release_tag.py --tag "$tag" --skip-master-check --skip-pypi-check'
     ) in eligibility["run"]
     assert 'git rev-parse "$tag"' in eligibility["run"]
     assert 'echo "eligible=true" >> "$GITHUB_OUTPUT"' in eligibility["run"]
     assert 'echo "version=$version" >> "$GITHUB_OUTPUT"' in eligibility["run"]
     assert 'echo "tag=$tag" >> "$GITHUB_OUTPUT"' in eligibility["run"]
 
-    assert_release_tag_wait_step(step_by_name(steps, "Wait for CI on main commit"), "ci.yml")
+    assert_release_tag_wait_step(step_by_name(steps, "Wait for CI on master commit"), "ci.yml")
     assert_release_tag_wait_step(
-        step_by_name(steps, "Wait for API matrix on main commit"),
+        step_by_name(steps, "Wait for API matrix on master commit"),
         "api-matrix.yml",
     )
 
@@ -258,8 +258,8 @@ def test_release_tag_workflow_creates_tags_only_after_main_checks() -> None:
     assert_ordered_steps(
         steps,
         [
-            "Wait for CI on main commit",
-            "Wait for API matrix on main commit",
+            "Wait for CI on master commit",
+            "Wait for API matrix on master commit",
             "Create and push release tag",
         ],
     )
@@ -297,7 +297,7 @@ def test_release_docs_describe_tag_gates_and_automation() -> None:
     assert "release-tag.yml" in upstream
     assert "workflow_run" in upstream
     assert "ci" in upstream_lower
-    assert "main" in upstream_lower
+    assert "master" in upstream_lower
     assert "project.version" in upstream
     assert "ci.yml" in upstream
     assert "api-matrix.yml" in upstream

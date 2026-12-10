@@ -185,7 +185,7 @@ def test_cli_returns_zero_for_matching_tag_when_external_checks_are_skipped(tmp_
             "v10.1.1",
             "--pyproject",
             str(pyproject),
-            "--skip-main-check",
+            "--skip-master-check",
             "--skip-pypi-check",
         ]
     )
@@ -202,7 +202,7 @@ def test_cli_returns_one_for_mismatched_tag(tmp_path: Path) -> None:
             "v10.1.2",
             "--pyproject",
             str(pyproject),
-            "--skip-main-check",
+            "--skip-master-check",
             "--skip-pypi-check",
         ]
     )
@@ -223,7 +223,7 @@ def test_cli_returns_one_when_pypi_check_fails(tmp_path: Path) -> None:
                 "v10.1.1",
                 "--pyproject",
                 str(pyproject),
-                "--skip-main-check",
+                "--skip-master-check",
             ]
         )
 
@@ -231,15 +231,15 @@ def test_cli_returns_one_when_pypi_check_fails(tmp_path: Path) -> None:
     pypi_check.assert_called_once_with("oxipng-pybind", "10.1.1", "https://pypi.org")
 
 
-def test_cli_runs_main_and_pypi_checks(tmp_path: Path) -> None:
+def test_cli_runs_master_and_pypi_checks(tmp_path: Path) -> None:
     pyproject = write_pyproject(tmp_path, "10.1.1")
 
     with (
-        patch("scripts.validate_release_tag.ensure_ref_is_on_main") as main_check,
+        patch("scripts.validate_release_tag.ensure_ref_is_on_master") as master_check,
         patch("scripts.validate_release_tag.ensure_pypi_version_absent") as pypi_check,
     ):
         result = main(["--tag", "v10.1.1", "--pyproject", str(pyproject)])
 
     assert result == 0
-    main_check.assert_called_once_with("v10.1.1", "origin/main")
+    master_check.assert_called_once_with("v10.1.1", "origin/master")
     pypi_check.assert_called_once_with("oxipng-pybind", "10.1.1", "https://pypi.org")

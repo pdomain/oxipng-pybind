@@ -125,7 +125,9 @@ def audit_settings(
     repo_payload = gh_api(f"repos/{repo}", runner)
     default_branch = str(repo_payload.get("default_branch", ""))
     checks: list[AuditLine] = [
-        AuditLine(default_branch == "main", f"default branch is {default_branch}, expected main"),
+        AuditLine(
+            default_branch == "master", f"default branch is {default_branch}, expected master"
+        ),
         AuditLine(
             repo_payload.get("allow_auto_merge") is True,
             "repository auto-merge is enabled"

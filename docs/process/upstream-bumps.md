@@ -30,16 +30,16 @@ surface scan summary.
 The job also opens or updates one `upstream-surface` triage issue per
 upstream version.
 
-The workflow never pushes directly to `main`.
+The workflow never pushes directly to `master`.
 
 ## Release Tags
 
 [`release-tag`](../../.github/workflows/release-tag.yml) creates tags for
-eligible automated upstream bump commits after they land on `main`.
+eligible automated upstream bump commits after they land on `master`.
 
-It continues only when the latest `main` commit is the automated upstream bump
+It continues only when the latest `master` commit is the automated upstream bump
 commit and `project.version` changed from the parent commit. For
-`workflow_run` events, it also confirms that `main` still matches the completed
+`workflow_run` events, it also confirms that `master` still matches the completed
 run.
 
 Before tagging, the workflow runs these checks, in order:
@@ -134,5 +134,5 @@ gh pr merge --auto --rebase --delete-branch
 If upstream `oxipng` changes break the wrapper, CI fails and the bump pull
 request remains open for manual repair.
 
-For manual repair, pull the PR branch, rebase it on current `main`, then merge
+For manual repair, pull the PR branch, rebase it on current `master`, then merge
 with the rebase merge method.

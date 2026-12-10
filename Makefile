@@ -149,11 +149,11 @@ refresh-actions: ## Refresh reviewed GitHub Action pins and sync the allowlist f
 	uv run --locked --group dev python scripts/update_github_actions.py --sync-reviewed-refs
 	uv run --no-sync --group dev pytest tests/test_workflow_security.py tests/test_update_github_actions.py tests/test_makefile.py -q
 
-accept-refresh-pr: ## Rebase the dependency-refresh PR on main, sync pins, run CI, and push; prints the merge command
+accept-refresh-pr: ## Rebase the dependency-refresh PR on master, sync pins, run CI, and push; prints the merge command
 	@git diff --quiet && git diff --cached --quiet || { echo "Working tree not clean; commit or stash first."; exit 1; }
-	git fetch origin $(REFRESH_BRANCH) main
+	git fetch origin $(REFRESH_BRANCH) master
 	git checkout -B $(REFRESH_BRANCH) origin/$(REFRESH_BRANCH)
-	git rebase origin/main
+	git rebase origin/master
 	uv run --locked --group dev python scripts/update_github_actions.py --sync-reviewed-refs
 	@git diff --quiet || git commit -am "test(workflows): approve reviewed action refs for dependency refresh"
 	@$(MAKE) --no-print-directory ci

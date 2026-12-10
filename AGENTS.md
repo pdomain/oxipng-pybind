@@ -46,7 +46,7 @@ instead of copying its details.
 - Interactive agents must not create GitHub PRs from this repo.
 - Work locally, verify locally, and commit locally only when asked.
 - Do not push or merge without explicit user direction.
-- For PRs, pull the branch, rebase it on current `main`, then use a rebase
+- For PRs, pull the branch, rebase it on current `master`, then use a rebase
   merge after required checks pass. See `CONTRIBUTING.md`.
 
 ## Project Docs

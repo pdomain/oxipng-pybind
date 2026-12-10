@@ -17,6 +17,7 @@ owns = "Verify the public Python API, including pyoxipng compatibility and suppo
 paths = []
 tests = [
     "tests/test_api_surface.py",
+    "tests/test_docs_examples.py",
     "tests/test_optimize_file_api.py",
     "tests/test_optimize_memory_api.py",
     "tests/test_option_validation.py",
@@ -26,18 +27,19 @@ tests = [
     "tests/test_real_pngs.py",
     "tests/typecheck/**",
 ]
-budget_lines = 1659
-reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
+budget_lines = 1988
+reason = "Reassigned the public API examples 2026-12-10: current size plus 15%."
 
 [[module]]
 name = "tests.dependencies"
-owns = "Verify dependency maintenance and upstream API tracking."
+owns = "Verify dependency and toolchain maintenance, including upstream API tracking and dependency notice generation."
 paths = []
 tests = [
     "tests/test_audit_dependency_overrides.py",
     "tests/test_bump_upstream.py",
     "tests/test_dependency_refresh_classification.py",
     "tests/test_scan_upstream_surface.py",
+    "tests/test_third_party_notices.py",
     "tests/test_update_github_actions.py",
 ]
 budget_lines = 2058
@@ -51,6 +53,7 @@ tests = [
     "tests/test_release_artifacts.py",
     "tests/test_release_checks.py",
     "tests/test_release_version.py",
+    "tests/test_smoke_wheel.py",
     "tests/test_validate_release_tag.py",
     "tests/test_wheel_tags.py",
 ]
@@ -59,20 +62,17 @@ reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
 
 [[module]]
 name = "tests.packaging"
-owns = "Verify the Python package as users install and use it."
+owns = "Verify Python distribution metadata, declared license files, and supported Python versions."
 paths = []
 tests = [
-    "tests/test_docs_examples.py",
     "tests/test_packaging_metadata.py",
-    "tests/test_smoke_wheel.py",
-    "tests/test_third_party_notices.py",
 ]
 budget_lines = 578
 reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
 
 [[module]]
 name = "tests.repo-policy"
-owns = "Verify that local developer tools and GitHub workflows follow repository policy."
+owns = "Verify repository policy for developer tooling, GitHub settings, and workflow configuration."
 paths = []
 tests = [
     "tests/test_ai_filter_log.py",
@@ -90,6 +90,7 @@ name = "tests.helpers"
 owns = "Provide and verify shared tools and fixtures for the test suite."
 paths = []
 tests = [
+    "tests/conftest.py",
     "tests/helpers/**",
     "tests/test_helpers_automation.py",
     "tests/test_helpers_png.py",
@@ -142,7 +143,7 @@ paths = [
 ]
 budget_lines = 1747
 reason = "Split from scripts 2026-12-09 (owner-approved splits): current size plus 15%. Owner to review."
-owns = "Maintain the project's dependencies and their records."
+owns = "Maintain dependency and toolchain updates, wrapper version bumps, and the records those updates produce."
 capabilities = ["network", "subprocess"]
 consumers = []
 
@@ -151,7 +152,7 @@ name = "scripts"
 paths = ["scripts/**"]
 budget_lines = 321
 reason = "Set by sprawl init 2026-11-27; lowered 2026-12-09 after the scripts-release and scripts-dependencies split: current size plus 15%. Owner to review."
-owns = "Support local and CI workflows with shared automation tools."
+owns = "Provide shared automation utilities and audit GitHub repository settings."
 capabilities = ["subprocess"]
 consumers = ["scripts-release", "scripts-dependencies"]
 

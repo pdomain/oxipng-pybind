@@ -13,6 +13,7 @@ max_unpushed_commits = 30
 
 [[module]]
 name = "tests.api"
+owns = "Verify the public Python API, including pyoxipng compatibility and support for Python tooling."
 paths = []
 tests = [
     "tests/test_api_surface.py",
@@ -30,6 +31,7 @@ reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
 
 [[module]]
 name = "tests.dependencies"
+owns = "Verify dependency maintenance and upstream API tracking."
 paths = []
 tests = [
     "tests/test_audit_dependency_overrides.py",
@@ -43,6 +45,7 @@ reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
 
 [[module]]
 name = "tests.release"
+owns = "Verify the checks that decide whether a release can be published."
 paths = []
 tests = [
     "tests/test_release_artifacts.py",
@@ -56,6 +59,7 @@ reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
 
 [[module]]
 name = "tests.packaging"
+owns = "Verify the Python package as users install and use it."
 paths = []
 tests = [
     "tests/test_docs_examples.py",
@@ -68,6 +72,7 @@ reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
 
 [[module]]
 name = "tests.repo-policy"
+owns = "Verify that local developer tools and GitHub workflows follow repository policy."
 paths = []
 tests = [
     "tests/test_ai_filter_log.py",
@@ -82,6 +87,7 @@ reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
 
 [[module]]
 name = "tests.helpers"
+owns = "Provide and verify shared tools and fixtures for the test suite."
 paths = []
 tests = [
     "tests/helpers/**",
@@ -104,7 +110,7 @@ name = "oxipng"
 paths = ["oxipng/**"]
 budget_lines = 557
 reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."
-owns = ""
+owns = "Expose the public Python API, including type information and pyoxipng compatibility."
 capabilities = []
 consumers = ["scripts-release"]
 
@@ -120,7 +126,7 @@ paths = [
 ]
 budget_lines = 814
 reason = "Split from scripts 2026-12-09 (owner-approved splits): current size plus 15%. Owner to review."
-owns = ""
+owns = "Verify that release candidates meet the requirements for publishing."
 capabilities = ["network", "subprocess"]
 consumers = []
 
@@ -136,7 +142,7 @@ paths = [
 ]
 budget_lines = 1747
 reason = "Split from scripts 2026-12-09 (owner-approved splits): current size plus 15%. Owner to review."
-owns = ""
+owns = "Maintain the project's dependencies and their records."
 capabilities = ["network", "subprocess"]
 consumers = []
 
@@ -145,7 +151,7 @@ name = "scripts"
 paths = ["scripts/**"]
 budget_lines = 321
 reason = "Set by sprawl init 2026-11-27; lowered 2026-12-09 after the scripts-release and scripts-dependencies split: current size plus 15%. Owner to review."
-owns = ""
+owns = "Support local and CI workflows with shared automation tools."
 capabilities = ["subprocess"]
 consumers = ["scripts-release", "scripts-dependencies"]
 
@@ -154,7 +160,7 @@ name = "src"
 paths = ["src/**"]
 budget_lines = 1339
 reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."
-owns = ""
+owns = "Provide the native Python bindings for upstream oxipng."
 capabilities = []
 consumers = []
 

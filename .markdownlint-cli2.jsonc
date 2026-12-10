@@ -3,5 +3,5 @@
     "MD013": false,
     "MD033": false
   },
-  "globs": ["**/*.md", "!target/**", "!.venv/**", "!.venv-container/**", "!.cache/**", "!.claude/**", "!.codex/**", "!docs/issues/TEMPLATE.md", "!AGENT-PRACTICE-DOCS.md", "!CODEX.md"]
+  "globs": ["**/*.md", "!.git/**", "!.worktrees/**", "!target/**", "!.venv/**", "!.venv-container/**", "!.cache/**", "!.claude/**", "!.codex/**", "!docs/issues/TEMPLATE.md", "!AGENT-PRACTICE-DOCS.md", "!CODEX.md"]
 }

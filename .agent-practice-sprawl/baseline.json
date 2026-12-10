@@ -73,14 +73,14 @@
     "exceptions": {},
     "fork-or-upstream": {},
     "functions": {
-      "src/lib.rs::new_pyoxipng_compat": {
-        "value": 26
-      },
-      "src/lib.rs::parse_filters": {
+      "src/options.rs::parse_filters": {
         "value": 20
       },
-      "src/lib.rs::parse_strip": {
+      "src/options.rs::parse_strip": {
         "value": 19
+      },
+      "src/raw_image.rs::new_pyoxipng_compat": {
+        "value": 26
       }
     },
     "module-capability": {},
@@ -168,9 +168,6 @@
         "value": 1
       },
       "scripts/verify_release_artifacts.py::<module>": {
-        "value": 1
-      },
-      "src/lib.rs::<module>": {
         "value": 1
       }
     },
@@ -307,12 +304,12 @@
       "oxipng/__init__.py::optimize_from_memory": {
         "value": 1
       },
-      "src/lib.rs::from_parts": {
+      "src/raw_image.rs::from_parts": {
         "value": 1
       }
     },
     "smell-too-many-returns": {
-      "src/lib.rs::parse_filters": {
+      "src/options.rs::parse_filters": {
         "value": 1
       }
     },

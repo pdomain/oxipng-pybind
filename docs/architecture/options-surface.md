@@ -1,15 +1,16 @@
 ---
 kind: architecture
 status: built
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Options Surface
 
 Most Python keyword options map to Rust
 [`oxipng::Options`](https://docs.rs/oxipng/10.2.1/oxipng/struct.Options.html).
 
-Two options have no Rust equivalent: `backup` and `preserve_attrs` are
-Python-only file options.
+Two file-only options are not `oxipng::Options` fields. `preserve_attrs` maps
+to Rust `OutFile::Path { preserve_attrs }`. The binding implements `backup`
+itself.
 
 ## How Options Get Parsed and Validated
 

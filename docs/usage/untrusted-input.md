@@ -1,7 +1,7 @@
 ---
 kind: usage
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Handle Untrusted Input
 
@@ -26,7 +26,9 @@ optimized = optimize_from_memory(
 )
 ```
 
-`timeout` limits optimizer work.
+`timeout` limits optimizer work. Once the time is spent, the optimizer skips
+further trials and still returns a valid PNG, so a call can run slightly past
+the limit.
 
 `max_decompressed_size` rejects PNGs whose decompressed IDAT data exceeds the
 configured byte count. It defaults to `None`.

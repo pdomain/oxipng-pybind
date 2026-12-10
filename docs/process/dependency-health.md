@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Dependency Health
 
@@ -72,6 +72,9 @@ The weekly refresh runs `make override-audit` as a separate step. When a
 parent ships a fix, this surfaces the override for removal. The check stays out
 of `make ci` to avoid blocking unrelated pull requests.
 
+Unlike a CI failure, a failing override audit stops the prepare job before
+"Run CI". No refresh PR opens that week until the override is removed.
+
 Remove the override once the parent requests a safe version on its own.
 
 Current overrides:
@@ -92,9 +95,9 @@ Current overrides:
 It runs weekly and on demand.
 
 The prepare job has read-only repository permissions. It refreshes `uv.lock`,
-`Cargo.lock`, pre-commit hook revisions, reviewed GitHub Action pins, and
-third-party notices. It then applies lint fixes, runs dependency audits, and
-runs full CI.
+`Cargo.lock`, pre-commit hook revisions, and GitHub Action pins. It then
+applies lint fixes, regenerates third-party notices, runs dependency audits,
+runs the override audit, and runs full CI.
 
 The "Run CI" step records its result as the `ci-passed` job output. A failure
 does not abort the job.
@@ -140,9 +143,10 @@ Dependency refresh PRs use rebase auto-merge.
 Third-party GitHub Actions in write-scoped workflows must be pinned to reviewed
 full commit SHAs.
 
-`scripts/update_github_actions.py` updates only the reviewed
-allowlist of workflow actions. It also updates the `dtolnay/rust-toolchain`
-selector from the latest stable Rust release tag.
+`scripts/update_github_actions.py` updates only the actions in its
+`MANAGED_ACTIONS` list. It sets the `dtolnay/rust-toolchain` ref to the
+newest exact version ref that the action publishes. That ref must not be newer
+than the latest stable Rust release.
 
 ## Local Action Pin Sign-Off
 

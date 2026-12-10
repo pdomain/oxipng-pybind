@@ -1,7 +1,7 @@
 ---
 kind: usage
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Optimize PNG files
 
@@ -18,9 +18,9 @@ optimize(input="cover.png", output="cover.optimized.png", strip="safe")
 ```
 
 `input` and `output` may be
-[`str`](https://docs.python.org/3/library/stdtypes.html#str),
-[`bytes`](https://docs.python.org/3/library/stdtypes.html#bytes), or
-[`os.PathLike`](https://docs.python.org/3/library/os.html#os.PathLike) values.
+[`str`](https://docs.python.org/3/library/stdtypes.html#str) or
+[`os.PathLike[str]`](https://docs.python.org/3/library/os.html#os.PathLike)
+values. `bytes` paths raise `TypeError`.
 
 If `output` is omitted, `optimize` writes back to the input file.
 

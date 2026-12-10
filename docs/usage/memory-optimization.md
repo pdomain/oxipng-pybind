@@ -1,7 +1,7 @@
 ---
 kind: usage
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Optimize PNG data in memory
 
@@ -31,8 +31,9 @@ The return value is
 
 - `bytes`
 - [`bytearray`](https://docs.python.org/3/library/stdtypes.html#bytearray)
-- byte-oriented
-  [`memoryview`](https://docs.python.org/3/library/stdtypes.html#memoryview)
+- [`memoryview`](https://docs.python.org/3/library/stdtypes.html#memoryview)
+
+A `memoryview` that is not byte-oriented is read as its raw bytes.
 
 ```python
 from pathlib import Path

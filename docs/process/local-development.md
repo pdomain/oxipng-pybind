@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # Local Development
 
@@ -14,8 +14,8 @@ make setup
 If `rustup` is missing, setup runs the official Rustup installer as a developer
 convenience.
 
-GitHub CI installs Rust before it runs `make ci`, so CI does not depend on
-that local installer path.
+GitHub workflows install Rust with `dtolnay/rust-toolchain` before they run
+their make targets, so CI does not depend on that local installer path.
 
 ## What make setup does
 

@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-10-25
+last_verified: 2026-12-10
 ---
 # GitHub Settings
 
@@ -21,7 +21,7 @@ protection and required checks. Inspect the effective rules separately:
 gh api repos/pdomain/oxipng-pybind/rules/branches/master
 ```
 
-As of 2026-10-25, that ruleset requires all source checks listed below and
+As of 2026-12-10, that ruleset requires all source checks listed below and
 allows only rebase merges. The Actions setting for creating and approving
 pull requests is disabled. Automation uses the repository tokens listed below.
 
@@ -69,7 +69,8 @@ Review these wheel checks when configuring release-relevant branch rules:
 
 ## Secrets
 
-- Add `UPSTREAM_BUMP_TOKEN`. It must create pull requests. See
+- Add `UPSTREAM_BUMP_TOKEN`. It must write contents, pull requests, and
+  issues. See
   [Upstream Bumps](upstream-bumps.md#required-repository-settings).
 - Add `DEPENDENCY_REFRESH_TOKEN`. It must write contents and pull requests.
   See [Dependency Health](dependency-health.md#scheduled-refresh).

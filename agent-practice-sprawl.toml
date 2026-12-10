@@ -12,10 +12,92 @@ pytest_timeout = true
 max_unpushed_commits = 30
 
 [[module]]
+name = "tests.api"
+paths = []
+tests = [
+    "tests/test_api_surface.py",
+    "tests/test_optimize_file_api.py",
+    "tests/test_optimize_memory_api.py",
+    "tests/test_option_validation.py",
+    "tests/test_pylint_consumers.py",
+    "tests/test_pyoxipng_compat.py",
+    "tests/test_raw_image_api.py",
+    "tests/test_real_pngs.py",
+    "tests/typecheck/**",
+]
+budget_lines = 1659
+reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
+
+[[module]]
+name = "tests.dependencies"
+paths = []
+tests = [
+    "tests/test_audit_dependency_overrides.py",
+    "tests/test_bump_upstream.py",
+    "tests/test_dependency_refresh_classification.py",
+    "tests/test_scan_upstream_surface.py",
+    "tests/test_update_github_actions.py",
+]
+budget_lines = 2058
+reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
+
+[[module]]
+name = "tests.release"
+paths = []
+tests = [
+    "tests/test_release_artifacts.py",
+    "tests/test_release_checks.py",
+    "tests/test_release_version.py",
+    "tests/test_validate_release_tag.py",
+    "tests/test_wheel_tags.py",
+]
+budget_lines = 671
+reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
+
+[[module]]
+name = "tests.packaging"
+paths = []
+tests = [
+    "tests/test_docs_examples.py",
+    "tests/test_packaging_metadata.py",
+    "tests/test_smoke_wheel.py",
+    "tests/test_third_party_notices.py",
+]
+budget_lines = 578
+reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
+
+[[module]]
+name = "tests.repo-policy"
+paths = []
+tests = [
+    "tests/test_ai_filter_log.py",
+    "tests/test_github_settings_audit.py",
+    "tests/test_makefile.py",
+    "tests/test_workflow_automation_policy.py",
+    "tests/test_workflow_release_policy.py",
+    "tests/test_workflow_security.py",
+]
+budget_lines = 1193
+reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
+
+[[module]]
+name = "tests.helpers"
+paths = []
+tests = [
+    "tests/helpers/**",
+    "tests/test_helpers_automation.py",
+    "tests/test_helpers_png.py",
+    "tests/test_helpers_warnings.py",
+    "tests/test_helpers_workflows.py",
+]
+budget_lines = 523
+reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
+
+[[module]]
 name = "tests"
 paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
-budget_lines = 6576
-reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."
+budget_lines = 23
+reason = "Set by sprawl init 2026-11-27; lowered 2026-12-10 after the split into tests.<area> modules: current size plus 15%. Owner to review."
 
 [[module]]
 name = "oxipng"

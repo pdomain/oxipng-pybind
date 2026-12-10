@@ -79,9 +79,6 @@
       "src/lib.rs::parse_filters": {
         "value": 20
       },
-      "src/lib.rs::parse_options": {
-        "value": 63
-      },
       "src/lib.rs::parse_strip": {
         "value": 19
       }
@@ -101,6 +98,24 @@
         "value": 0
       },
       "src::clusters": {
+        "value": 0
+      },
+      "tests.api::clusters": {
+        "value": 0
+      },
+      "tests.dependencies::clusters": {
+        "value": 0
+      },
+      "tests.helpers::clusters": {
+        "value": 0
+      },
+      "tests.packaging::clusters": {
+        "value": 0
+      },
+      "tests.release::clusters": {
+        "value": 0
+      },
+      "tests.repo-policy::clusters": {
         "value": 0
       }
     },

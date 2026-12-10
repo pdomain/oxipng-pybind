@@ -24,16 +24,48 @@ budget_lines = 557
 reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."
 owns = ""
 capabilities = []
-consumers = ["scripts"]
+consumers = ["scripts-release"]
+
+[[module]]
+name = "scripts-release"
+paths = [
+    "scripts/check_wheel_tags.py",
+    "scripts/smoke_wheel.py",
+    "scripts/validate_release_tag.py",
+    "scripts/verify_release_artifacts.py",
+    "scripts/verify_release_checks.py",
+    "scripts/verify_release_version.py",
+]
+budget_lines = 814
+reason = "Split from scripts 2026-12-09 (owner-approved splits): current size plus 15%. Owner to review."
+owns = ""
+capabilities = ["network", "subprocess"]
+consumers = []
+
+[[module]]
+name = "scripts-dependencies"
+paths = [
+    "scripts/audit_dependency_overrides.py",
+    "scripts/bump_upstream.py",
+    "scripts/classify_dependency_refresh.py",
+    "scripts/generate_third_party_notices.py",
+    "scripts/scan_upstream_surface.py",
+    "scripts/update_github_actions.py",
+]
+budget_lines = 1747
+reason = "Split from scripts 2026-12-09 (owner-approved splits): current size plus 15%. Owner to review."
+owns = ""
+capabilities = ["network", "subprocess"]
+consumers = []
 
 [[module]]
 name = "scripts"
 paths = ["scripts/**"]
-budget_lines = 2818
-reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."
+budget_lines = 321
+reason = "Set by sprawl init 2026-11-27; lowered 2026-12-09 after the scripts-release and scripts-dependencies split: current size plus 15%. Owner to review."
 owns = ""
-capabilities = ["network", "subprocess"]
-consumers = []
+capabilities = ["subprocess"]
+consumers = ["scripts-release", "scripts-dependencies"]
 
 [[module]]
 name = "src"

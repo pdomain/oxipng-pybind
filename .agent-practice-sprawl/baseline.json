@@ -56,7 +56,17 @@
       }
     },
     "edges": {
-      "scripts -> oxipng : oxipng/__init__.py": {
+      "scripts-dependencies -> scripts : scripts/_toml_compat.py": {
+        "accepted": "2026-12-09",
+        "reason": "Split of scripts 2026-12-09: scripts-release and scripts-dependencies share the TOML loader in scripts/_toml_compat.py, which stays in scripts; this import was internal before the split.",
+        "value": 1
+      },
+      "scripts-release -> oxipng : oxipng/__init__.py": {
+        "value": 1
+      },
+      "scripts-release -> scripts : scripts/_toml_compat.py": {
+        "accepted": "2026-12-09",
+        "reason": "Split of scripts 2026-12-09: the release scripts (validate_release_tag.py, verify_release_version.py) read TOML through scripts/_toml_compat.py, which stays in scripts.",
         "value": 1
       }
     },
@@ -81,8 +91,14 @@
       "oxipng::clusters": {
         "value": 0
       },
+      "scripts-dependencies::clusters": {
+        "value": 0
+      },
+      "scripts-release::clusters": {
+        "value": 0
+      },
       "scripts::clusters": {
-        "value": 1
+        "value": 0
       },
       "src::clusters": {
         "value": 0

@@ -32,14 +32,14 @@ tags, and approve the `testpypi` and `pypi` GitHub environments when required.
 Trusted Publishing must match the settings in
 [Release Artifacts](release-artifacts.md).
 
-The release commit must be on `origin/main`, and the worktree must be clean.
+The release commit must be on `origin/master`, and the worktree must be clean.
 Its version, changelog, lockfiles, dependency notices, and documentation must
 already be committed.
 
 ## Steps
 
 Use this path after the release commit and TestPyPI rehearsal pass. Run every
-command from a clean `main` checkout.
+command from a clean `master` checkout.
 
 1. Record the version, tag, and exact release commit.
 
@@ -50,14 +50,14 @@ command from a clean `main` checkout.
    release_sha=$(git rev-parse HEAD)
    ```
 
-2. Confirm that local `main`, remote `main`, and the release commit match.
+2. Confirm that local `master`, remote `master`, and the release commit match.
    Confirm that the worktree is clean and that the version is unused on PyPI.
 
    ```bash
-   test "$(git branch --show-current)" = main
+   test "$(git branch --show-current)" = master
    test -z "$(git status --porcelain)"
-   git fetch origin main --tags
-   test "$release_sha" = "$(git rev-parse origin/main)"
+   git fetch origin master --tags
+   test "$release_sha" = "$(git rev-parse origin/master)"
    test "$(curl -sS -o /dev/null -w '%{http_code}' \
      "https://pypi.org/pypi/oxipng-pybind/${release_version}/json")" = 404
    ```
@@ -91,7 +91,7 @@ command from a clean `main` checkout.
    ```
 
 4. Create the tag locally before running the validator. The validator resolves
-   the tag and proves that its commit is contained in `origin/main`.
+   the tag and proves that its commit is contained in `origin/master`.
 
    ```bash
    test -z "$(git ls-remote --tags origin "refs/tags/${release_tag}")"
@@ -170,7 +170,7 @@ newest workflow in the repository.
 ## Rollback
 
 Stop the workflow before publication if a check or artifact is wrong. Fix
-`main`, prepare a new commit, and rerun the TestPyPI rehearsal.
+`master`, prepare a new commit, and rerun the TestPyPI rehearsal.
 
 You may move a bad tag only when the production workflow has not published any
 file. Follow [If the Tag Points at the Wrong Commit](#if-the-tag-points-at-the-wrong-commit).
@@ -182,13 +182,13 @@ because PyPI files are immutable.
 Use this checklist for every release rehearsal. Complete the steps in order so
 the TestPyPI artifacts match the commit that will become the real release.
 
-1. Start from a clean `main` branch that matches `origin/main`.
+1. Start from a clean `master` branch that matches `origin/master`.
 
    ```bash
-   test "$(git branch --show-current)" = main
+   test "$(git branch --show-current)" = master
    test -z "$(git status --porcelain)"
-   git fetch origin main
-   test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+   git fetch origin master
+   test "$(git rev-parse HEAD)" = "$(git rev-parse origin/master)"
    ```
 
 2. Finish dependency work before release work. For a dependency refresh, follow
@@ -221,30 +221,30 @@ the TestPyPI artifacts match the commit that will become the real release.
    ```
 
 6. Before committing, run the full local gate and validate the planned tag.
-   Skip the `main` check only because the version change is not committed yet.
+   Skip the `master` check only because the version change is not committed yet.
 
    ```bash
    make ci AI=1
    uv run --no-sync --group dev python scripts/validate_release_tag.py \
-     --tag v10.1.1.post4 --skip-main-check
+     --tag v10.1.1.post4 --skip-master-check
    ```
 
 7. Commit and push the changelog, `pyproject.toml`, and `uv.lock` together.
    Do not create the release tag yet.
 
 8. Wait for `ci` and `api-matrix` to pass on the exact pushed commit. Confirm
-   that local `HEAD`, `origin/main`, and each workflow run use that commit.
+   that local `HEAD`, `origin/master`, and each workflow run use that commit.
 
-9. Start the TestPyPI rehearsal from `main`. Then find the new dispatch run by
+9. Start the TestPyPI rehearsal from `master`. Then find the new dispatch run by
    its event and exact commit.
 
    ```bash
    release_sha=$(git rev-parse HEAD)
-   gh workflow run wheels.yml --ref main -f publish-target=testpypi
+   gh workflow run wheels.yml --ref master -f publish-target=testpypi
    run_url=
    for attempt in {1..30}; do
      run_url=$(gh run list --workflow wheels.yml --event workflow_dispatch \
-       --branch main --commit "$release_sha" --limit 1 --json url \
+       --branch master --commit "$release_sha" --limit 1 --json url \
        --jq '.[0].url')
      test -n "$run_url" && break
      sleep 2
@@ -267,7 +267,7 @@ the TestPyPI artifacts match the commit that will become the real release.
     suffix, so repeated rehearsals do not collide on TestPyPI.
 
 12. Create and push the final tag only after the rehearsal passes and the
-    release commit still matches `origin/main`. Follow
+    release commit still matches `origin/master`. Follow
     [Steps](#steps) from the beginning for the real PyPI release.
 
 ## Set the Version Before Tagging
@@ -289,7 +289,7 @@ uv lock
 
 Commit and push the version change.
 
-Then wait for these required source checks on `main`:
+Then wait for these required source checks on `master`:
 
 - `pre-commit checks`
 - `python tests`
@@ -336,7 +336,7 @@ The tag starts the real PyPI publish workflow. The workflow validates that:
 
 - the tag is a strict final release tag;
 - the tag version matches `pyproject.toml`;
-- the tag commit is contained in `origin/main`;
+- the tag commit is contained in `origin/master`;
 - the version is not already on PyPI;
 - required release checks passed on the tagged commit.
 
@@ -363,7 +363,7 @@ version, sdist, and wheels.
 If the tag was pushed before the version commit, release validation should fail
 before publish.
 
-Fix the version on `main` and wait for checks. Then move the tag, but only if
+Fix the version on `master` and wait for checks. Then move the tag, but only if
 no artifacts were published:
 
 ```bash

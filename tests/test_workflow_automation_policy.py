@@ -222,7 +222,7 @@ def test_dependency_refresh_auto_merge_is_ci_gated() -> None:
     assert classify["if"] == "steps.changes.outputs.changed == 'true'"
     assert classify["run"] == (
         "uv run --locked --group dev python "
-        "scripts/classify_dependency_refresh.py --base-ref origin/main"
+        "scripts/classify_dependency_refresh.py --base-ref origin/master"
     )
 
     artifact = step_by_name(prepare_steps, "Upload dependency refresh workspace")
@@ -309,7 +309,7 @@ def test_dependency_refresh_docs_describe_ci_gated_auto_merge() -> None:
 
     assert "auto-merge" in text
     assert "required checks pass" in text
-    assert "classify_dependency_refresh.py --base-ref origin/main" in text
+    assert "classify_dependency_refresh.py --base-ref origin/master" in text
     assert "review lockfile diffs before merge" not in text
     # The docs must explain that a red local CI still opens a PR for review and
     # never auto-merges.

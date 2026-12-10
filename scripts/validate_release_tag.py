@@ -87,14 +87,14 @@ def run_git(args: list[str]) -> subprocess.CompletedProcess[str]:
     )
 
 
-def ensure_ref_is_on_main(ref: str, main_ref: str) -> None:
-    """Require a release ref to be reachable from the configured main ref."""
-    fetch = run_git(["fetch", "--quiet", "origin", "main:refs/remotes/origin/main"])
+def ensure_ref_is_on_master(ref: str, master_ref: str) -> None:
+    """Require a release ref to be reachable from the configured master ref."""
+    fetch = run_git(["fetch", "--quiet", "origin", "master:refs/remotes/origin/master"])
     if fetch.returncode != 0:
-        raise ReleaseTagError(fetch.stderr.strip() or "failed to fetch origin/main")
-    result = run_git(["merge-base", "--is-ancestor", ref, main_ref])
+        raise ReleaseTagError(fetch.stderr.strip() or "failed to fetch origin/master")
+    result = run_git(["merge-base", "--is-ancestor", ref, master_ref])
     if result.returncode != 0:
-        raise ReleaseTagError(f"{ref!r} is not contained in {main_ref!r}")
+        raise ReleaseTagError(f"{ref!r} is not contained in {master_ref!r}")
 
 
 def pypi_version_exists(project: str, version: str, index_url: str) -> bool:
@@ -133,10 +133,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", required=True, help="Release tag name, for example v10.1.1")
     parser.add_argument("--pyproject", type=Path, default=Path("pyproject.toml"))
-    parser.add_argument("--main-ref", default="origin/main")
+    parser.add_argument("--master-ref", default="origin/master")
     parser.add_argument("--project", default="oxipng-pybind")
     parser.add_argument("--pypi-url", default="https://pypi.org")
-    parser.add_argument("--skip-main-check", action="store_true")
+    parser.add_argument("--skip-master-check", action="store_true")
     parser.add_argument("--skip-pypi-check", action="store_true")
     return parser.parse_args(argv)
 
@@ -146,8 +146,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(sys.argv[1:] if argv is None else argv)
     try:
         version = validate_tag_matches_project_version(args.tag, args.pyproject)
-        if not args.skip_main_check:
-            ensure_ref_is_on_main(args.tag, args.main_ref)
+        if not args.skip_master_check:
+            ensure_ref_is_on_master(args.tag, args.master_ref)
         if not args.skip_pypi_check:
             ensure_pypi_version_absent(args.project, version, args.pypi_url)
     except ReleaseTagError as error:

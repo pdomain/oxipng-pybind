@@ -10,15 +10,15 @@ python -m pip install oxipng-pybind
 ```
 
 If no wheel is available for your platform, see
-[`Build from source`](https://github.com/pdomain/oxipng-pybind/blob/main/docs/usage/build-from-source.md).
+[`Build from source`](https://github.com/pdomain/oxipng-pybind/blob/master/docs/usage/build-from-source.md).
 
 ## Main API
 
-- [`optimize`](https://github.com/pdomain/oxipng-pybind/blob/main/docs/usage/file-optimization.md)
+- [`optimize`](https://github.com/pdomain/oxipng-pybind/blob/master/docs/usage/file-optimization.md)
   reads and writes PNG files.
-- [`optimize_from_memory`](https://github.com/pdomain/oxipng-pybind/blob/main/docs/usage/memory-optimization.md)
+- [`optimize_from_memory`](https://github.com/pdomain/oxipng-pybind/blob/master/docs/usage/memory-optimization.md)
   reads and writes PNG bytes.
-- [`RawImage`](https://github.com/pdomain/oxipng-pybind/blob/main/docs/usage/raw-image.md)
+- [`RawImage`](https://github.com/pdomain/oxipng-pybind/blob/master/docs/usage/raw-image.md)
   builds PNG bytes from packed pixel data.
 - `analyze` reports size and option details.
 
@@ -35,5 +35,5 @@ It tracks upstream Rust `oxipng` version updates.
 
 - [Project home](https://github.com/pdomain/oxipng-pybind)
 - [Upstream `oxipng` (Rust)](https://github.com/oxipng/oxipng)
-- [Contribution guide](https://github.com/pdomain/oxipng-pybind/blob/main/CONTRIBUTING.md)
-- [Untrusted input guidance](https://github.com/pdomain/oxipng-pybind/blob/main/docs/usage/untrusted-input.md)
+- [Contribution guide](https://github.com/pdomain/oxipng-pybind/blob/master/CONTRIBUTING.md)
+- [Untrusted input guidance](https://github.com/pdomain/oxipng-pybind/blob/master/docs/usage/untrusted-input.md)

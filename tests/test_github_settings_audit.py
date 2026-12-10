@@ -18,13 +18,13 @@ def test_audit_github_settings_accepts_expected_settings(
 ) -> None:
     payloads: dict[str, object] = {
         "repos/example/oxipng-pybind": {
-            "default_branch": "main",
+            "default_branch": "master",
             "allow_auto_merge": True,
             "allow_rebase_merge": True,
             "allow_merge_commit": False,
             "allow_squash_merge": False,
         },
-        "repos/example/oxipng-pybind/branches/main/protection": {
+        "repos/example/oxipng-pybind/branches/master/protection": {
             "required_status_checks": {
                 "contexts": [
                     "pre-commit checks",
@@ -54,7 +54,7 @@ def test_audit_github_settings_accepts_expected_settings(
 
     assert audit_github_settings.main(["--repo", "example/oxipng-pybind"], run_gh=run) == 0
     output = capsys.readouterr().out
-    assert "PASS default branch is main" in output
+    assert "PASS default branch is master" in output
     assert "PASS required check present: pre-commit checks" in output
     assert "PASS required check present: public api py3.10" in output
     assert "PASS merge commits are disabled" in output
@@ -84,7 +84,7 @@ def test_audit_github_settings_reports_failed_checks(
 
     assert audit_github_settings.main(["--repo", "example/oxipng-pybind"], run_gh=run) == 1
     output = capsys.readouterr().out
-    assert "FAIL default branch is develop, expected main" in output
+    assert "FAIL default branch is develop, expected master" in output
     assert "FAIL repository auto-merge is disabled" in output
     assert "FAIL rebase merge is disabled" in output
     assert "FAIL merge commits are enabled" in output

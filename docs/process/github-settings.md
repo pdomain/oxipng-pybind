@@ -14,11 +14,11 @@ uv run --group dev python scripts/audit_github_settings.py
 ```
 
 The script checks classic branch protection, not repository rulesets. This
-repo protects `main` through an active ruleset, so the script reports missing
+repo protects `master` through an active ruleset, so the script reports missing
 protection and required checks. Inspect the effective rules separately:
 
 ```bash
-gh api repos/pdomain/oxipng-pybind/rules/branches/main
+gh api repos/pdomain/oxipng-pybind/rules/branches/master
 ```
 
 As of 2026-10-25, that ruleset requires all source checks listed below and
@@ -27,7 +27,7 @@ pull requests is disabled. Automation uses the repository tokens listed below.
 
 ## Required Repository Settings
 
-- Protect `main`.
+- Protect `master`.
 - Allow only rebase merges. Disable merge commits and squash merges.
 - Enable repository auto-merge.
 - Require the split source checks before merging:

@@ -184,7 +184,7 @@ def test_accept_refresh_pr_target_prepares_pr_but_stops_before_merge() -> None:
     assert "accept-refresh-pr: ## " in makefile
     body = _target_body(makefile, "accept-refresh-pr")
 
-    assert "git rebase origin/main" in body
+    assert "git rebase origin/master" in body
     assert "scripts/update_github_actions.py --sync-reviewed-refs" in body
     # The target surfaces the merge command but never runs the merge itself.
     assert 'echo "  gh pr merge' in body

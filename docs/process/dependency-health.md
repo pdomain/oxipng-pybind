@@ -113,7 +113,7 @@ A `ci-failed` PR opens as a normal PR awaiting human review. It never
 auto-merges. Review the new pins or other changes before merge.
 
 After detecting changed files, the prepare job runs
-`scripts/classify_dependency_refresh.py --base-ref origin/main`. The publish
+`scripts/classify_dependency_refresh.py --base-ref origin/master`. The publish
 job adds the classifier label and reason to the PR.
 
 The publish job commits only the prepare job's changed files. This keeps
@@ -175,7 +175,7 @@ To carry the sign-off onto the open refresh PR:
 make accept-refresh-pr
 ```
 
-This command rebases `automation/dependency-refresh` on `main` and syncs the
+This command rebases `automation/dependency-refresh` on `master` and syncs the
 allowlist. It runs full CI, pushes the fix, and prints the `gh pr merge`
 command. It stops before merging. Run the printed command yourself after
 checks pass.

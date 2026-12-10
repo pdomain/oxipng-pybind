@@ -479,93 +479,129 @@ fn apply_option(
     value: &Bound<'_, PyAny>,
     mode: ParseMode,
 ) -> PyResult<()> {
-    let options = &mut parsed.options;
+    let handled = apply_core_option(&mut parsed.options, key, value)?
+        || apply_nullable_option(&mut parsed.options, key, value)?
+        || apply_file_option(parsed, key, value, mode)?
+        || apply_advanced_option(&mut parsed.options, key, value)?
+        || apply_limit_option(&mut parsed.options, key, value)?;
+    if handled {
+        Ok(())
+    } else {
+        // Also covers `backup` and `preserve_attrs` outside file mode.
+        Err(PyTypeError::new_err(format!("unsupported option: {key}")))
+    }
+}
+
+/// Apply `level`, `fix_errors` or `force`. Returns `false` for any other key.
+fn apply_core_option(
+    options: &mut oxi::Options,
+    key: &str,
+    value: &Bound<'_, PyAny>,
+) -> PyResult<bool> {
     match key {
         "level" => {
             parse_level(value)?;
         }
-        "interlace" => {
-            if !value.is_none() {
-                options.interlace = parse_interlace(value)?;
-            }
-        }
-        "strip" => {
-            if !value.is_none() {
-                options.strip = parse_strip(value)?;
-            }
-        }
-        "deflate" => {
-            if !value.is_none() {
-                options.deflater = parse_deflater(value, options.deflater)?;
-            }
-        }
-        "filter" => {
-            if !value.is_none() {
-                options.filters = parse_filters(value)?;
-            }
-        }
-        "fix_errors" => options.fix_errors = parse_bool(value, "fix_errors")?,
-        "force" => options.force = parse_bool(value, "force")?,
-        "backup" if matches!(mode, ParseMode::File) => {
-            parsed.backup = parse_bool(value, "backup")?;
-        }
-        "preserve_attrs" if matches!(mode, ParseMode::File) => {
-            parsed.preserve_attrs = parse_bool(value, "preserve_attrs")?;
-        }
-        "optimize_alpha" => {
-            set_if_some(
-                &mut options.optimize_alpha,
-                parse_advanced_bool(value, key)?,
-            );
-        }
-        "bit_depth_reduction" => {
-            set_if_some(
-                &mut options.bit_depth_reduction,
-                parse_advanced_bool(value, key)?,
-            );
-        }
-        "color_type_reduction" => {
-            set_if_some(
-                &mut options.color_type_reduction,
-                parse_advanced_bool(value, key)?,
-            );
-        }
-        "palette_reduction" => {
-            set_if_some(
-                &mut options.palette_reduction,
-                parse_advanced_bool(value, key)?,
-            );
-        }
-        "grayscale_reduction" => {
-            set_if_some(
-                &mut options.grayscale_reduction,
-                parse_advanced_bool(value, key)?,
-            );
-        }
-        "idat_recoding" => {
-            set_if_some(&mut options.idat_recoding, parse_advanced_bool(value, key)?);
-        }
-        "scale_16" => {
-            set_if_some(&mut options.scale_16, parse_advanced_bool(value, key)?);
-        }
-        "fast_evaluation" => {
-            set_if_some(
-                &mut options.fast_evaluation,
-                parse_advanced_bool(value, key)?,
-            );
-        }
+        "fix_errors" => options.fix_errors = parse_bool(value, key)?,
+        "force" => options.force = parse_bool(value, key)?,
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+/// Apply an option where `None` keeps the current setting: `interlace`,
+/// `strip`, `deflate` or `filter`. Returns `false` for any other key.
+fn apply_nullable_option(
+    options: &mut oxi::Options,
+    key: &str,
+    value: &Bound<'_, PyAny>,
+) -> PyResult<bool> {
+    let current_deflater = options.deflater;
+    match key {
+        "interlace" => set_unless_none(&mut options.interlace, value, parse_interlace)?,
+        "strip" => set_unless_none(&mut options.strip, value, parse_strip)?,
+        "deflate" => set_unless_none(&mut options.deflater, value, |value| {
+            parse_deflater(value, current_deflater)
+        })?,
+        "filter" => set_unless_none(&mut options.filters, value, parse_filters)?,
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+fn set_unless_none<T>(
+    target: &mut T,
+    value: &Bound<'_, PyAny>,
+    parse: impl FnOnce(&Bound<'_, PyAny>) -> PyResult<T>,
+) -> PyResult<()> {
+    if !value.is_none() {
+        *target = parse(value)?;
+    }
+    Ok(())
+}
+
+/// Apply `backup` or `preserve_attrs`, which only file mode accepts.
+/// Returns `false` for any other key or outside file mode.
+fn apply_file_option(
+    parsed: &mut ParsedOptions,
+    key: &str,
+    value: &Bound<'_, PyAny>,
+    mode: ParseMode,
+) -> PyResult<bool> {
+    if !matches!(mode, ParseMode::File) {
+        return Ok(false);
+    }
+    match key {
+        "backup" => parsed.backup = parse_bool(value, key)?,
+        "preserve_attrs" => parsed.preserve_attrs = parse_bool(value, key)?,
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+/// Apply an advanced boolean option. Returns `false` for any other key.
+fn apply_advanced_option(
+    options: &mut oxi::Options,
+    key: &str,
+    value: &Bound<'_, PyAny>,
+) -> PyResult<bool> {
+    let Some(target) = advanced_bool_field(options, key) else {
+        return Ok(false);
+    };
+    set_if_some(target, parse_advanced_bool(value, key)?);
+    Ok(true)
+}
+
+fn advanced_bool_field<'a>(options: &'a mut oxi::Options, key: &str) -> Option<&'a mut bool> {
+    match key {
+        "optimize_alpha" => Some(&mut options.optimize_alpha),
+        "bit_depth_reduction" => Some(&mut options.bit_depth_reduction),
+        "color_type_reduction" => Some(&mut options.color_type_reduction),
+        "palette_reduction" => Some(&mut options.palette_reduction),
+        "grayscale_reduction" => Some(&mut options.grayscale_reduction),
+        "idat_recoding" => Some(&mut options.idat_recoding),
+        "scale_16" => Some(&mut options.scale_16),
+        "fast_evaluation" => Some(&mut options.fast_evaluation),
+        _ => None,
+    }
+}
+
+/// Apply `timeout` or `max_decompressed_size`. Returns `false` for any other key.
+fn apply_limit_option(
+    options: &mut oxi::Options,
+    key: &str,
+    value: &Bound<'_, PyAny>,
+) -> PyResult<bool> {
+    match key {
         "timeout" => options.timeout = parse_timeout(value)?,
         "max_decompressed_size" => {
             if let Some(size) = parse_max_decompressed_size(value)? {
                 options.max_decompressed_size = Some(size);
             }
         }
-        // Also covers `backup` and `preserve_attrs` outside file mode.
-        _ => {
-            return Err(PyTypeError::new_err(format!("unsupported option: {key}")));
-        }
+        _ => return Ok(false),
     }
-    Ok(())
+    Ok(true)
 }
 
 fn set_if_some(target: &mut bool, value: Option<bool>) {

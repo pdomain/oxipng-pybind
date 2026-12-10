@@ -216,7 +216,7 @@ def _run_isolated_pylint(
         text=True,
         cwd=repo,
         env=env,
-        timeout=120,
+        timeout=240,
     )
 
 

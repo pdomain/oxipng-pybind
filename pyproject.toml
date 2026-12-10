@@ -93,7 +93,7 @@ addopts = [
 ]
 testpaths = ["tests"]
 filterwarnings = ["error"]
-# Slowest test runs about 45s and caps its uv subprocess at 120s.
+# Leave time for the isolated Pylint subprocess to report its own timeout.
 timeout = 300
 
 [tool.ruff]

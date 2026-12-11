@@ -143,6 +143,8 @@ ignore = [
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
+# The type-only import resolves to the adjacent __init__.pyi stub.
+"oxipng/__init__.py" = ["PLW0406"]
 # Tests intentionally use asserts, fixtures, magic sample values, and descriptive test names
 # instead of production-style docstrings and full annotations.
 "tests/**/*.py" = ["ANN", "D", "PLR2004", "S101", "S108"]

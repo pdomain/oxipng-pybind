@@ -24,6 +24,7 @@ needed, document its rule, location, and reason.
 
 | Rule | Location | Justification |
 | --- | --- | --- |
+| `PLW0406` | `oxipng/__init__.py` in `pyproject.toml` | The import under `TYPE_CHECKING` resolves to the adjacent `__init__.pyi` stub. Python skips it at runtime. |
 | `ANN`, `D`, `PLR2004`, `S101`, `S108` | `tests/**/*.py` in `pyproject.toml` | Tests use asserts, fixtures, magic sample values, and descriptive test names instead of production-style docstrings and full annotations. |
 | `T201` | `scripts/*.py` in `pyproject.toml` | Helper scripts print user-facing command output. Docstrings stay enforced because these scripts encode release and CI policy. |
 

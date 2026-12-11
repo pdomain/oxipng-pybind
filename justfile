@@ -7,7 +7,7 @@ set positional-arguments
 export PATH := env('HOME', '') + "/.cargo/bin:" + env('PATH', '')
 
 RUST_VERSION := "1.100.1"
-CARGO_DENY_VERSION := "0.19.7"
+CARGO_DENY_VERSION := "0.22.3"
 REFRESH_BRANCH := "automation/dependency-refresh"
 
 # List available recipes.

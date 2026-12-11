@@ -1,5 +1,5 @@
 [growth]
-mode = "observe"
+mode = "enforce"
 dup_min_lines = 8
 source = ["**/*.py", "**/*.rs"]
 tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]

@@ -4,10 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import binascii
 import shutil
 import struct
-import subprocess
 import sys
 import zlib
 from importlib import metadata, util
@@ -135,18 +135,28 @@ def verify_packaged_typing_files(*, allow_editable: bool = False) -> None:
     raise RuntimeError(f"wheel is missing {', '.join(sorted(missing))}")
 
 
-def _run_cli_command(command: list[str]) -> subprocess.CompletedProcess[str]:
-    result = subprocess.run(  # noqa: S603 - fixed wheel smoke CLI invocation without shell.
-        command,
-        check=False,
-        capture_output=True,
-        text=True,
+async def _exec_cli_command(executable: str, *args: str) -> tuple[int, str, str]:
+    process = await asyncio.create_subprocess_exec(
+        executable,
+        *args,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
     )
-    if result.returncode != 0:
-        raise RuntimeError(
-            f"command {command!r} exited {result.returncode}: {result.stderr.strip()}"
-        )
-    return result
+    stdout_bytes, stderr_bytes = await process.communicate()
+    returncode = process.returncode if process.returncode is not None else 1
+    return (
+        returncode,
+        stdout_bytes.decode("utf-8", errors="replace"),
+        stderr_bytes.decode("utf-8", errors="replace"),
+    )
+
+
+def _run_cli_command(executable: str, *args: str) -> str:
+    returncode, stdout, stderr = asyncio.run(_exec_cli_command(executable, *args))
+    if returncode != 0:
+        command = [executable, *args]
+        raise RuntimeError(f"command {command!r} exited {returncode}: {stderr.strip()}")
+    return stdout
 
 
 def verify_installed_cli(
@@ -160,21 +170,21 @@ def verify_installed_cli(
     if console_script is None:
         raise RuntimeError(f"installed console script {CLI_SCRIPT_NAME} not found in {scripts_dir}")
 
-    version_result = _run_cli_command([console_script, "--version"])
-    if not version_result.stdout.strip().startswith(f"{CLI_SCRIPT_NAME} "):
-        raise RuntimeError(f"unexpected console script version output: {version_result.stdout!r}")
+    version_output = _run_cli_command(console_script, "--version")
+    if not version_output.strip().startswith(f"{CLI_SCRIPT_NAME} "):
+        raise RuntimeError(f"unexpected console script version output: {version_output!r}")
 
     cli_input = root / "cli-input.png"
     cli_output = root / "cli-output.png"
     cli_input.write_bytes(data)
-    _run_cli_command([console_script, "--strip", "safe", "--out", str(cli_output), str(cli_input)])
+    _run_cli_command(console_script, "--strip", "safe", "--out", str(cli_output), str(cli_input))
     verify_png(cli_output)
     if cli_input.read_bytes() != data:
         raise RuntimeError("console script --out modified input file")
 
-    module_version = _run_cli_command([sys.executable, "-m", "oxipng", "--version"])
-    if not module_version.stdout.strip().startswith(f"{CLI_SCRIPT_NAME} "):
-        raise RuntimeError(f"unexpected python -m oxipng version output: {module_version.stdout!r}")
+    module_version = _run_cli_command(sys.executable, "-m", "oxipng", "--version")
+    if not module_version.strip().startswith(f"{CLI_SCRIPT_NAME} "):
+        raise RuntimeError(f"unexpected python -m oxipng version output: {module_version!r}")
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -13,6 +13,9 @@ last_verified: 2026-12-10
   batch, and stream optimization. They include dry-run and JSON output,
   in-place backups, and explicit `--strip none`.
   See the [command-line guide](docs/usage/command-line.md).
+- Updated the `cc` build helper from 1.13.0 to 1.14.0 and `find-msvc-tools`
+  from 0.1.17 to 0.1.18. Updated `pytest-xdist` from 3.8.0 to 3.9.0 for
+  development.
 
 ## 10.2.1.post3 - Update bundled Rust dependencies
 

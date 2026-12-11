@@ -236,6 +236,9 @@ jobs:
           PY
       - name: Build wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
+        env:
+          # libdeflate-sys 1.27 can include <stdatomic.h> under MSVC.
+          CFLAGS_x86_64_pc_windows_msvc: /std:c11 /experimental:c11atomics
         with:
           command: build
           args: --release --locked --out dist --interpreter python${{ matrix.python }} --no-default-features --features ${{ matrix.cargo-features }}

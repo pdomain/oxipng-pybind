@@ -101,6 +101,16 @@ budget_lines = 523
 reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
 
 [[module]]
+name = "tests.cli"
+owns = "Verify the oxipng-py command-line interface and python -m oxipng entry point."
+paths = []
+tests = [
+    "tests/test_cli.py",
+]
+budget_lines = 564
+reason = "Added CLI test module 2026-12-10 for PR #23 integration: current size plus 15%. Owner to review."
+
+[[module]]
 name = "tests"
 paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
 budget_lines = 23
@@ -109,9 +119,9 @@ reason = "Set by sprawl init 2026-11-27; lowered 2026-12-10 after the split into
 [[module]]
 name = "oxipng"
 paths = ["oxipng/**"]
-budget_lines = 557
-reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."
-owns = "Expose the public Python API, including type information and pyoxipng compatibility."
+budget_lines = 1408
+reason = "Expanded for PR #23 CLI integration (oxipng/cli.py and oxipng/__main__.py) 2026-12-10: current size plus 15%. Owner to review."
+owns = "Expose the public Python API, pyoxipng compatibility, and the oxipng-py CLI."
 capabilities = []
 consumers = ["scripts-release"]
 

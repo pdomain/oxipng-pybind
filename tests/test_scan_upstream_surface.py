@@ -8,6 +8,7 @@ import pytest
 
 from scripts.scan_upstream_surface import (
     LocalCliSurface,
+    UpstreamCliSurface,
     UpstreamSurface,
     append_generated_docs,
     compare_cli_surface,
@@ -93,7 +94,7 @@ def rustdoc_fixture() -> dict[str, object]:
             "12": {
                 "name": "ColorType",
                 "visibility": "public",
-                "inner": {"enum": {"variants": [13]}},
+                "inner": {"enum": {"variants": [13, 19]}},
             },
             "13": {
                 "name": "RGB",
@@ -121,6 +122,14 @@ def rustdoc_fixture() -> dict[str, object]:
                 "visibility": "public",
                 "inner": {"function": {"header": {"is_const": False, "is_async": False}}},
             },
+            "19": {"name": "NewColor", "visibility": "public", "inner": {"variant": {}}},
+            "20": {
+                "name": "BitDepth",
+                "visibility": "public",
+                "inner": {"enum": {"variants": [21, 22]}},
+            },
+            "21": {"name": "Eight", "visibility": "public", "inner": {"variant": {}}},
+            "22": {"name": "ThirtyTwo", "visibility": "public", "inner": {"variant": {}}},
         },
     }
 
@@ -130,14 +139,22 @@ def test_public_items_from_rustdoc_json_classifies_public_surface() -> None:
 
     assert surface.options_fields == ["fix_errors"]
     assert surface.enums["FilterStrategy"] == ["Basic", "Predefined"]
-    assert surface.enums["ColorType"] == ["RGB"]
+    assert surface.enums["ColorType"] == ["RGB", "NewColor"]
+    assert surface.enums["BitDepth"] == ["Eight", "ThirtyTwo"]
     assert surface.functions == [
         "default_options",
         "optimize",
         "optimize_async",
         "optimize_from_memory",
     ]
-    assert surface.types == ["ColorType", "FilterStrategy", "Optimizer", "Options", "RowLike"]
+    assert surface.types == [
+        "BitDepth",
+        "ColorType",
+        "FilterStrategy",
+        "Optimizer",
+        "Options",
+        "RowLike",
+    ]
     assert surface.constants == ["MAX_IDAT_SIZE", "VERSION"]
     assert "private_fn" not in surface.functions
     assert "crate_fn" not in surface.functions
@@ -177,91 +194,36 @@ def test_parse_upstream_surface_uses_rustdoc_json(
         return rustdoc_fixture()
 
     monkeypatch.setattr("scripts.scan_upstream_surface.load_rustdoc_json", fake_load)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src/cli.rs").write_text(CLI_RS_SAMPLE, encoding="utf-8")
 
     surface = parse_upstream_surface(tmp_path)
 
     assert surface.options_fields == ["fix_errors"]
     assert "optimize" in surface.functions
+    assert surface.cli == parse_cli_rs(CLI_RS_SAMPLE)
 
 
 def test_scan_upstream_surface_tracks_color_type_and_bit_depth(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     upstream = tmp_path / "upstream"
-    upstream.mkdir()
+    (upstream / "src").mkdir(parents=True)
+    (upstream / "src/cli.rs").write_text(CLI_RS_SAMPLE, encoding="utf-8")
     manifest = {
         "upstream_version": "test",
-        "options": {"exposed": {"force": "Options.force"}},
+        "cli": {},
+        "options": {"exposed": {"fix_errors": "Options.fix_errors"}},
         "functions": {"exposed": ["optimize", "optimize_from_memory"]},
         "enums": {
-            "FilterStrategy": {"unexposed": {"MinSum": "known"}},
-            "RowFilter": {"unexposed": {"None": "known"}},
-            "StripChunks": {"unexposed": {"None": "known"}},
-            "Deflater": {"unexposed": {"Libdeflater": "known"}},
-            "ColorType": {"unexposed": {"Grayscale": "known", "RGB": "known"}},
-            "BitDepth": {"unexposed": {"One": "known", "Eight": "known"}},
+            "ColorType": {"unexposed": {"RGB": "known"}},
+            "BitDepth": {"unexposed": {"Eight": "known"}},
         },
     }
 
     def fake_load(crate_dir: Path) -> dict[str, object]:
         assert crate_dir == upstream
-        return {
-            "root": 0,
-            "index": {
-                "1": {"name": "optimize", "visibility": "public", "inner": {"function": {}}},
-                "2": {
-                    "name": "optimize_from_memory",
-                    "visibility": "public",
-                    "inner": {"function": {}},
-                },
-                "3": {
-                    "name": "Options",
-                    "visibility": "public",
-                    "inner": {"struct": {"kind": {"plain": {"fields": [4]}}}},
-                },
-                "4": {"name": "force", "visibility": "public", "inner": {"struct_field": []}},
-                "5": {
-                    "name": "FilterStrategy",
-                    "visibility": "public",
-                    "inner": {"enum": {"variants": [6]}},
-                },
-                "6": {"name": "MinSum", "visibility": "public", "inner": {"variant": {}}},
-                "7": {
-                    "name": "RowFilter",
-                    "visibility": "public",
-                    "inner": {"enum": {"variants": [8]}},
-                },
-                "8": {"name": "None", "visibility": "public", "inner": {"variant": {}}},
-                "9": {
-                    "name": "StripChunks",
-                    "visibility": "public",
-                    "inner": {"enum": {"variants": [10]}},
-                },
-                "10": {"name": "None", "visibility": "public", "inner": {"variant": {}}},
-                "11": {
-                    "name": "Deflater",
-                    "visibility": "public",
-                    "inner": {"enum": {"variants": [12]}},
-                },
-                "12": {"name": "Libdeflater", "visibility": "public", "inner": {"variant": {}}},
-                "13": {
-                    "name": "ColorType",
-                    "visibility": "public",
-                    "inner": {"enum": {"variants": [14, 15, 16]}},
-                },
-                "14": {"name": "Grayscale", "visibility": "public", "inner": {"variant": {}}},
-                "15": {"name": "RGB", "visibility": "public", "inner": {"variant": {}}},
-                "16": {"name": "NewColor", "visibility": "public", "inner": {"variant": {}}},
-                "17": {
-                    "name": "BitDepth",
-                    "visibility": "public",
-                    "inner": {"enum": {"variants": [18, 19, 20]}},
-                },
-                "18": {"name": "One", "visibility": "public", "inner": {"variant": {}}},
-                "19": {"name": "Eight", "visibility": "public", "inner": {"variant": {}}},
-                "20": {"name": "ThirtyTwo", "visibility": "public", "inner": {"variant": {}}},
-            },
-        }
+        return rustdoc_fixture()
 
     monkeypatch.setattr("scripts.scan_upstream_surface.load_rustdoc_json", fake_load)
 
@@ -270,6 +232,7 @@ def test_scan_upstream_surface_tracks_color_type_and_bit_depth(
 
     assert report["enums"]["ColorType"]["new_upstream_variants"] == ["NewColor"]
     assert report["enums"]["BitDepth"]["new_upstream_variants"] == ["ThirtyTwo"]
+    assert "optimization" in report["cli"]["new_upstream_args"]
 
 
 def test_parse_upstream_surface_requires_checkout_and_public_api(
@@ -278,7 +241,8 @@ def test_parse_upstream_surface_requires_checkout_and_public_api(
     with pytest.raises(FileNotFoundError, match="upstream checkout not found"):
         parse_upstream_surface(tmp_path / "missing")
 
-    tmp_path.mkdir(exist_ok=True)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src/cli.rs").write_text(CLI_RS_SAMPLE, encoding="utf-8")
 
     def fake_load(_crate_dir: Path) -> dict[str, object]:
         fixture = rustdoc_fixture()
@@ -295,6 +259,7 @@ def test_parse_upstream_surface_requires_checkout_and_public_api(
 def test_compare_surface_reports_new_and_removed_items() -> None:
     manifest = {
         "upstream_version": "10.1.1",
+        "cli": {},
         "functions": {"exposed": ["optimize", "optimize_from_memory"]},
         "options": {
             "exposed": {"fix_errors": "Options.fix_errors", "missing": "Options.missing"},
@@ -306,6 +271,7 @@ def test_compare_surface_reports_new_and_removed_items() -> None:
         options_fields=["fix_errors"],
         enums={"Deflater": ["Libdeflater"]},
         functions=["optimize", "optimize_from_memory"],
+        cli=UpstreamCliSurface({}),
     )
     report = compare_surface(surface, manifest)
 
@@ -318,9 +284,11 @@ def test_compare_surface_handles_malformed_manifest_tables() -> None:
         options_fields=["force"],
         enums={"Deflater": ["Libdeflater"]},
         functions=["optimize"],
+        cli=UpstreamCliSurface({}),
     )
     manifest: dict[str, object] = {
         "upstream_version": "test",
+        "cli": {},
         "functions": {"exposed": ["optimize", "missing"]},
         "options": {"exposed": [], "unexposed": []},
         "enums": {"Deflater": {"exposed": [], "unexposed": []}},
@@ -505,12 +473,14 @@ def test_png_error_infile_outfile_variants_are_fully_unexposed() -> None:
             "OutFile": ["None", "Path", "StdOut"],
         },
         functions=["optimize", "optimize_from_memory"],
+        cli=UpstreamCliSurface({}),
     )
 
     # Manifest exactly as it stands before this task: [exceptions] exposed = ["PngError"]
     # but NO [enums.PngError.unexposed], [enums.InFile.*], or [enums.OutFile.*] tables.
     manifest_without_unexposed_tables: dict[str, object] = {
         "upstream_version": "10.1.1",
+        "cli": {},
         "functions": {"exposed": ["optimize", "optimize_from_memory"]},
         "exceptions": {"exposed": ["PngError"]},
         "enums": {},
@@ -526,6 +496,7 @@ def test_png_error_infile_outfile_variants_are_fully_unexposed() -> None:
     # Manifest WITH the [enums.<Name>.unexposed] tables added (the fix).
     manifest_with_unexposed_tables: dict[str, object] = {
         "upstream_version": "10.1.1",
+        "cli": {},
         "functions": {"exposed": ["optimize", "optimize_from_memory"]},
         "exceptions": {"exposed": ["PngError"]},
         "enums": {
@@ -647,6 +618,46 @@ def test_compare_cli_surface_flags_new_removed_mismatched_and_allowlist_drift() 
     assert report["colliding_extensions"] == ["--sequential"]
     assert report["unexpected_upstream_absent_flags"] == ["-z"]
     assert report["blocking"] is True
+
+
+@pytest.mark.parametrize("mode", [[], ["--check-cli"]], ids=["bump", "parity"])
+@pytest.mark.parametrize(
+    "case",
+    [
+        (False, "[cli]\n", FileNotFoundError, r"upstream cli\.rs not found"),
+        (True, "", TypeError, r"manifest requires a \[cli\] table"),
+        (True, "cli = false\n", TypeError, r"manifest requires a \[cli\] table"),
+    ],
+    ids=["missing-source", "missing-table", "invalid-table"],
+)
+def test_scan_rejects_missing_cli_inputs(
+    mode: list[str],
+    case: tuple[bool, str, type[Exception], str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    has_cli_source, manifest_text, error_type, message = case
+
+    def fake_load(_crate_dir: Path) -> dict[str, object]:
+        return rustdoc_fixture()
+
+    monkeypatch.setattr("scripts.scan_upstream_surface.load_rustdoc_json", fake_load)
+    output_dir = tmp_path / "output"
+
+    def write_test_outputs(report: dict[str, object]) -> None:
+        write_outputs(report, output_dir)
+
+    monkeypatch.setattr("scripts.scan_upstream_surface.write_outputs", write_test_outputs)
+    (tmp_path / "src").mkdir()
+    if has_cli_source:
+        (tmp_path / "src/cli.rs").write_text(CLI_RS_SAMPLE, encoding="utf-8")
+    manifest_path = tmp_path / "manifest.toml"
+    manifest_path.write_text(manifest_text, encoding="utf-8")
+
+    with pytest.raises(error_type, match=message):
+        scan_main([*mode, "--upstream", str(tmp_path), "--manifest", str(manifest_path)])
+
+    assert not output_dir.exists()
 
 
 def test_find_upstream_crate_dir_and_cli_check_exit_codes(tmp_path: Path) -> None:

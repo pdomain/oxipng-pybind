@@ -33,14 +33,9 @@ It tracks upstream Rust `oxipng` version updates.
 
 ## Command Line
 
-The package installs the `oxipng-py` command and also runs via
-`python -m oxipng`. It tracks upstream Rust `oxipng` 10.2.1 flags as far as
-the Python bindings support, including stdin/stdout (`-`, `--stdout`),
-`-r`/`--recursive`, `--dir`, `--out`, `-d`/`--dry-run`, `-q`/`--quiet`,
-`-v`/`--verbose`, `-j`/`--json`, `-s`/`--strip`, `--keep`, `-i`/`--interlace`,
-`-f`/`--filters`, `--zc`, `-z`/`-Z`/`--zopfli`, `--zi`, `--nb`/`--nc`/`--np`/
-`--ng`/`--nx`/`--nz`, `--scale16`, `--timeout`, `--max-raw-size`, and
-`--backup`. Run `oxipng-py --help` to see all options.
+The package installs `oxipng-py` and also runs via `python -m oxipng`.
+Pass input paths directly. The command optimizes files in place by default.
+Run `oxipng-py --help` for the available options.
 
 With [uv](https://docs.astral.sh/uv/), you can run it without a manual install:
 
@@ -67,9 +62,8 @@ binary on `PATH`. If you want the shorter name in your shell, add an alias:
 alias oxipng=oxipng-py
 ```
 
-Flags not exposed by the Python bindings (`-t`/`--threads`, `--brute-level`,
-`--brute-lines`, and `--ziwi`) are omitted. Multi-file runs process files
-sequentially and exit `1` if any file fails.
+See the [command-line guide](https://github.com/pdomain/oxipng-pybind/blob/master/docs/usage/command-line.md)
+for flags, examples, differences from native oxipng, and Python equivalents.
 
 ## Links
 

@@ -35,6 +35,7 @@ specs, and reports.
 
 ## Usage
 
+- [Optimize PNGs with oxipng-py](usage/command-line.md)
 - [Optimize PNG files](usage/file-optimization.md)
 - [Optimize PNG data in memory](usage/memory-optimization.md)
 - [Create PNGs from raw pixels](usage/raw-image.md)

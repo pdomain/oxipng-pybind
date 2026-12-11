@@ -219,8 +219,9 @@ For the full option surface, see
 
 ## You own stdin and stdout
 
-Your code owns stdin and stdout. Read the bytes yourself, then call
-`optimize_from_memory`.
+When using the Python API, your code owns stdin and stdout. Read the bytes,
+then call `optimize_from_memory`. For a shell pipeline, see
+[CLI input and output](command-line.md#choose-input-and-output).
 
 See
 [Optimize PNG data in memory](memory-optimization.md#stdin-and-stdout)

@@ -65,6 +65,12 @@ Stable enum members and factories do not warn. For example,
 `RowFilter` exists only for old pyoxipng-style code. Use `FilterStrategy` or
 `FilterStrategy.predefined(...)` in new code.
 
+## Command-line Compatibility
+
+The package installs `oxipng-py` alongside the `python -m oxipng` entry
+point. See the [command-line guide](../usage/command-line.md#move-from-native-oxipng)
+for the extensions, omitted upstream flags, and migration examples.
+
 ## Unsupported Paths
 
 These paths are not supported:
@@ -73,8 +79,6 @@ These paths are not supported:
   `optimize_from_memory`)
 - an unconditional `oxipng` console script name, which would shadow a native
   Rust `oxipng` binary on `PATH` (use `oxipng-py` or `python -m oxipng`)
-- upstream CLI flags whose options are not exposed by the Python bindings:
-  `-t`/`--threads`, `--brute-level`, `--brute-lines`, and `--ziwi`
 
 Unsupported paths may fail, warn, or stay absent.
 

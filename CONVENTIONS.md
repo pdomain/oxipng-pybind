@@ -73,6 +73,13 @@ Use basedpyright rule names for Pyright suppressions.
 Follow [API Compatibility](docs/architecture/api-compatibility.md) for
 supported names, pyoxipng migration paths, and deprecation behavior.
 
+## Rule: Track the upstream CLI surface
+
+Use the [CLI parity check](docs/process/upstream-bumps.md#checking-cli-parity-locally)
+to track upstream flags and aliases. Record wrapper-specific extensions and
+unsupported upstream flags in the manifest. Update the
+[command-line guide](docs/usage/command-line.md) when behavior changes.
+
 ## Rule: Bind upstream `oxipng`
 
 This repo wraps the upstream Rust `oxipng` crate.

@@ -7,6 +7,9 @@ last_verified: 2026-12-10
 
 Use [`optimize`](../../oxipng/__init__.pyi) when the PNG is on disk.
 
+To optimize files from a shell, use the
+[command-line guide](command-line.md). This page covers the Python API.
+
 ## Write an optimized file
 
 Write the optimized PNG to a new path:

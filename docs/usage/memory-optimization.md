@@ -60,8 +60,9 @@ untrusted users.
 
 ## stdin and stdout
 
-stdin and stdout are caller-owned. Read bytes first. Then call
-`optimize_from_memory`.
+The Python API leaves stdin and stdout to your code. Read bytes first, then
+call `optimize_from_memory`. In a shell, pass a single `-` as input.
+See [CLI input and output](command-line.md#choose-input-and-output).
 
 ```python
 import sys

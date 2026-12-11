@@ -19,9 +19,11 @@ BASE_WHEEL_ENTRIES = {
     f"{DIST_INFO}/METADATA": "Name: oxipng-pybind\nVersion: 10.1.1\n",
     f"{DIST_INFO}/WHEEL": "Wheel-Version: 1.0\n",
     f"{DIST_INFO}/RECORD": "",
+    f"{DIST_INFO}/entry_points.txt": "[console_scripts]\noxipng-py = oxipng.cli:main\n",
     f"{DIST_INFO}/licenses/LICENSE": "license\n",
     f"{DIST_INFO}/licenses/THIRD_PARTY_NOTICES.md": "notices\n",
     "oxipng/__init__.py": "",
+    "oxipng/__main__.py": "",
     "oxipng/cli.py": "",
     "oxipng/_pyoxipng_compat.py": "",
     "oxipng/__init__.pyi": "",
@@ -39,6 +41,7 @@ BASE_SDIST_ENTRIES = {
     "THIRD_PARTY_NOTICES.md": "notices\n",
     "src/lib.rs": "",
     "oxipng/__init__.py": "",
+    "oxipng/__main__.py": "",
     "oxipng/cli.py": "",
     "oxipng/_pyoxipng_compat.py": "",
     "oxipng/__init__.pyi": "",
@@ -118,6 +121,40 @@ def test_rejects_missing_wheel_metadata(tmp_path: Path) -> None:
     errors = verify_release_artifacts.check_artifacts([wheel])
 
     assert f"{wheel.name} is missing wheel metadata {DIST_INFO}/METADATA" in errors
+
+
+def test_rejects_missing_wheel_entry_points(tmp_path: Path) -> None:
+    wheel = write_wheel(tmp_path, omit={f"{DIST_INFO}/entry_points.txt"})
+
+    errors = verify_release_artifacts.check_artifacts([wheel])
+
+    assert f"{wheel.name} is missing wheel metadata {DIST_INFO}/entry_points.txt" in errors
+
+
+def test_rejects_unexpected_console_scripts_in_wheel(tmp_path: Path) -> None:
+    wheel = write_wheel(
+        tmp_path,
+        extra={
+            f"{DIST_INFO}/entry_points.txt": (
+                "[console_scripts]\noxipng = oxipng.cli:main\noxipng-py = oxipng.cli:main\n"
+            )
+        },
+    )
+
+    errors = verify_release_artifacts.check_artifacts([wheel])
+
+    assert f"{wheel.name} has unexpected console_scripts in {DIST_INFO}/entry_points.txt" in errors
+
+
+def test_rejects_missing_console_scripts_section_in_wheel(tmp_path: Path) -> None:
+    wheel = write_wheel(
+        tmp_path,
+        extra={f"{DIST_INFO}/entry_points.txt": "[other_group]\nfoo = bar:baz\n"},
+    )
+
+    errors = verify_release_artifacts.check_artifacts([wheel])
+
+    assert f"{wheel.name} is missing [console_scripts] in {DIST_INFO}/entry_points.txt" in errors
 
 
 def test_rejects_missing_wheel_typing_files(tmp_path: Path) -> None:

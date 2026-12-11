@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import shutil
 from importlib import machinery, metadata, util
 from typing import TYPE_CHECKING
 
@@ -43,3 +44,20 @@ def test_smoke_wheel_uses_editable_typing_fallback_only_when_allowed(
         smoke_wheel.verify_packaged_typing_files()
 
     smoke_wheel.verify_packaged_typing_files(allow_editable=True)
+
+
+def test_smoke_wheel_rejects_missing_console_script(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    def missing_which(_cmd: str, path: str | None = None) -> None:
+        del _cmd, path
+
+    monkeypatch.setattr(shutil, "which", missing_which)
+
+    with pytest.raises(RuntimeError, match="installed console script oxipng-py not found"):
+        smoke_wheel.verify_installed_cli(
+            tmp_path,
+            smoke_wheel.make_stdlib_png_bytes(),
+            smoke_wheel.verify_png_stdlib,
+        )

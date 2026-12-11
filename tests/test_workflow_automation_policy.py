@@ -14,6 +14,7 @@ from tests.helpers.workflows import (
 
 API_TEST_TARGETS = (
     "tests/test_api_surface.py",
+    "tests/test_cli.py",
     "tests/test_optimize_file_api.py",
     "tests/test_optimize_memory_api.py",
     "tests/test_option_validation.py",

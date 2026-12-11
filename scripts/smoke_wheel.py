@@ -5,18 +5,26 @@ from __future__ import annotations
 
 import argparse
 import binascii
+import shutil
 import struct
+import subprocess
+import sys
 import zlib
 from importlib import metadata, util
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING
 
 import oxipng
 from oxipng import BitDepth, ColorType, PngError, RawImage, optimize, optimize_from_memory
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
 TYPING_FILES = {"oxipng/__init__.pyi", "oxipng/py.typed"}
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+CLI_SCRIPT_NAME = "oxipng-py"
 
 
 def png_chunk(name: bytes, data: bytes) -> bytes:
@@ -127,6 +135,48 @@ def verify_packaged_typing_files(*, allow_editable: bool = False) -> None:
     raise RuntimeError(f"wheel is missing {', '.join(sorted(missing))}")
 
 
+def _run_cli_command(command: list[str]) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(  # noqa: S603 - fixed wheel smoke CLI invocation without shell.
+        command,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"command {command!r} exited {result.returncode}: {result.stderr.strip()}"
+        )
+    return result
+
+
+def verify_installed_cli(
+    root: Path,
+    data: bytes,
+    verify_png: Callable[[Path], None],
+) -> None:
+    """Verify installed oxipng-pybind console script and python -m oxipng."""
+    scripts_dir = str(Path(sys.executable).parent)
+    console_script = shutil.which(CLI_SCRIPT_NAME, path=scripts_dir)
+    if console_script is None:
+        raise RuntimeError(f"installed console script {CLI_SCRIPT_NAME} not found in {scripts_dir}")
+
+    version_result = _run_cli_command([console_script, "--version"])
+    if not version_result.stdout.strip().startswith(f"{CLI_SCRIPT_NAME} "):
+        raise RuntimeError(f"unexpected console script version output: {version_result.stdout!r}")
+
+    cli_input = root / "cli-input.png"
+    cli_output = root / "cli-output.png"
+    cli_input.write_bytes(data)
+    _run_cli_command([console_script, "--strip", "safe", "--out", str(cli_output), str(cli_input)])
+    verify_png(cli_output)
+    if cli_input.read_bytes() != data:
+        raise RuntimeError("console script --out modified input file")
+
+    module_version = _run_cli_command([sys.executable, "-m", "oxipng", "--version"])
+    if not module_version.stdout.strip().startswith(f"{CLI_SCRIPT_NAME} "):
+        raise RuntimeError(f"unexpected python -m oxipng version output: {module_version.stdout!r}")
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run smoke checks."""
     parser = argparse.ArgumentParser()
@@ -178,6 +228,7 @@ def main(argv: list[str] | None = None) -> int:
         verify_png_bytes(memory_output)
         verify_png_bytes(view_output)
         verify_png_bytes(raw_output)
+        verify_installed_cli(root, data, verify_png)
 
     return 0
 

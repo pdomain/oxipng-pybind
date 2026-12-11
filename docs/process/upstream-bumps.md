@@ -21,7 +21,9 @@ The prepare job uses read-only repository permissions. It:
 3. Regenerates third-party notices.
 4. Fetches the matching upstream source tag.
 5. Copies the prior API surface manifest when the target version needs one.
-6. Runs `scripts/scan_upstream_surface.py --update-docs`.
+6. Runs `scripts/scan_upstream_surface.py --update-docs`. This scans the Rust
+   library surface and validates upstream `src/cli.rs` flags, aliases, and values
+   against the `[cli.*]` tables in `docs/api-surface/oxipng-<version>.toml`.
 7. Runs the full CI gate before any pull request is published.
 
 The publish job has write permissions. It opens or updates the bump pull
@@ -32,6 +34,23 @@ The job also opens or updates one `upstream-surface` triage issue per
 upstream version.
 
 The workflow never pushes directly to `master`.
+
+## Checking CLI Parity Locally
+
+`scripts/scan_upstream_surface.py --check-cli` compares the pinned upstream
+crate's `src/cli.rs` in the local Cargo registry against the `[cli.*]` tables in
+the active API surface manifest:
+
+```bash
+uv run --group dev python scripts/scan_upstream_surface.py --check-cli
+```
+
+The manifest records binding-omitted flags (`-t`/`--threads`, `--brute-level`,
+`--brute-lines`, `--ziwi`) in `[cli.omitted]`, Python-only extensions
+(`--backup` and `--strip none`) in `[cli.extensions]` and
+`[cli.value_extensions]`, and intentional absences (`-c`/`--check`) in
+`[cli.absent]`. The `tests/test_cli.py` suite also validates the live
+`oxipng-py` parser and display chunk list against the same upstream crate.
 
 ## Release Tags
 

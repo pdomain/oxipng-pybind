@@ -7,18 +7,26 @@ from typing import cast
 import pytest
 
 from scripts.scan_upstream_surface import (
+    LocalCliSurface,
     UpstreamSurface,
     append_generated_docs,
+    compare_cli_surface,
     compare_surface,
     current_manifest_path,
+    find_upstream_crate_dir,
     has_new_unexposed,
+    load_manifest,
     load_rustdoc_json,
+    parse_cli_rs,
+    parse_upstream_cli,
     parse_upstream_surface,
     pr_body,
     public_items_from_rustdoc_json,
     rustdoc_json_command,
+    validate_local_cli,
     write_outputs,
 )
+from scripts.scan_upstream_surface import main as scan_main
 from tests.helpers.automation import RecordedRun, RunRecorder
 
 
@@ -559,3 +567,130 @@ def test_current_manifest_path_uses_pinned_oxipng_version(tmp_path: Path) -> Non
     )
 
     assert current_manifest_path(tmp_path) == tmp_path / "docs/api-surface/oxipng-10.1.1.toml"
+
+
+CLI_RS_SAMPLE = """
+pub fn build_command() -> Command {
+    Command::new("oxipng")
+        .arg(Arg::new("files").help("Input (use '-' for stdin)").index(1))
+        .arg(
+            Arg::new("optimization")
+                .long_help("\\
+Example: --fake-flag (not an arg) \\
+    0 => --zc 5")
+                .short('o')
+                .long("opt")
+                .value_parser(["0", "1", "max"]),
+        )
+        .arg(
+            Arg::new("zopfli")
+                .short('z')
+                .short_alias('Z') // backwards compat
+                .long("zopfli")
+                .action(ArgAction::SetTrue),
+        )
+        .arg(Arg::new("compression").long("zc").value_parser(0..=12))
+        .arg(Arg::new("threads").short('t').long("threads"))
+        .arg(Arg::new("parallel-files").long("sequential").action(ArgAction::SetFalse))
+}
+"""
+DISPLAY_CHUNKS_SAMPLE = 'pub const DISPLAY_CHUNKS: [[u8; 4]; 2] = [*b"cICP", *b"sRGB"];'
+
+
+def test_parse_cli_rs_extracts_flags_aliases_values_and_ignores_help_prose() -> None:
+    cli = parse_cli_rs(CLI_RS_SAMPLE, DISPLAY_CHUNKS_SAMPLE)
+
+    assert cli.args["files"].positional is True
+    assert cli.args["files"].takes_value is True
+    assert cli.args["optimization"].flags == ("--opt", "-o")
+    assert cli.args["optimization"].values == ("0", "1", "max")
+    assert cli.args["zopfli"].flags == ("--zopfli", "-Z", "-z")
+    assert cli.args["zopfli"].takes_value is False
+    assert cli.args["compression"].value_range == "0..=12"
+    assert cli.args["parallel-files"].takes_value is False
+    assert cli.display_chunks == ("cICP", "sRGB")
+
+    with pytest.raises(ValueError, match="no CLI arguments found"):
+        parse_cli_rs("pub fn build_command() {}")
+    with pytest.raises(ValueError, match="unbalanced parentheses"):
+        parse_cli_rs('Command::new("x").arg(Arg::new("a")')
+
+
+def test_compare_cli_surface_flags_new_removed_mismatched_and_allowlist_drift() -> None:
+    cli = parse_cli_rs(CLI_RS_SAMPLE)
+    manifest: dict[str, object] = {
+        "cli": {
+            "exposed": {
+                "files": {"positional": True, "takes_value": True},
+                "optimization": {
+                    "flags": ["-o", "--opt"],
+                    "takes_value": True,
+                    "values": ["0", "1"],
+                },
+                "removed-flag": {"flags": ["--gone"], "takes_value": False},
+            },
+            "omitted": {
+                "threads": {"flags": ["--threads"], "reason": "wrong flags"},
+                "stale": {"flags": ["--stale"], "reason": "gone upstream"},
+            },
+            "extensions": {"seq": {"flags": ["--sequential"], "takes_value": False}},
+            "absent": {"zop": {"flags": ["-z"], "reason": "appeared upstream"}},
+        }
+    }
+
+    report = compare_cli_surface(cli, manifest)
+
+    assert report["new_upstream_args"] == ["compression", "parallel-files", "zopfli"]
+    assert report["removed_exposed_args"] == ["removed-flag"]
+    assert any("optimization: values" in msg for msg in report["mismatched_exposed_args"])
+    assert report["stale_omitted_args"] == ["stale", "threads"]
+    assert report["colliding_extensions"] == ["--sequential"]
+    assert report["unexpected_upstream_absent_flags"] == ["-z"]
+    assert report["blocking"] is True
+
+
+def test_find_upstream_crate_dir_and_cli_check_exit_codes(tmp_path: Path) -> None:
+    (tmp_path / "Cargo.toml").write_text(
+        '[dependencies]\noxi = { package = "oxipng", version = "=10.2.1" }\n', encoding="utf-8"
+    )
+    crate = tmp_path / "cargo/registry/src/index.crates.io-abc/oxipng-10.2.1"
+    (crate / "src").mkdir(parents=True)
+    (crate / "src/cli.rs").write_text(CLI_RS_SAMPLE, encoding="utf-8")
+
+    assert find_upstream_crate_dir(tmp_path, cargo_home=tmp_path / "cargo") == crate
+    with pytest.raises(FileNotFoundError, match=r"src/cli\.rs not found"):
+        find_upstream_crate_dir(tmp_path, cargo_home=tmp_path / "empty-cargo")
+    with pytest.raises(FileNotFoundError, match=r"upstream cli\.rs not found"):
+        parse_upstream_cli(tmp_path / "missing")
+
+    manifest_path = tmp_path / "manifest.toml"
+    manifest_path.write_text(
+        """[cli.exposed]
+files = { positional = true, takes_value = true }
+optimization = { flags = ["-o", "--opt"], takes_value = true, values = ["0", "1", "max"] }
+zopfli = { flags = ["-z", "-Z", "--zopfli"], takes_value = false }
+compression = { flags = ["--zc"], takes_value = true, value_range = "0..=12" }
+parallel-files = { flags = ["--sequential"], takes_value = false }
+[cli.omitted]
+threads = { flags = ["-t", "--threads"], reason = "omitted" }
+""",
+        encoding="utf-8",
+    )
+    assert (
+        scan_main(["--check-cli", "--upstream", str(crate), "--manifest", str(manifest_path)]) == 0
+    )
+
+    (crate / "src/cli.rs").write_text(
+        CLI_RS_SAMPLE.replace(
+            "}\n", '.arg(Arg::new("extra").long("extra").action(ArgAction::SetTrue))\n}\n'
+        ),
+        encoding="utf-8",
+    )
+    assert (
+        scan_main(["--check-cli", "--upstream", str(crate), "--manifest", str(manifest_path)]) == 1
+    )
+    assert validate_local_cli(
+        parse_upstream_cli(crate),
+        LocalCliSurface(("files",), {}, {}, {}),
+        load_manifest(manifest_path),
+    )

@@ -69,7 +69,12 @@ Stable enum members and factories do not warn. For example,
 
 These paths are not supported:
 
-- stdin and stdout stream handling inside the library
+- stdin and stdout stream handling inside the library (handled in the CLI via
+  `optimize_from_memory`)
+- an unconditional `oxipng` console script name, which would shadow a native
+  Rust `oxipng` binary on `PATH` (use `oxipng-py` or `python -m oxipng`)
+- upstream CLI flags whose options are not exposed by the Python bindings:
+  `-t`/`--threads`, `--brute-level`, `--brute-lines`, and `--ziwi`
 
 Unsupported paths may fail, warn, or stay absent.
 

@@ -11,6 +11,8 @@ import it as `oxipng`.
 ## Package Layout
 
 - `oxipng/__init__.py` is the Python facade.
+- `oxipng/__main__.py` enables `python -m oxipng`.
+- `oxipng/cli.py` implements the `oxipng-py` command-line interface.
 - `oxipng/_pyoxipng_compat.py` implements compatibility adapters and warnings.
 - `oxipng/__init__.pyi` defines the typed Python API.
 - `oxipng/py.typed` marks the package as typed.

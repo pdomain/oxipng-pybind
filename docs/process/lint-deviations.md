@@ -54,6 +54,7 @@ docstrings only when they clarify shared behavior.
 | `PLR0912` | `tests/test_real_pngs.py` | The fixture keeps each Pillow PNG mode explicit so real PNG coverage remains easy to audit. |
 | `S310` | reviewed URL calls in `scripts/bump_upstream.py` and `scripts/validate_release_tag.py` | Release automation uses validated HTTPS URLs with explicit timeouts. |
 | `S603` | reviewed `subprocess.run` calls in `scripts/*.py` | Automation passes argument lists directly and does not use `shell=True`. |
+| `S603` | `tests/test_cli.py` | End-to-end CLI tests invoke `python -m oxipng` and the installed `oxipng-py` console script with fixed argument lists. |
 | `S603` | `tests/test_pylint_consumers.py` | The regression test runs fixed Pylint commands, one with the locked interpreter and one through an isolated `uv run`, to catch Astroid recursion warnings. |
 | `S603` | `tests/test_wheel_tags.py` | Direct script execution regression tests use fixed interpreter and script arguments. |
 

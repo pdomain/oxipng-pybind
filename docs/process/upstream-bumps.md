@@ -37,13 +37,15 @@ The workflow never pushes directly to `master`.
 
 ## Checking CLI Parity Locally
 
-`scripts/scan_upstream_surface.py --check-cli` compares the pinned upstream
-crate's `src/cli.rs` in the local Cargo registry against the `[cli.*]` tables in
-the active API surface manifest:
+After `just setup`, run `just check-cli-parity` to compare the pinned upstream
+crate's `src/cli.rs` in the local Cargo registry with the `[cli.*]` tables in the
+active API surface manifest.
 
 ```bash
-uv run --group dev python scripts/scan_upstream_surface.py --check-cli
+just check-cli-parity
 ```
+
+Both `just check` and `just ci` run this recipe.
 
 The manifest records binding-omitted flags (`-t`/`--threads`, `--brute-level`,
 `--brute-lines`, `--ziwi`) in `[cli.omitted]`, Python-only extensions

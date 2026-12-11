@@ -210,6 +210,17 @@ def test_justfile_has_local_api_matrix_recipe() -> None:
     assert API_TEST_COMMAND in body
 
 
+def test_check_and_ci_run_cli_parity() -> None:
+    justfile = Path("justfile").read_text(encoding="utf-8")
+
+    parity_body = _recipe_body(justfile, "check-cli-parity")
+    assert parity_body.splitlines()[1].strip() == (
+        "uv run --no-sync --group dev python scripts/scan_upstream_surface.py --check-cli"
+    )
+    assert "check-cli-parity" in _recipe_body(justfile, "check").splitlines()[0].split()
+    assert "check" in _recipe_body(justfile, "ci").splitlines()[0].split()
+
+
 def test_justfile_wires_scratch_routing_and_standard_gates() -> None:
     """Justfile wires .env.just scratch routing, pytest reminder, docs, and sprawl."""
     justfile = Path("justfile").read_text(encoding="utf-8")

@@ -296,8 +296,12 @@ upgrade-deps:
     uv sync --group dev
     scripts/with-build-scratch uv run --group dev maturin develop
 
+# Compare the CLI manifest with the pinned upstream crate in Cargo's registry.
+check-cli-parity:
+    uv run --no-sync --group dev python scripts/scan_upstream_surface.py --check-cli
+
 # Run the full local verification gate.
-check: format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck test build docs agent-practice-sprawl
+check: format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test build docs agent-practice-sprawl
 
 # Run full CI (environment setup plus all verification gates).
 ci: setup-env check

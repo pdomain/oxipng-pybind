@@ -7,7 +7,7 @@ last_verified: 2026-12-10
 
 ## Release Notes
 
-## Unreleased
+## 10.2.1.post4 - Add the oxipng-py command
 
 - Added the `oxipng-py` command and `python -m oxipng` entry point for file,
   batch, and stream optimization. They include dry-run and JSON output,

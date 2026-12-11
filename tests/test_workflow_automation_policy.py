@@ -51,7 +51,7 @@ def test_workflows_use_current_rust_toolchain() -> None:
                     assert uses == f"dtolnay/rust-toolchain@{RUST_TOOLCHAIN_VERSION}"
 
 
-def test_workflow_jobs_install_rust_before_make_ci() -> None:
+def test_workflow_jobs_install_rust_before_just_ci() -> None:
     """Jobs that invoke local CI install Rust first."""
     for path in (ROOT / ".github/workflows").glob("*.yml"):
         workflow = load_workflow(str(path.relative_to(ROOT)))
@@ -63,10 +63,32 @@ def test_workflow_jobs_install_rust_before_make_ci() -> None:
                 if step.get("uses") == f"dtolnay/rust-toolchain@{RUST_TOOLCHAIN_VERSION}"
             ]
             for index, step in enumerate(steps):
-                if "make ci" in str(step.get("run", "")):
-                    assert rust_indexes, f"{path.name} {job_name} runs make ci without Rust setup"
+                if "just ci" in str(step.get("run", "")):
+                    assert rust_indexes, f"{path.name} {job_name} runs just ci without Rust setup"
                     assert min(rust_indexes) < index, (
-                        f"{path.name} {job_name} installs Rust after make ci"
+                        f"{path.name} {job_name} installs Rust after just ci"
+                    )
+
+
+def test_workflow_jobs_install_just_before_running_just() -> None:
+    """Jobs that invoke just install it with taiki-e/install-action first."""
+    install_action = f"taiki-e/install-action@{_reviewed_ref('taiki-e/install-action')}"
+    for path in (ROOT / ".github/workflows").glob("*.yml"):
+        workflow = load_workflow(str(path.relative_to(ROOT)))
+        for job_name, job in workflow["jobs"].items():
+            steps = job.get("steps", [])
+            just_indexes = [
+                index
+                for index, step in enumerate(steps)
+                if step.get("uses") == install_action
+                and "just" in str(step.get("with", {}).get("tool", "")).split(",")
+            ]
+            for index, step in enumerate(steps):
+                run = str(step.get("run", ""))
+                if any(line.strip().startswith(("just ", "if just ")) for line in run.splitlines()):
+                    assert just_indexes, f"{path.name} {job_name} runs just without installing just"
+                    assert min(just_indexes) < index, (
+                        f"{path.name} {job_name} installs just after running it"
                     )
 
 
@@ -108,7 +130,7 @@ def test_upstream_bump_auto_merge_is_gated_by_ci_and_wheels() -> None:
         "uv run --locked --group dev python scripts/bump_upstream.py"
     )
     assert step_by_name(prepare_steps, "Generate third-party notices")["run"] == (
-        "make third-party-notices"
+        "just third-party-notices"
     )
     for gated_step in (
         "Fetch upstream source",
@@ -124,7 +146,7 @@ def test_upstream_bump_auto_merge_is_gated_by_ci_and_wheels() -> None:
     assert step_by_name(prepare_steps, "Run CI before opening PR")["if"] == (
         "steps.changes.outputs.changed == 'true'"
     )
-    assert step_by_name(prepare_steps, "Run CI before opening PR")["run"] == "make ci"
+    assert step_by_name(prepare_steps, "Run CI before opening PR")["run"] == "just ci"
 
     assert_ordered_steps(
         publish_steps,
@@ -202,9 +224,9 @@ def test_dependency_refresh_auto_merge_is_ci_gated() -> None:
         "Refresh GitHub Actions": (
             "uv run --locked --group dev python scripts/update_github_actions.py"
         ),
-        "Apply lint and generated-file fixes": "make lint-fix",
-        "Generate third-party notices": "make third-party-notices",
-        "Run dependency audits": "make dependency-audit",
+        "Apply lint and generated-file fixes": "just lint-fix",
+        "Generate third-party notices": "just third-party-notices",
+        "Run dependency audits": "just dependency-audit",
     }
     for name, run in expected_runs.items():
         assert step_by_name(prepare_steps, name)["run"] == run
@@ -270,7 +292,7 @@ def test_dependency_refresh_opens_pr_even_when_ci_fails() -> None:
     """A red post-bump CI must still open a PR for human review, not abort the job.
 
     The reviewed-action-ref security gate rejects unreviewed SHAs by design, so a
-    GitHub Actions bump makes ``make ci`` fail. The workflow must surface that
+    GitHub Actions bump makes ``just ci`` fail. The workflow must surface that
     failure as a reviewable PR rather than swallowing the whole run.
     """
     workflow = load_workflow(".github/workflows/dependency-health.yml")
@@ -357,16 +379,16 @@ def test_ci_workflow_splits_independent_checks() -> None:
         steps = jobs[name]["steps"]
         assert step_by_name(steps, "Sync dependencies")["run"] == "uv sync --locked --group dev"
 
-    assert jobs["pre-commit"]["steps"][-1]["run"] == "make pre-commit-check"
-    assert jobs["python-tests"]["steps"][-1]["run"] == "make test-py"
-    assert jobs["rust-tests"]["steps"][-1]["run"] == "make test-rust"
-    assert jobs["dependency-audit"]["steps"][-1]["run"] == "make dependency-audit"
-    assert jobs["release-files"]["steps"][-2]["run"] == "make third-party-notices-check"
-    assert jobs["release-files"]["steps"][-1]["run"] == "make wheel"
+    assert jobs["pre-commit"]["steps"][-1]["run"] == "just pre-commit-check"
+    assert jobs["python-tests"]["steps"][-1]["run"] == "just test-py"
+    assert jobs["rust-tests"]["steps"][-1]["run"] == "just test-rust"
+    assert jobs["dependency-audit"]["steps"][-1]["run"] == "just dependency-audit"
+    assert jobs["release-files"]["steps"][-2]["run"] == "just third-party-notices-check"
+    assert jobs["release-files"]["steps"][-1]["run"] == "just wheel"
 
 
 def test_ci_rust_tests_install_rust_before_rust_tests() -> None:
-    """The rust-tests job installs Rust before invoking the Rust test target."""
+    """The rust-tests job installs Rust before invoking the Rust test recipe."""
     workflow = load_workflow(".github/workflows/ci.yml")
     steps = workflow["jobs"]["rust-tests"]["steps"]
     rust_install_index = next(
@@ -375,7 +397,7 @@ def test_ci_rust_tests_install_rust_before_rust_tests() -> None:
         if step.get("uses") == f"dtolnay/rust-toolchain@{RUST_TOOLCHAIN_VERSION}"
     )
     rust_test_index = next(
-        index for index, step in enumerate(steps) if step.get("run") == "make test-rust"
+        index for index, step in enumerate(steps) if step.get("run") == "just test-rust"
     )
 
     assert rust_install_index < rust_test_index

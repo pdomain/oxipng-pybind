@@ -32,10 +32,10 @@ Do not silence these rules with broad suppressions.
 
 ## Rule: Use `uv run` for Python tools
 
-Run Python tools through `uv run` when no Make target fits.
+Run Python tools through `uv run` when no `just` recipe fits.
 
 Do not call bare `python`, `python3`, `pytest`, `ruff`, `pyright`, or
-`pre-commit` from Make targets, scripts, hooks, or workflows. See
+`pre-commit` from `just` recipes, scripts, hooks, or workflows. See
 [Local Development](docs/process/local-development.md) for focused test
 commands.
 

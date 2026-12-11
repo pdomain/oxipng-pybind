@@ -143,7 +143,7 @@ def render_notices(
     else:
         lines.append("No Python runtime dependencies are currently distributed.")
 
-    lines.extend(["", "Run `make rust-deny` to verify Rust dependency license policy.", ""])
+    lines.extend(["", "Run `just rust-deny` to verify Rust dependency license policy.", ""])
     return "\n".join(lines)
 
 

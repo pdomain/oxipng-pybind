@@ -1,0 +1,49 @@
+#!/bin/sh
+# Hold the run directory lock while the command and its children use TMPDIR.
+set -eu
+
+if [ "${BUILD_SCRATCH_ROOT+x}" != x ]; then
+	exec "$@"
+fi
+if [ -z "$BUILD_SCRATCH_ROOT" ]; then
+	printf '%s\n' 'build scratch: BUILD_SCRATCH_ROOT is not an accessible directory: <empty>' >&2
+	exit 1
+fi
+
+case $BUILD_SCRATCH_ROOT in
+/* | ./* | ../*) scratch_root_input=$BUILD_SCRATCH_ROOT ;;
+*) scratch_root_input=./$BUILD_SCRATCH_ROOT ;;
+esac
+if scratch_root=$(
+	CDPATH=''
+	export CDPATH
+	cd "$scratch_root_input" 2>/dev/null && pwd -P
+); then
+	:
+else
+	printf 'build scratch: BUILD_SCRATCH_ROOT is not an accessible directory: %s\n' "$BUILD_SCRATCH_ROOT" >&2
+	exit 1
+fi
+if /usr/bin/env flock --version >/dev/null 2>&1; then
+	:
+else
+	printf 'build scratch: flock is required when BUILD_SCRATCH_ROOT is set\n' >&2
+	exit 1
+fi
+project=oxipng-pybind
+if run_dir=$(mktemp -d "$scratch_root/$project.XXXXXXXX"); then
+	:
+else
+	printf 'build scratch: cannot create a private run directory under %s\n' "$scratch_root" >&2
+	exit 1
+fi
+
+export TMPDIR="$run_dir"
+# The child shell writes the marker after flock acquires the directory lock.
+# shellcheck disable=SC2016
+exec /usr/bin/env flock --exclusive "$run_dir" sh -ec '
+	project=$1
+	shift
+	printf "%s\n" "$project" > "$TMPDIR/.build-scratch-project"
+	exec "$@"
+' sh "$project" "$@"

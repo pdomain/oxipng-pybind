@@ -145,4 +145,4 @@ dependencies retain their upstream licenses and notices.
 
 No Python runtime dependencies are currently distributed.
 
-Run `make rust-deny` to verify Rust dependency license policy.
+Run `just rust-deny` to verify Rust dependency license policy.

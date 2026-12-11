@@ -22,8 +22,8 @@ and write safety.
 - **Status:** active
 - **Read when:** starting any change in this repo — bindings, build, tests,
   docs, releases, or dependency work.
-- **Search terms:** oxipng-pybind agent guidance, PyO3 maturin bindings, make
-  targets, commands and gates, writing and review, upstream boundary.
+- **Search terms:** oxipng-pybind agent guidance, PyO3 maturin bindings, just
+  recipes, commands and gates, writing and review, upstream boundary.
 
 ## Start Here
 
@@ -84,7 +84,7 @@ conversation instructions can override them.
 5. Use an `Explore` subagent for broad code searches. Dispatch subagents for
    non-trivial independent work, and run independent agent calls in parallel.
 6. Write a failing test first when behavior changes or the plan calls for TDD.
-7. Before committing, run focused verification plus `make ci AI=1`.
+7. Before committing, run focused verification plus `just ci`.
 8. Commit locally only when asked. Do not push without explicit user direction.
 
 <!-- workspace-process:end -->
@@ -101,7 +101,7 @@ Stack: Rust + Python. PyO3 0.29 and maturin expose the upstream `oxipng` crate
   pyoxipng compatibility layer.
 - Build backend is maturin (`module-name = "_oxipng"`, set in
   `pyproject.toml`); Python is `>=3.10` and wheels are ABI3.
-- Tests: `make test-rust` runs `cargo test`, which compiles the crate; there
+- Tests: `just test-rust` runs `cargo test`, which compiles the crate; there
   are no Rust unit tests yet. Python tests in `tests/` need the compiled
   extension installed first.
 - `oxipng/` here is this repo's binding package; the `oxipng` crate itself is
@@ -111,23 +111,29 @@ Stack: Rust + Python. PyO3 0.29 and maturin expose the upstream `oxipng` crate
 <!-- >>> repo-setup:commands-and-gates sha256:3c759fc2e7ae0f52cc854824a009133bcc01600e734d1510fb2882bf50a030a2 -->
 ## Commands and Gates
 
-Prefer Make targets; use direct `cargo`, `uv`, or `maturin` only when no target
-exists. `AI=1` writes verbose output to `.ci-ai.log` and prints a concise
-result or a filtered failure summary.
+Prefer `just` recipes; use direct `cargo`, `uv`, or `maturin` only when no
+recipe exists.
 
-- `make setup AI=1` — Rust, Python deps, editable extension, and hooks.
-- `make develop AI=1` — rebuild and install the editable extension.
-- `make test AI=1` — Rust and Python tests (`test-rust` plus `test-py`).
-- `make lint AI=1` / `make format AI=1` / `make typecheck AI=1` — lint, format,
-  and basedpyright.
-- `make ci AI=1` — the full local CI gate; run before committing.
+- `just setup` — Rust, Python deps, editable extension, and hooks.
+- `just develop` — rebuild and install the editable extension.
+- `just test` — Rust and Python tests (`test-rust` plus `test-py`); pass pytest
+  arguments for focused Python runs, e.g. `just test tests/test_cli.py -q`.
+- `just lint` / `just format` / `just format-check` / `just typecheck` — lint,
+  format, and basedpyright.
+- `just docs` / `just agent-practice-sprawl` — Agent Practice Docs strict check
+  and Sprawl baseline check (pass `--format json` for machine output).
+- `just check` — the full local verification gate without reinstalling tools.
+- `just ci` — environment setup plus the full local CI gate; run before
+  committing.
+- `just install-worktree-hook` — install the git `post-checkout` hook that
+  copies an ignored `.env.just` (`BUILD_SCRATCH_ROOT`) into new worktrees.
 
-Run `make help` for the full target list (`test-rust`, `test-py`, `lint-fix`,
-`format-check`, `dependency-audit`, `dependency-refresh-check`,
-`pre-commit-check`, `wheel`, and more).
+Run `just` (or `just --list`) for the full recipe list (`test-rust`, `test-py`,
+`lint-fix`, `format-check`, `dependency-audit`, `dependency-refresh-check`,
+`pre-commit-check`, `wheel`, `clean`, and more).
 
 Never run bare `python -m pytest`: Python tests need the compiled extension.
-Run `make develop AI=1` first, then focused
+Run `just develop` first, then focused `just test ...` or
 `uv run --no-sync --group dev pytest ...`. See `CONTRIBUTING.md` and
 `docs/process/local-development.md`.
 <!-- <<< repo-setup:commands-and-gates -->

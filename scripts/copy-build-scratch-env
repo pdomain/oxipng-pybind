@@ -1,0 +1,83 @@
+#!/bin/sh
+# Post-checkout hook: copy the ignored .env.just from the main worktree into a new worktree.
+# Arguments are git's old id, new id and flag. This hook never fails the checkout.
+set -eu
+
+name=copy-build-scratch-env
+say() { printf '%s: %s\n' "$name" "$*" >&2; }
+
+[ "$#" -eq 3 ] || exit 0
+[ "$3" = 1 ] || exit 0
+case $1 in
+'' | *[!0]*) exit 0 ;;
+esac
+[ "${#1}" -eq 40 ] || [ "${#1}" -eq 64 ] || exit 0
+
+if ! listing=$(git worktree list --porcelain); then
+	say 'cannot list worktrees; nothing copied'
+	exit 0
+fi
+main=''
+bare=false
+while IFS= read -r line; do
+	case $line in
+	'worktree '*) [ -z "$main" ] && main=${line#worktree } ;;
+	bare) [ -n "$main" ] && bare=true ;;
+	'') [ -n "$main" ] && break ;;
+	esac
+done <<EOF2
+$listing
+EOF2
+if [ -z "$main" ] || [ "$bare" = true ]; then
+	exit 0
+fi
+
+if ! top=$(git rev-parse --show-toplevel); then
+	say 'cannot find the top level; nothing copied'
+	exit 0
+fi
+if ! here=$(cd "$top" && pwd -P) || ! main_real=$(cd "$main" && pwd -P); then
+	say 'cannot resolve worktree paths; nothing copied'
+	exit 0
+fi
+[ "$here" != "$main_real" ] || exit 0
+
+src=$main_real/.env.just
+[ -f "$src" ] && [ ! -L "$src" ] || exit 0
+if ! cd "$here"; then
+	say "cannot enter $here; nothing copied"
+	exit 0
+fi
+dst=$here/.env.just
+if [ -e .env.just ] || [ -L .env.just ]; then
+	exit 0
+fi
+if git check-ignore -q .env.just; then
+	:
+else
+	status=$?
+	if [ "$status" -eq 1 ]; then
+		say "skipped $dst: .env.just is not ignored in this worktree"
+	else
+		say "skipped $dst: git check-ignore failed with status $status"
+	fi
+	exit 0
+fi
+
+# Write a private temp file, then link it into place. ln without -f fails when
+# another process created the target first, and never follows a symlink there.
+tmp=''
+trap 'rm -f "$tmp"' EXIT
+trap 'exit 0' HUP INT TERM
+if ! tmp=$(mktemp ./.env.just.XXXXXXXX); then
+	say "cannot create a temporary file in $here"
+	exit 0
+fi
+if ! cat "$src" >"$tmp"; then
+	say "cannot copy $src to $dst"
+	exit 0
+fi
+if ln "$tmp" .env.just 2>/dev/null; then
+	say "copied $src to $dst"
+fi
+exit 0

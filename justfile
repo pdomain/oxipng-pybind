@@ -1,0 +1,303 @@
+# oxipng-pybind task runner. `just` lists the recipes; `just ci` is the full gate.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set dotenv-filename := ".env.just"
+set positional-arguments
+
+export PATH := env('HOME', '') + "/.cargo/bin:" + env('PATH', '')
+
+RUST_VERSION := "1.100.1"
+CARGO_DENY_VERSION := "0.19.7"
+REFRESH_BRANCH := "automation/dependency-refresh"
+
+# List available recipes.
+default:
+    @just --list --unsorted
+
+# Install rustup, Rust toolchain, and cargo-deny if missing.
+bootstrap-rust:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v rustup >/dev/null 2>&1; then
+        echo "Installing rustup"
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none
+    fi
+    rustup toolchain install "{{ RUST_VERSION }}" --profile minimal --component rustfmt --component clippy
+    rustup default "{{ RUST_VERSION }}"
+    if ! command -v cargo-deny >/dev/null 2>&1 || ! cargo-deny --version | grep -Fqx "cargo-deny {{ CARGO_DENY_VERSION }}"; then
+        cargo install --locked cargo-deny --version "{{ CARGO_DENY_VERSION }}"
+    fi
+
+# Install toolchains, sync deps, and build editable extension (no hook install).
+setup-env: bootstrap-rust
+    uv lock --check
+    uv sync --locked --group dev --reinstall
+    "{{ just_executable() }}" develop
+
+# Sync locked pre-commit tooling on Python 3.13.
+pre-commit-env:
+    mkdir -p .cache
+    touch .cache/.nobackup
+    UV_PROJECT_ENVIRONMENT="$PWD/.cache/pre-commit" uv sync --locked --python 3.13 --only-group lint
+    touch "$PWD/.cache/pre-commit/.nobackup"
+
+# Install pre-commit hooks (skipped silently when core.hooksPath is set or git worktree).
+setup-hooks: pre-commit-env
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if git config --get core.hooksPath >/dev/null 2>&1 || [ -f .git ]; then
+        echo "Note: core.hooksPath is set or git worktree; skipping pre-commit hook install (hooks run via just pre-commit-check)"
+    else
+        uv run --no-project --python "$PWD/.cache/pre-commit/bin/python" "$PWD/.cache/pre-commit/bin/pre-commit" install --install-hooks
+        uv run --no-project --python "$PWD/.cache/pre-commit/bin/python" "$PWD/.cache/pre-commit/bin/pre-commit" install --hook-type commit-msg
+    fi
+
+# Install toolchains, sync deps, build editable extension, and install pre-commit hooks.
+setup: setup-env setup-hooks
+
+# Build and install the editable extension.
+develop:
+    scripts/with-build-scratch uv run --group dev maturin develop
+
+# agent-practice-builds: pytest
+[doc("Run all tests (Rust + Python), or pass pytest options/paths for focused Python tests.")]
+test *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ "$#" -eq 0 ]; then
+        "{{ just_executable() }}" test-rust
+        "{{ just_executable() }}" test-py
+    else
+        exec scripts/with-build-scratch uv run --no-sync --group dev pytest "$@"
+    fi
+
+# Run Rust tests.
+test-rust:
+    scripts/with-build-scratch cargo test
+
+# Run Python tests against editable extension (pass pytest args for a focused run).
+test-py *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    scripts/with-build-scratch uv run --group dev maturin develop --quiet
+    if [ "$#" -eq 0 ]; then
+        exec scripts/with-build-scratch uv run --no-sync --group dev pytest -v -ra -n auto --cov=oxipng --cov=scripts --cov-branch --cov-report=term-missing:skip-covered --cov-fail-under=60
+    else
+        exec scripts/with-build-scratch uv run --no-sync --group dev pytest "$@"
+    fi
+
+# Run pytest with branch coverage and HTML report.
+coverage:
+    scripts/with-build-scratch uv run --group dev maturin develop --quiet
+    scripts/with-build-scratch uv run --no-sync --group dev pytest --cov=oxipng --cov=scripts --cov-branch --cov-report=term-missing --cov-report=html --cov-fail-under=60
+
+# Run focused public API tests on all supported Python versions.
+api-matrix:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    printf '%s\n' 3.10 3.11 3.12 3.13 3.14 | xargs -P 5 -I {} scripts/with-build-scratch sh -ec '
+        case "{}" in 3.10) features=abi3-py310 ;; *) features=abi3-py311 ;; esac
+        UV_PROJECT_ENV=.venv-api-{} UV_PYTHON={} uv sync --locked --group dev
+        UV_PROJECT_ENV=.venv-api-{} UV_PYTHON={} CARGO_TARGET_DIR=target/api-matrix-{} uv run --locked --group dev maturin develop --no-default-features --features "$features"
+        UV_PROJECT_ENV=.venv-api-{} UV_PYTHON={} uv run --locked --group dev pytest tests/test_api_surface.py tests/test_cli.py tests/test_optimize_file_api.py tests/test_optimize_memory_api.py tests/test_option_validation.py tests/test_pyoxipng_compat.py tests/test_raw_image_api.py -v -ra
+    '
+
+# Run all lint checks.
+lint: rust-lint py-lint md-lint
+
+# Apply automatic lint fixes.
+lint-fix: rust-lint-fix py-lint-fix md-lint-fix
+
+# Run cargo clippy.
+rust-lint:
+    cargo clippy --workspace --all-targets -- -D warnings
+
+# Run cargo clippy --fix.
+rust-lint-fix:
+    cargo clippy --workspace --all-targets --fix --allow-dirty --allow-staged -- -D warnings
+
+# Run ruff check.
+py-lint:
+    uv run --group dev ruff check .
+
+# Run ruff format and ruff check --fix.
+py-lint-fix:
+    uv run --group dev ruff format
+    uv run --group dev ruff check --fix .
+
+# Run markdownlint via pre-commit.
+md-lint: pre-commit-env
+    uv run --no-project --python "$PWD/.cache/pre-commit/bin/python" "$PWD/.cache/pre-commit/bin/pre-commit" run markdownlint-cli2 --all-files
+
+# Run markdownlint auto-fix via pre-commit.
+md-lint-fix: pre-commit-env
+    uv run --no-project --python "$PWD/.cache/pre-commit/bin/python" "$PWD/.cache/pre-commit/bin/pre-commit" run markdownlint-cli2-fix --hook-stage manual --all-files
+
+# Format Rust, Python, and justfile, then run lint.
+format:
+    cargo fmt --all
+    uv run --group dev ruff format
+    "{{ just_executable() }}" --unstable --fmt
+    "{{ just_executable() }}" lint
+
+# Check Rust, Python, and justfile formatting without writes.
+format-check:
+    cargo fmt --all -- --check
+    uv run --group dev ruff format --check .
+    "{{ just_executable() }}" --unstable --fmt --check
+
+# Run basedpyright.
+typecheck:
+    uv run --group dev basedpyright
+
+# Run cargo deny.
+rust-deny:
+    cargo deny check
+
+# Audit locked Python dependency set for known vulnerabilities.
+py-audit-lock:
+    uv audit --locked
+
+# Flag dependency overrides the natural resolution no longer needs.
+override-audit:
+    uv run --no-sync --group dev scripts/audit_dependency_overrides.py
+
+# Run Rust and Python dependency vulnerability checks.
+dependency-audit: rust-deny py-audit-lock
+
+# Regenerate third-party notices.
+third-party-notices:
+    uv run --group dev scripts/generate_third_party_notices.py --write
+
+# Check third-party notices for drift.
+third-party-notices-check:
+    uv run --group dev scripts/generate_third_party_notices.py --check
+
+# Refresh lockfiles, then run audits and full CI.
+dependency-refresh-check:
+    uv lock --upgrade
+    cargo update
+    uv sync --locked --group dev
+    "{{ just_executable() }}" develop
+    "{{ just_executable() }}" dependency-audit
+    "{{ just_executable() }}" ci
+
+# Refresh reviewed GitHub Action pins and sync the allowlist for local sign-off.
+refresh-actions:
+    uv run --locked --group dev python scripts/update_github_actions.py --sync-reviewed-refs
+    uv run --no-sync --group dev pytest tests/test_workflow_security.py tests/test_update_github_actions.py tests/test_justfile.py -q
+
+# Rebase the dependency-refresh PR on master, sync pins, run CI, and push; prints the merge command.
+accept-refresh-pr:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git diff --quiet && git diff --cached --quiet || { echo "Working tree not clean; commit or stash first."; exit 1; }
+    git fetch origin "{{ REFRESH_BRANCH }}" master
+    git checkout -B "{{ REFRESH_BRANCH }}" "origin/{{ REFRESH_BRANCH }}"
+    git rebase origin/master
+    uv run --locked --group dev python scripts/update_github_actions.py --sync-reviewed-refs
+    git diff --quiet || git commit -am "test(workflows): approve reviewed action refs for dependency refresh"
+    "{{ just_executable() }}" ci
+    git push --force-with-lease origin "{{ REFRESH_BRANCH }}"
+    pr=$(gh pr list --head "{{ REFRESH_BRANCH }}" --state open --json number --jq '.[0].number')
+    echo ""
+    echo "PR #$pr is green and ready. Review the changelog links above, then merge with:"
+    echo "  gh pr merge $pr --rebase"
+
+# Run all pre-commit hooks.
+pre-commit-check: pre-commit-env
+    uv run --no-project --python "$PWD/.cache/pre-commit/bin/python" "$PWD/.cache/pre-commit/bin/pre-commit" run --all-files
+
+# Build and verify release artifacts.
+build: release-artifacts
+
+# Build and verify a clean local wheel and source distribution.
+release-artifacts:
+    rm -f dist/*.whl dist/*.tar.gz
+    "{{ just_executable() }}" wheel
+    "{{ just_executable() }}" sdist
+    "{{ just_executable() }}" verify-release-artifacts
+
+# Build optimized Python wheel.
+wheel:
+    mkdir -p dist
+    scripts/with-build-scratch uv run --locked --group dev maturin build --release --locked --out dist
+
+# Build Python source distribution.
+sdist:
+    mkdir -p dist
+    scripts/with-build-scratch uv run --locked --group dev maturin sdist --out dist
+
+# Verify local wheel and source distribution contents.
+verify-release-artifacts:
+    uv run --locked --group dev python scripts/verify_release_artifacts.py dist/*.whl dist/*.tar.gz
+
+# Check indexed documentation with Agent Practice Docs.
+docs:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v agent-practice-docs >/dev/null 2>&1; then
+        if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+            echo "agent-practice-docs not installed on GitHub Actions runner; skipping"
+            exit 0
+        fi
+        echo "install agent-practice-docs" >&2
+        exit 1
+    fi
+    agent-practice-docs check --strict
+
+# Compare current code against the Agent Practice Sprawl baseline.
+agent-practice-sprawl *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v agent-practice-sprawl >/dev/null 2>&1; then
+        if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+            echo "agent-practice-sprawl not installed on GitHub Actions runner; skipping"
+            exit 0
+        fi
+        echo "install agent-practice-sprawl" >&2
+        exit 1
+    fi
+    agent-practice-sprawl check --no-update "$@"
+
+# Copy .env.just into each new git worktree of this checkout (idempotent).
+install-worktree-hook:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cmd='m=$(git worktree list --porcelain | sed -n "1s/^worktree //p"); f="$m/scripts/copy-build-scratch-env"; test ! -f "$f" || sh "$f"'
+    git config --local hook.build-scratch-env.command "$cmd"
+    git config --local --replace-all hook.build-scratch-env.event post-checkout
+
+# Remove generated caches, build artifacts, and completed build scratch runs.
+clean:
+    find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+    find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
+    find . -type d -name ".ruff_cache" -exec rm -rf {} + 2>/dev/null || true
+    find . -type d -name "*.egg-info" -exec rm -rf {} + 2>/dev/null || true
+    rm -rf build/ dist/ htmlcov/ target/wheels/ 2>/dev/null || true
+    "{{ just_executable() }}" clean-cache
+    scripts/clean-build-scratch oxipng-pybind
+
+# Remove project cache.
+clean-cache:
+    rm -rf .cache/ 2>/dev/null || true
+
+# Remove virtual environment.
+remove-venv:
+    rm -rf .venv
+
+# Rebuild local environment.
+reset: clean remove-venv setup
+
+# Upgrade Python and Rust lockfiles.
+upgrade-deps:
+    uv lock --upgrade
+    cargo update
+    uv sync --group dev
+    scripts/with-build-scratch uv run --group dev maturin develop
+
+# Run the full local verification gate.
+check: format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck test build docs agent-practice-sprawl
+
+# Run full CI (environment setup plus all verification gates).
+ci: setup-env check

@@ -46,8 +46,20 @@ For attacker-controlled files or bytes, see
 
 ## Command Line
 
-The package installs `oxipng-py` and also runs via `python -m oxipng`.
-Pass input paths directly. The command optimizes files in place by default.
+The package installs the `oxipng-py` command.
+
+```text
+oxipng-py [OPTIONS] <FILE>...
+```
+
+Put any options first, followed by one or more input files. The command
+optimizes files in place by default.
+
+```bash
+oxipng-py image.png
+oxipng-py -o max --strip safe first.png second.png
+```
+
 Run `oxipng-py --help` for the available options.
 
 With [uv](https://docs.astral.sh/uv/), you can run it without a manual install:
@@ -62,7 +74,7 @@ Or install it as a tool:
 uv tool install oxipng-pybind
 ```
 
-Or run it with Python after installing the package:
+After installing the package, you can also run the CLI as a Python module:
 
 ```bash
 python -m oxipng -o max --strip safe image.png
@@ -75,8 +87,9 @@ binary on `PATH`. If you want the shorter name in your shell, add an alias:
 alias oxipng=oxipng-py
 ```
 
-See the [command-line guide](docs/usage/command-line.md)
-for flags, examples, differences from native oxipng, and Python equivalents.
+See the [command-line guide](docs/usage/command-line.md) for flags, examples,
+and differences from native oxipng. For Python function calls, see
+[Main API](#main-api).
 
 ## pyoxipng Compatibility
 

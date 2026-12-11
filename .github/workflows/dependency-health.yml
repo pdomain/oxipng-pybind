@@ -25,14 +25,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
-          version: 0.11.12
+          version: 0.13.14
       - uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: clippy,rustfmt
       - name: Install cargo-deny
         uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
         with:
-          tool: cargo-deny@0.19.7
+          tool: cargo-deny@0.22.3
       - name: Install just
         uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
         with:

@@ -34,6 +34,9 @@ Each public contract area owns a focused file, not one mixed module.
   `test_api_surface.py`, `test_optimize_file_api.py`,
   `test_optimize_memory_api.py`, `test_option_validation.py`,
   `test_pyoxipng_compat.py`, `test_raw_image_api.py`.
+- Command-line behavior and upstream flag parity: `test_cli.py`. It covers
+  the console script and module entry point, file and stream I/O, reports, and
+  error codes.
 - PNG fidelity and executable docs examples: `test_real_pngs.py`,
   `test_docs_examples.py`.
 - Automation scripts, split by domain: release-version and release-tag

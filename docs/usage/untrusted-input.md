@@ -54,6 +54,16 @@ latency-sensitive work.
 Turn on `fix_errors` or `force` only when the caller accepts the extra work
 these options add.
 
+## Set CLI limits
+
+```bash
+oxipng-py --timeout 2 --max-raw-size 50MB upload.png
+```
+
+These flags limit optimizer work and decompressed image size. For untrusted
+streams, enforce a separate input byte limit before handing data to the CLI.
+See the [command-line guide](command-line.md#set-optimization-options).
+
 ## Enforce limits on stdin and stdout
 
 For stdin and stdout, use the memory API and enforce a read limit before

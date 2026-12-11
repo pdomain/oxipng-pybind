@@ -57,6 +57,11 @@ Follow [Conventions](CONVENTIONS.md) for API stability, upstream `oxipng`
 boundaries, predictable errors, release artifacts, dependency refreshes, and
 license rules.
 
+For changes to CLI flags or behavior, update the
+[command-line guide](docs/usage/command-line.md) and run
+`just test tests/test_cli.py` after setup. For changes to the upstream CLI
+surface, follow the [parity check](docs/process/upstream-bumps.md#checking-cli-parity-locally).
+
 ## Updating dependencies
 
 This repo has Rust and Python lockfiles. For dependency work, run:

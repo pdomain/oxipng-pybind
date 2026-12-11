@@ -21,6 +21,9 @@ The Rust extension owns the central option parser and path conversion.
 The Python facade also checks some factory arguments and rejects boolean
 `level` values. DEFLATE factory values are validated during Rust option parsing.
 
+For the shell syntax and matching Python keywords, see the
+[command-line guide](../usage/command-line.md#set-optimization-options).
+
 ## Python Keyword Options
 
 Use these options with `optimize`, `optimize_from_memory`, `analyze`, or

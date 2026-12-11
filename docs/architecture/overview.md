@@ -12,7 +12,8 @@ import it as `oxipng`.
 
 - `oxipng/__init__.py` is the Python facade.
 - `oxipng/__main__.py` enables `python -m oxipng`.
-- `oxipng/cli.py` implements the `oxipng-py` command-line interface.
+- `oxipng/cli.py` runs the command and reports results.
+- `oxipng/_cli/` parses options, discovers inputs, and calls the Python API.
 - `oxipng/_pyoxipng_compat.py` implements compatibility adapters and warnings.
 - `oxipng/__init__.pyi` defines the typed Python API.
 - `oxipng/py.typed` marks the package as typed.
@@ -61,6 +62,18 @@ Rust then calls `oxipng::optimize` with the GIL released.
 
 If `output` is omitted, Rust `oxipng` writes in place. If `output` is set, it
 writes to that path instead.
+
+## Command-line Optimization Flow
+
+Both `oxipng-py` and `python -m oxipng` call `oxipng.cli.main`. The
+[parser](../../oxipng/_cli/arguments.py) validates flags and builds typed
+options. [Target discovery](../../oxipng/_cli/targets.py) resolves inputs and
+destinations. [Execution](../../oxipng/_cli/execution.py) calls `optimize` for
+file writes, `analyze` for file dry runs, and `optimize_from_memory` for stdin
+or PNG output to stdout. The CLI writes errors to stderr and reports sizes
+after processing the targets.
+
+See the [command-line guide](../usage/command-line.md) for behavior and examples.
 
 ## Analyze Without Writing
 
@@ -137,7 +150,7 @@ checks, and publishing rules.
 - Code: `pyproject.toml`, `src/lib.rs`, and `oxipng/__init__.py`
 - Tests: `tests/test_release_artifacts.py` and `tests/test_packaging_metadata.py`
 - Artifacts: wheel and source distribution produced by `just release-artifacts`
-- Verified: 2026-08-21 with `make release-artifacts AI=1` and `make ci AI=1`
+- Run `just release-artifacts` or `just ci` to verify packaging.
 
 ## Rust oxipng Surface
 

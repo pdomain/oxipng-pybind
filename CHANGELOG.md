@@ -7,6 +7,13 @@ last_verified: 2026-12-10
 
 ## Release Notes
 
+## Unreleased
+
+- Added the `oxipng-py` command and `python -m oxipng` entry point for file,
+  batch, and stream optimization. They include dry-run and JSON output,
+  in-place backups, and explicit `--strip none`.
+  See the [command-line guide](docs/usage/command-line.md).
+
 ## 10.2.1.post3 - Update bundled Rust dependencies
 
 - Updated `bumpalo` from 3.20.3 to 3.20.4 to fix a low-severity security

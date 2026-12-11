@@ -24,7 +24,6 @@ reference_exclude = ['agent/**', 'agents/**', 'skills/**', 'prompts/**', '.claud
 "issues/**" = { kind = "issue", status = "active" }
 "decisions/**" = { kind = "decision", status = "active" }
 
-# rules are ON; run `just`/CI with `agent-practice-docs check --advisory` until the baseline is clean, then drop --advisory.
 [workflow]
 enabled = true
 enforce_frontmatter_on_touched = true

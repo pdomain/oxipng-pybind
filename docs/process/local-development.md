@@ -69,10 +69,11 @@ and runs pytest with `--no-sync`, branch coverage, `pytest-xdist`, and
 Use `just coverage` when you need the same coverage gate plus an HTML report in
 `htmlcov/`.
 
-Use `just check` for the full local verification gate (formatting, pre-commit,
-lint, dependency audits, notices, typecheck, tests, release artifacts, docs,
-and Sprawl) without reinstalling dependencies. Use `just ci` to run
-`setup-env` followed by `just check`.
+Use `just check` for the full local verification gate without reinstalling
+dependencies. It runs formatting, pre-commit, lint, dependency audits, notices,
+typecheck, [CLI parity](upstream-bumps.md#checking-cli-parity-locally), tests,
+release artifact checks, docs, and Sprawl. Use `just ci` to run `setup-env`
+followed by `just check`.
 
 ## Optional build scratch routing
 

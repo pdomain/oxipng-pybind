@@ -77,7 +77,7 @@ paths = []
 tests = [
     "tests/test_ai_filter_log.py",
     "tests/test_github_settings_audit.py",
-    "tests/test_makefile.py",
+    "tests/test_justfile.py",
     "tests/test_workflow_automation_policy.py",
     "tests/test_workflow_release_policy.py",
     "tests/test_workflow_security.py",

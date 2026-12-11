@@ -196,7 +196,7 @@ the TestPyPI artifacts match the commit that will become the real release.
    upstream `oxipng` and run the override audit.
 
    ```bash
-   make override-audit AI=1
+   just override-audit
    ```
 
 3. Add the release entry under `Release Notes` in
@@ -225,7 +225,7 @@ the TestPyPI artifacts match the commit that will become the real release.
    Skip the `master` check only because the version change is not committed yet.
 
    ```bash
-   make ci AI=1
+   just ci
    uv run --no-sync --group dev python scripts/validate_release_tag.py \
      --tag v10.2.1.post4 --skip-master-check
    ```

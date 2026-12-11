@@ -15,19 +15,19 @@ Automation and local commands check dependency health.
 Run the audit gate before dependency work:
 
 ```bash
-make dependency-audit
+just dependency-audit
 ```
 
 Run a full refresh before updating dependencies:
 
 ```bash
-make dependency-refresh-check
+just dependency-refresh-check
 ```
 
 For third-party notice drift only, run:
 
 ```bash
-make third-party-notices-check
+just third-party-notices-check
 ```
 
 For CVE (Common Vulnerabilities and Exposures) updates, prefer the smallest
@@ -64,13 +64,13 @@ For each override, confirm three things:
 - the parent still works with the forced version
 - the floor still clears the advisory
 
-`make override-audit` automates the first check. It re-resolves the project
+`just override-audit` automates the first check. It re-resolves the project
 without overrides in an isolated virtual project. It fails when the natural
 resolution already meets an override's floor. That override is removable.
 
-The weekly refresh runs `make override-audit` as a separate step. When a
+The weekly refresh runs `just override-audit` as a separate step. When a
 parent ships a fix, this surfaces the override for removal. The check stays out
-of `make ci` to avoid blocking unrelated pull requests.
+of `just ci` to avoid blocking unrelated pull requests.
 
 Unlike a CI failure, a failing override audit stops the prepare job before
 "Run CI". No refresh PR opens that week until the override is removed.
@@ -103,7 +103,7 @@ The "Run CI" step records its result as the `ci-passed` job output. A failure
 does not abort the job.
 
 A GitHub Action pin bump produces an unreviewed SHA. The reviewed-action-ref
-security gate rejects that SHA by design, so `make ci` fails. The prepare job
+security gate rejects that SHA by design, so `just ci` fails. The prepare job
 still continues. It detects changes regardless of the CI outcome and lets the
 publish job open a PR for human review.
 
@@ -160,11 +160,11 @@ Turning that PR green is the human sign-off.
 Do it locally:
 
 ```bash
-make refresh-actions
+just refresh-actions
 ```
 
 This command bumps the workflow pins. It syncs `REVIEWED_ACTION_REFS`,
-`RUST_TOOLCHAIN_VERSION`, and the `Makefile` `RUST_VERSION` bootstrap pin to
+`RUST_TOOLCHAIN_VERSION`, and the `justfile` `RUST_VERSION` bootstrap pin to
 match. It also prints a review report with each action's repository and
 changelog link.
 
@@ -176,7 +176,7 @@ The sync mode is local only. CI still runs the script without
 To carry the sign-off onto the open refresh PR:
 
 ```bash
-make accept-refresh-pr
+just accept-refresh-pr
 ```
 
 This command rebases `automation/dependency-refresh` on `master` and syncs the
@@ -202,7 +202,7 @@ Examples include:
 after shipped Rust dependencies change:
 
 ```bash
-make third-party-notices
+just third-party-notices
 ```
 
 Python runtime notices stay empty while `[project.dependencies]` is empty.

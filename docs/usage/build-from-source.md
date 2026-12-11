@@ -17,7 +17,7 @@ Install these tools first:
 - [Python 3.10 or newer](https://www.python.org/downloads/)
 - [uv](https://docs.astral.sh/uv/)
 - [Rust and Cargo](https://www.rust-lang.org/tools/install) 1.85.1 or newer
-- `make`
+- [just](https://just.systems/)
 - A platform C compiler and linker
 
 Platform compiler options:
@@ -55,10 +55,10 @@ sdist in one step.
 From a source checkout:
 
 ```bash
-make wheel
+just wheel
 ```
 
-`make wheel` uses the locked maturin version through `uv`.
+`just wheel` uses the locked maturin version through `uv`.
 
 The wheel is written to `dist/`.
 
@@ -75,7 +75,7 @@ required before packaging.
 
 ```bash
 git clean -xfd target dist
-make wheel
+just wheel
 ```
 
 Do not run this in a checkout with uncommitted generated files you want to keep.
@@ -93,5 +93,5 @@ If the build fails, check that these commands are on `PATH`:
 - `cargo`
 - `python`
 - `uv`
-- `make`
+- `just`
 - your compiler

@@ -16,3 +16,4 @@ target/
 
 /.docgraph/
 /.agent-practice-docs/
+/.env.just

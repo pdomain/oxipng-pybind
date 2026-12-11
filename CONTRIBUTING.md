@@ -30,7 +30,7 @@ Check [Unfinished Work](docs/plans/unfinished-work.md) before large changes.
 Run setup before local work:
 
 ```bash
-make setup
+just setup
 ```
 
 See [Local Development](docs/process/local-development.md) for setup details,
@@ -38,11 +38,11 @@ editable extension rules, and focused test commands.
 
 ## Run checks locally
 
-Use Make targets when possible. Run focused checks while you work, then run
+Use `just` recipes when possible. Run focused checks while you work, then run
 the full CI gate before review:
 
 ```bash
-make ci
+just ci
 ```
 
 Do not use bare `python -m pytest`. Python tests need the project environment
@@ -62,8 +62,8 @@ license rules.
 This repo has Rust and Python lockfiles. For dependency work, run:
 
 ```bash
-make upgrade-deps
-make dependency-refresh-check
+just upgrade-deps
+just dependency-refresh-check
 ```
 
 Follow [Dependency Health](docs/process/dependency-health.md) for refresh
@@ -81,7 +81,7 @@ and [Rust oxipng updates](docs/process/upstream-bumps.md).
 
 ## Submitting a pull request
 
-Before asking for review, run `make ci`. If the change touches release, wheel,
+Before asking for review, run `just ci`. If the change touches release, wheel,
 or dependency automation, also run the focused checks for that area.
 
 For PRs, pull the branch, rebase it on current `master`, then use a rebase merge

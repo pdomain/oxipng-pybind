@@ -26,9 +26,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.100.1
         with:
           components: clippy,rustfmt
+      - name: Install just
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
+        with:
+          tool: just
       - name: Sync dependencies
         run: uv sync --locked --group dev
-      - run: make pre-commit-check
+      - run: just pre-commit-check
 
   python-tests:
     name: python tests
@@ -41,9 +45,13 @@ jobs:
         with:
           version: 0.11.12
       - uses: dtolnay/rust-toolchain@1.100.1
+      - name: Install just
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
+        with:
+          tool: just
       - name: Sync dependencies
         run: uv sync --locked --group dev
-      - run: make test-py
+      - run: just test-py
 
   rust-tests:
     name: rust tests
@@ -51,7 +59,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: dtolnay/rust-toolchain@1.100.1
-      - run: make test-rust
+      - name: Install just
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
+        with:
+          tool: just
+      - run: just test-rust
 
   dependency-audit:
     name: dependency audit
@@ -68,9 +80,13 @@ jobs:
         uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
         with:
           tool: cargo-deny@0.19.7
+      - name: Install just
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
+        with:
+          tool: just
       - name: Sync dependencies
         run: uv sync --locked --group dev
-      - run: make dependency-audit
+      - run: just dependency-audit
 
   release-files:
     name: release file checks
@@ -83,7 +99,11 @@ jobs:
         with:
           version: 0.11.12
       - uses: dtolnay/rust-toolchain@1.100.1
+      - name: Install just
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
+        with:
+          tool: just
       - name: Sync dependencies
         run: uv sync --locked --group dev
-      - run: make third-party-notices-check
-      - run: make wheel
+      - run: just third-party-notices-check
+      - run: just wheel

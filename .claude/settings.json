@@ -7,8 +7,8 @@
       "Bash(uv run basedpyright:*)",
       "Bash(cargo test:*)",
       "Bash(cargo clippy:*)",
-      "Bash(make test)",
-      "Bash(make lint)"
+      "Bash(just test)",
+      "Bash(just lint)"
     ]
   }
 }

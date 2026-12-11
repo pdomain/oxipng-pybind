@@ -136,7 +136,7 @@ checks, and publishing rules.
 
 - Code: `pyproject.toml`, `src/lib.rs`, and `oxipng/__init__.py`
 - Tests: `tests/test_release_artifacts.py` and `tests/test_packaging_metadata.py`
-- Artifacts: wheel and source distribution produced by `make release-artifacts`
+- Artifacts: wheel and source distribution produced by `just release-artifacts`
 - Verified: 2026-08-21 with `make release-artifacts AI=1` and `make ci AI=1`
 
 ## Rust oxipng Surface

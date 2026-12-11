@@ -28,11 +28,15 @@ jobs:
           version: 0.11.12
       - uses: dtolnay/rust-toolchain@1.100.1
         with:
-          components: clippy
+          components: clippy,rustfmt
       - name: Install cargo-deny
         uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
         with:
           tool: cargo-deny@0.19.7
+      - name: Install just
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
+        with:
+          tool: just
       - name: Refresh lockfiles
         run: |
           uv lock --upgrade
@@ -46,16 +50,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: uv run --locked --group dev python scripts/update_github_actions.py
       - name: Apply lint and generated-file fixes
-        run: make lint-fix
+        run: just lint-fix
       - name: Generate third-party notices
-        run: make third-party-notices
+        run: just third-party-notices
       - name: Run dependency audits
-        run: make dependency-audit
+        run: just dependency-audit
       - name: Audit dependency overrides
         # Fails when a refreshed parent no longer needs an override, so the
-        # weekly run flags the override for removal. Kept out of `make ci` so it
+        # weekly run flags the override for removal. Kept out of `just ci` so it
         # never blocks unrelated pull requests.
-        run: make override-audit
+        run: just override-audit
       - name: Run CI
         id: ci
         # A post-bump CI failure is expected when an unreviewed GitHub Action
@@ -66,7 +70,7 @@ jobs:
         # explicit ci-passed output is what gates auto-merge.
         continue-on-error: true
         run: |
-          if make ci; then
+          if just ci; then
             echo "ci-passed=true" >> "$GITHUB_OUTPUT"
           else
             echo "ci-passed=false" >> "$GITHUB_OUTPUT"
@@ -147,9 +151,9 @@ jobs:
 
             - `uv run --locked --group dev pre-commit autoupdate`
             - `uv run --locked --group dev python scripts/update_github_actions.py`
-            - `make lint-fix`
-            - `make dependency-audit`
-            - `make ci`
+            - `just lint-fix`
+            - `just dependency-audit`
+            - `just ci`
 
             Release classification:
 

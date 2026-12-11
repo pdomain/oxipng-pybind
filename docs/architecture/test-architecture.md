@@ -42,9 +42,9 @@ Each public contract area owns a focused file, not one mixed module.
   third-party notices, AI log filtering, and wheel smoke tests.
 - Packaging metadata and Pylint consumer checks:
   `test_packaging_metadata.py`, `test_pylint_consumers.py`.
-- Workflow and Makefile policy: `test_workflow_security.py`,
+- Workflow and justfile policy: `test_workflow_security.py`,
   `test_workflow_release_policy.py`, `test_workflow_automation_policy.py`, and
-  Makefile-only checks in `test_makefile.py`.
+  justfile checks in `test_justfile.py`.
 - Release and build helpers, kept separate from CLI and smoke tests:
   `test_release_artifacts.py`, `test_wheel_tags.py`, `test_release_checks.py`,
   `test_release_version.py`.

@@ -1,0 +1,85 @@
+#!/bin/sh
+# Reclaim this project's marked runs without waiting on active builds.
+set -eu
+
+if [ "$#" -ne 1 ] || [ -z "$1" ]; then
+	printf '%s\n' 'usage: clean-build-scratch PROJECT_PREFIX' >&2
+	exit 2
+fi
+prefix=$1
+case $prefix in
+*/*)
+	printf '%s\n' 'build scratch: project name must be a single path component' >&2
+	exit 2
+	;;
+esac
+if [ "${BUILD_SCRATCH_ROOT+x}" != x ]; then
+	exit 0
+fi
+if [ -z "$BUILD_SCRATCH_ROOT" ]; then
+	printf '%s\n' 'build scratch: BUILD_SCRATCH_ROOT is not an accessible directory: <empty>' >&2
+	exit 1
+fi
+case $BUILD_SCRATCH_ROOT in
+/* | ./* | ../*) root_input=$BUILD_SCRATCH_ROOT ;;
+*) root_input=./$BUILD_SCRATCH_ROOT ;;
+esac
+if root=$(
+	CDPATH=''
+	export CDPATH
+	cd "$root_input" 2>/dev/null && pwd -P
+); then
+	:
+else
+	printf 'build scratch: BUILD_SCRATCH_ROOT is not an accessible directory: %s\n' "$BUILD_SCRATCH_ROOT" >&2
+	exit 1
+fi
+
+cleanup_locked_run() {
+	cleanup_started=true
+	locked_run=$1
+	locked_marker=$2
+	if /usr/bin/env flock --exclusive --nonblock --conflict-exit-code 75 9; then
+		# A concurrent cleanup may already have unlinked this directory.
+		if [ ! -L "$locked_run" ] && /usr/bin/env test -O "$locked_run" &&
+			/usr/bin/env test /dev/fd/9 -ef "$locked_run" &&
+			[ ! -L "$locked_marker" ] && [ -f "$locked_marker" ]; then
+			if printf '%s\n' "$prefix" | cmp -s - "$locked_marker"; then
+				:
+			else
+				status=$?
+				[ "$status" -eq 1 ] && return 0
+				printf 'build scratch: cannot compare marker: %s\n' "$locked_marker" >&2
+				return "$status"
+			fi
+			if /usr/bin/env rm -rf --one-file-system -- "$locked_run"; then
+				:
+			else
+				return "$?"
+			fi
+		fi
+	else
+		status=$?
+		[ "$status" -eq 75 ] || return "$status"
+	fi
+}
+
+for run in "$root"/"$prefix".*; do
+	marker="$run/.build-scratch-project"
+	# Use the external ownership test so this works with POSIX shell builtins.
+	[ ! -L "$run" ] && [ -d "$run" ] && /usr/bin/env test -O "$run" &&
+		[ ! -L "$marker" ] && [ -f "$marker" ] || continue
+	cleanup_started=false
+	# shellcheck disable=SC2094
+	if cleanup_locked_run "$run" "$marker" 9<"$run"; then
+		:
+	else
+		status=$?
+		if [ "$cleanup_started" = false ]; then
+			[ ! -e "$run" ] && continue
+			printf 'build scratch: cannot open %s\n' "$run" >&2
+			exit 1
+		fi
+		exit "$status"
+	fi
+done

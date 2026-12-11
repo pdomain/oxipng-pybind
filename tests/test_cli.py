@@ -14,7 +14,18 @@ from typing import Any, cast
 import pytest
 
 import oxipng
+from oxipng._cli.arguments import build_parser
+from oxipng._cli.chunks import DISPLAY_CHUNKS, STRIP_PRESETS
+from oxipng._cli.values import INTERLACE_VALUES, LEVEL_VALUES, MAX_ZC_LEVEL
 from oxipng.cli import CliOptions, format_bytes, main, parse_options
+from scripts.scan_upstream_surface import (
+    LocalCliSurface,
+    current_manifest_path,
+    find_upstream_crate_dir,
+    load_manifest,
+    parse_upstream_cli,
+    validate_local_cli,
+)
 from tests.helpers.png import assert_png_path, assert_png_structure, make_png_bytes, png_chunk_names
 
 
@@ -606,3 +617,66 @@ def test_cli_installed_console_script_executes_and_does_not_export_oxipng(
     assert run.returncode == 0
     assert_png_path(output)
     assert b"tEXt" not in png_chunk_names(output.read_bytes())
+
+
+def _extract_local_cli_surface() -> LocalCliSurface:
+    parser = build_parser()
+    actions = parser._actions
+    positionals = tuple(str(a.dest) for a in actions if not a.option_strings)
+    option_groups = {
+        tuple(sorted(a.option_strings)): a.nargs != 0 for a in actions if a.option_strings
+    }
+    option_values = {
+        "--opt": tuple(LEVEL_VALUES),
+        "--interlace": tuple(INTERLACE_VALUES),
+        "--strip": tuple(STRIP_PRESETS),
+    }
+    return LocalCliSurface(
+        positionals=positionals,
+        option_groups=option_groups,
+        option_values=option_values,
+        option_ranges={"--zc": f"0..={MAX_ZC_LEVEL}"},
+        display_chunks=DISPLAY_CHUNKS,
+    )
+
+
+def test_cli_parity_matches_upstream_cargo_crate() -> None:
+    upstream_cli = parse_upstream_cli(find_upstream_crate_dir())
+    local_cli = _extract_local_cli_surface()
+    manifest = load_manifest(current_manifest_path())
+
+    assert validate_local_cli(upstream_cli, local_cli, manifest) == []
+
+    all_local_flags = {flag for group in local_cli.option_groups for flag in group}
+    for omitted in ("-t", "--threads", "--brute-level", "--brute-lines", "--ziwi", "-c", "--check"):
+        assert omitted not in all_local_flags
+    assert "--backup" in all_local_flags
+    assert "none" in local_cli.option_values["--strip"]
+
+
+def test_cli_parity_detects_local_drift_and_disallowed_flags() -> None:
+    upstream_cli = parse_upstream_cli(find_upstream_crate_dir())
+    local_cli = _extract_local_cli_surface()
+    manifest = load_manifest(current_manifest_path())
+    mutated_groups = dict(local_cli.option_groups)
+    del mutated_groups[("--fast",)]
+    mutated_groups[("--extra",)] = False
+    mutated_groups[("--threads",)] = True
+    mutated_groups[("--check",)] = False
+    drifted = LocalCliSurface(
+        positionals=local_cli.positionals,
+        option_groups=mutated_groups,
+        option_values={**local_cli.option_values, "--strip": ("safe", "all")},
+        option_ranges={"--zc": "0..=9"},
+        display_chunks=("sRGB",),
+    )
+
+    errors = validate_local_cli(upstream_cli, drifted, manifest)
+
+    assert any("missing local flag group: ('--fast',)" in err for err in errors)
+    assert any("undocumented local flag group: ('--extra',)" in err for err in errors)
+    assert any("omitted CLI flag present locally: --threads" in err for err in errors)
+    assert any("absent CLI flag present locally: --check" in err for err in errors)
+    assert any("value mismatch for --strip" in err for err in errors)
+    assert any("range mismatch for --zc" in err for err in errors)
+    assert any("display chunks mismatch" in err for err in errors)

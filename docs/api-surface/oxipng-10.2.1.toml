@@ -140,3 +140,53 @@ libdeflater = "Python Deflater.libdeflater preserves the preset compression leve
 brute = "Python FilterStrategy.brute collapses to Brute { num_lines: 3, level: 1 }."
 dry_run = "Python analyze maps to OutFile::None."
 stdio = "InFile::StdIn and OutFile::StdOut remain unsupported."
+
+[cli.exposed]
+files = { positional = true, takes_value = true }
+optimization = { flags = ["-o", "--opt"], takes_value = true, values = ["0", "1", "2", "3", "4", "5", "6", "max"] }
+recursive = { flags = ["-r", "--recursive"], takes_value = false }
+output_dir = { flags = ["--dir"], takes_value = true }
+output_file = { flags = ["--out"], takes_value = true }
+stdout = { flags = ["--stdout"], takes_value = false }
+preserve = { flags = ["-p", "--preserve"], takes_value = false }
+dry-run = { flags = ["-d", "--dry-run"], takes_value = false }
+strip-safe = { flags = ["-s"], takes_value = false }
+strip = { flags = ["--strip"], takes_value = true }
+keep = { flags = ["--keep"], takes_value = true }
+alpha = { flags = ["-a", "--alpha"], takes_value = false }
+interlace = { flags = ["-i", "--interlace"], takes_value = true, values = ["off", "on", "keep", "0", "1"] }
+scale16 = { flags = ["--scale16"], takes_value = false }
+verbose = { flags = ["-v", "--verbose"], takes_value = false }
+quiet = { flags = ["-q", "--quiet"], takes_value = false }
+json = { flags = ["-j", "--json"], takes_value = false }
+filters = { flags = ["-f", "--filters"], takes_value = true }
+fast = { flags = ["--fast"], takes_value = false }
+compression = { flags = ["--zc"], takes_value = true, value_range = "0..=12" }
+no-bit-reduction = { flags = ["--nb"], takes_value = false }
+no-color-reduction = { flags = ["--nc"], takes_value = false }
+no-palette-reduction = { flags = ["--np"], takes_value = false }
+no-grayscale-reduction = { flags = ["--ng"], takes_value = false }
+no-reductions = { flags = ["--nx"], takes_value = false }
+no-recoding = { flags = ["--nz"], takes_value = false }
+fix = { flags = ["--fix"], takes_value = false }
+force = { flags = ["--force"], takes_value = false }
+zopfli = { flags = ["-z", "-Z", "--zopfli"], takes_value = false }
+iterations = { flags = ["--zi"], takes_value = true }
+timeout = { flags = ["--timeout"], takes_value = true }
+max-size = { flags = ["--max-raw-size"], takes_value = true }
+parallel-files = { flags = ["--sequential"], takes_value = false }
+
+[cli.omitted]
+threads = { flags = ["-t", "--threads"], reason = "rayon thread pool is not exposed by the Python bindings" }
+brute-level = { flags = ["--brute-level"], reason = "FilterStrategy.brute collapses to Brute { num_lines: 3, level: 1 }" }
+brute-lines = { flags = ["--brute-lines"], reason = "FilterStrategy.brute collapses to Brute { num_lines: 3, level: 1 }" }
+iterations-without-improvement = { flags = ["--ziwi"], reason = "Zopfli iterations_without_improvement is not exposed by the Python bindings" }
+
+[cli.extensions]
+backup = { flags = ["--backup"], takes_value = false, reason = "Python-only file option from oxipng.optimize(backup=...)" }
+
+[cli.value_extensions]
+strip = { values = ["none"], reason = "Matches Python StripChunks.none; upstream --strip documents safe, all, or chunk list" }
+
+[cli.absent]
+check = { flags = ["-c", "--check"], reason = "Intentionally absent; upstream oxipng has no -c/--check flag (use -d/--dry-run)" }

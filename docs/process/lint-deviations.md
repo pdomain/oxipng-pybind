@@ -60,6 +60,13 @@ docstrings only when they clarify shared behavior.
 | `S603` | `tests/test_pylint_consumers.py` | The regression test runs fixed Pylint commands, one with the locked interpreter and one through an isolated `uv run`, to catch Astroid recursion warnings. |
 | `S603` | `tests/test_wheel_tags.py` | Direct script execution regression tests use fixed interpreter and script arguments. |
 
+## Inline ShellCheck Suppressions
+
+| Rule | Location | Justification |
+| --- | --- | --- |
+| `SC2016` | `scripts/with-build-scratch` | The child shell expands the quoted variables after `flock` locks the build directory. |
+| `SC2094` | `scripts/clean-build-scratch` | File descriptor 9 holds the directory lock while cleanup checks and removes that directory. |
+
 ## Pylint and Astroid Workarounds
 
 This project uses Ruff and basedpyright, not Pylint. Some consumers still run

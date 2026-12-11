@@ -574,7 +574,7 @@ wheels = [
 
 [[package]]
 name = "oxipng-pybind"
-version = "10.2.1.post3"
+version = "10.2.1.post4"
 source = { editable = "." }
 
 [package.dev-dependencies]

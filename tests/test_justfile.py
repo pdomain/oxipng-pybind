@@ -21,7 +21,7 @@ API_TEST_TARGETS = (
     "tests/test_pyoxipng_compat.py",
     "tests/test_raw_image_api.py",
 )
-API_TEST_COMMAND = f"uv run --locked --group dev pytest {' '.join(API_TEST_TARGETS)} -v -ra"
+API_TEST_COMMAND = f"uv run --no-sync --group dev pytest {' '.join(API_TEST_TARGETS)} -v -ra"
 
 
 def _recipe_body(justfile: str, recipe: str) -> str:
@@ -205,7 +205,11 @@ def test_justfile_has_local_api_matrix_recipe() -> None:
         assert version in body
     assert "abi3-py310" in body
     assert "abi3-py311" in body
-    assert "UV_PROJECT_ENV=.venv-api-{}" in body
+    assert "UV_PROJECT_ENVIRONMENT=.cache/venv-api-{}" in body
+    assert "UV_PROJECT_ENV=" not in body
+    assert "command -v wait-for-cpu" in body
+    assert 'set -- wait-for-cpu -- "$@"' in body
+    assert 'xargs -P 5 -I {} "$@"' in body
     assert "uv sync --locked --group dev" in body
     assert API_TEST_COMMAND in body
 
@@ -229,11 +233,15 @@ def test_justfile_wires_scratch_routing_and_standard_gates() -> None:
     assert "set positional-arguments" in justfile
     assert "# agent-practice-builds: pytest" in justfile
     assert "scripts/with-build-scratch" in _recipe_body(justfile, "test")
+    for recipe in ("rust-lint", "rust-lint-fix"):
+        assert "scripts/with-build-scratch cargo clippy" in _recipe_body(justfile, recipe)
     assert "scripts/clean-build-scratch oxipng-pybind" in _recipe_body(justfile, "clean")
     assert "copy-build-scratch-env" in _recipe_body(justfile, "install-worktree-hook")
     assert "agent-practice-sprawl *ARGS:" in justfile
     check_body = _recipe_body(justfile, "check")
-    for required in ("format-check", "pre-commit-check", "lint", "test", "build", "docs"):
+    for required in ("format-check", "pre-commit-check", "lint", "test", "build", "smoke", "docs"):
         assert required in check_body
+    check_dependencies = check_body.splitlines()[0].split()
+    assert check_dependencies.index("build") < check_dependencies.index("smoke")
     assert "agent-practice-sprawl" in check_body
     assert "ci: setup-env check" in justfile

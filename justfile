@@ -95,11 +95,16 @@ coverage:
 api-matrix:
     #!/usr/bin/env bash
     set -euo pipefail
-    printf '%s\n' 3.10 3.11 3.12 3.13 3.14 | xargs -P 5 -I {} scripts/with-build-scratch sh -ec '
+    set -- scripts/with-build-scratch
+    if command -v wait-for-cpu >/dev/null 2>&1; then
+        set -- wait-for-cpu -- "$@"
+    fi
+    printf '%s\n' 3.10 3.11 3.12 3.13 3.14 | xargs -P 5 -I {} "$@" sh -ec '
         case "{}" in 3.10) features=abi3-py310 ;; *) features=abi3-py311 ;; esac
-        UV_PROJECT_ENV=.venv-api-{} UV_PYTHON={} uv sync --locked --group dev
-        UV_PROJECT_ENV=.venv-api-{} UV_PYTHON={} CARGO_TARGET_DIR=target/api-matrix-{} uv run --locked --group dev maturin develop --no-default-features --features "$features"
-        UV_PROJECT_ENV=.venv-api-{} UV_PYTHON={} uv run --locked --group dev pytest tests/test_api_surface.py tests/test_cli.py tests/test_optimize_file_api.py tests/test_optimize_memory_api.py tests/test_option_validation.py tests/test_pyoxipng_compat.py tests/test_raw_image_api.py -v -ra
+        export UV_PROJECT_ENVIRONMENT=.cache/venv-api-{} UV_PYTHON={} CARGO_TARGET_DIR=target/api-matrix-{}
+        uv sync --locked --group dev
+        uv run --locked --group dev maturin develop --no-default-features --features "$features"
+        uv run --no-sync --group dev pytest tests/test_api_surface.py tests/test_cli.py tests/test_optimize_file_api.py tests/test_optimize_memory_api.py tests/test_option_validation.py tests/test_pyoxipng_compat.py tests/test_raw_image_api.py -v -ra
     '
 
 # Run all lint checks.
@@ -110,11 +115,11 @@ lint-fix: rust-lint-fix py-lint-fix md-lint-fix
 
 # Run cargo clippy.
 rust-lint:
-    cargo clippy --workspace --all-targets -- -D warnings
+    scripts/with-build-scratch cargo clippy --workspace --all-targets -- -D warnings
 
 # Run cargo clippy --fix.
 rust-lint-fix:
-    cargo clippy --workspace --all-targets --fix --allow-dirty --allow-staged -- -D warnings
+    scripts/with-build-scratch cargo clippy --workspace --all-targets --fix --allow-dirty --allow-staged -- -D warnings
 
 # Run ruff check.
 py-lint:
@@ -232,6 +237,27 @@ sdist:
 verify-release-artifacts:
     uv run --locked --group dev python scripts/verify_release_artifacts.py dist/*.whl dist/*.tar.gz
 
+# Smoke-test the wheel from just build in an isolated environment.
+smoke:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    scripts/with-build-scratch sh -es <<'SH'
+        set -- "$PWD"/dist/*.whl
+        if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+            echo "Run just build to produce a single wheel in dist/." >&2
+            exit 1
+        fi
+        project_python=$(uv run --no-sync python -c "import sys; print(sys.executable)")
+        smoke_dir=$(mktemp -d)
+        trap 'rm -rf "$smoke_dir"' EXIT
+        unset PYTHONPATH PYTHONHOME
+        smoke_env="$smoke_dir/venv"
+        uv venv --offline --python "$project_python" "$smoke_env"
+        uv pip install --offline --no-deps --no-cache --link-mode copy --python "$smoke_env" "$1"
+        uv run --no-project --offline --python "$smoke_env" --directory "$smoke_dir" \
+            python -I "$PWD/scripts/smoke_wheel.py" --stdlib-png
+    SH
+
 # Check indexed documentation with Agent Practice Docs.
 docs:
     #!/usr/bin/env bash
@@ -301,7 +327,7 @@ check-cli-parity:
     uv run --no-sync --group dev python scripts/scan_upstream_surface.py --check-cli
 
 # Run the full local verification gate.
-check: format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test build docs agent-practice-sprawl
+check: format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test build smoke docs agent-practice-sprawl
 
 # Run full CI (environment setup plus all verification gates).
 ci: setup-env check

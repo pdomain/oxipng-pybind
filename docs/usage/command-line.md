@@ -7,13 +7,20 @@ last_verified: 2026-12-10
 
 Use `oxipng-py` to optimize PNG files, batches, or a PNG byte stream.
 The `oxipng-pybind` package also provides the same command through
-`python -m oxipng`. Both entry points take options and input paths directly.
-There are no subcommands.
+`python -m oxipng`.
 
 ## Run the command
 
+```text
+oxipng-py [OPTIONS] <FILE>...
+```
+
+Put any options first, followed by one or more input paths. Both entry points
+use the same arguments and have no subcommands.
+
 ```bash
 oxipng-py --backup -o max --strip safe image.png
+oxipng-py -o max --strip safe first.png second.png
 oxipng-py -r --dir optimized images/
 oxipng-py --dry-run --json image.png
 oxipng-py - < image.png > optimized.png
@@ -29,7 +36,7 @@ Use `--stdout` to send a file's optimized PNG bytes to a pipe.
 
 ## Choose input and output
 
-| Option | Behavior | Python equivalent |
+| CLI argument | CLI behavior | How to do this with the Python API |
 | --- | --- | --- |
 | `FILE ...` | Optimize one or more input files. Use a single `-` for stdin. | Call `optimize` per file or pass bytes to `optimize_from_memory`. |
 | `-r`, `--recursive` | Walk input directories. | Discover paths with `pathlib.Path` and call `optimize` per file. |
@@ -47,10 +54,12 @@ in-place file writes.
 
 ## Set optimization options
 
-The Python keywords below work with `optimize`, `analyze`, and
-`optimize_from_memory`. Pass enum and factory names from the `oxipng` module.
+Use the CLI options in shell commands. Use the Python keyword arguments in
+calls to `optimize`, `analyze`, or `optimize_from_memory`. Import the enum and
+factory names from `oxipng`. See [Call the Python API directly](#call-the-python-api-directly)
+for a complete example.
 
-| Option | Behavior | Python equivalent |
+| CLI option | CLI behavior | Python API keyword argument |
 | --- | --- | --- |
 | `-o LEVEL`, `--opt LEVEL` | Choose preset `0` through `6`. `max` means `6`. Default is `2`. | `level=N` |
 | `-s` | Strip metadata that does not affect display. | `strip=StripChunks.safe` |
@@ -151,4 +160,4 @@ calling code. To run the CLI itself from Python, use
 - **Status:** active
 - **Read when:** using the CLI, moving from native oxipng, or mapping flags to Python.
 - **Search terms:** oxipng-py, CLI flags, command line, aliases, backup, stdin,
-  stdout, dry run, JSON, upstream parity, Python equivalents.
+  stdout, dry run, JSON, upstream parity, Python API keyword arguments.

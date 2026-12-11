@@ -306,16 +306,15 @@ def find_upstream_crate_dir(root: Path = ROOT, cargo_home: Path | None = None) -
 
 
 def parse_upstream_surface(upstream: Path) -> UpstreamSurface:
-    """Load relevant upstream surface from rustdoc JSON."""
+    """Load relevant upstream surface from rustdoc JSON and CLI source."""
     if not upstream.exists():
         raise FileNotFoundError(f"upstream checkout not found: {upstream}")
+    cli = parse_upstream_cli(upstream)
     surface = public_items_from_rustdoc_json(load_rustdoc_json(upstream))
     for required in ("optimize", "optimize_from_memory"):
         if required not in surface.functions:
             raise ValueError(f"required function not found: {required}")
-    if (upstream / "src" / "cli.rs").is_file():
-        return replace(surface, cli=parse_upstream_cli(upstream))
-    return surface
+    return replace(surface, cli=cli)
 
 
 def _table_keys(table: object) -> set[str]:
@@ -371,6 +370,8 @@ def compare_cli_surface(
     cli_surface: UpstreamCliSurface, manifest: Mapping[str, Any]
 ) -> dict[str, Any]:
     """Compare parsed upstream src/cli.rs declarations against manifest [cli] tables."""
+    if not isinstance(manifest.get("cli"), dict):
+        raise TypeError("manifest requires a [cli] table")
     exposed, omitted = _cli_section(manifest, "exposed"), _cli_section(manifest, "omitted")
     up_args = cli_surface.args
     up_flags = {flag for spec in up_args.values() for flag in spec.flags}
@@ -465,6 +466,9 @@ def validate_local_cli(
 
 def compare_surface(surface: UpstreamSurface, manifest: dict[str, Any]) -> dict[str, Any]:
     """Compare parsed upstream surface with the wrapper manifest."""
+    if surface.cli is None:
+        raise ValueError("upstream surface requires CLI declarations from src/cli.rs")
+    cli_report = compare_cli_surface(surface.cli, manifest)
     exposed_options = _mapped_option_fields(manifest.get("options", {}).get("exposed", {}))
     unexposed_options = _table_keys(manifest.get("options", {}).get("unexposed", {}))
     known_options = exposed_options | unexposed_options
@@ -483,28 +487,21 @@ def compare_surface(surface: UpstreamSurface, manifest: dict[str, Any]) -> dict[
         }
 
     exposed_functions = set(manifest.get("functions", {}).get("exposed", []))
-    cli_report = (
-        compare_cli_surface(surface.cli, manifest)
-        if surface.cli is not None and "cli" in manifest
-        else None
-    )
-    report: dict[str, Any] = {
+    return {
         "upstream_version": manifest.get("upstream_version"),
         "new_upstream_options": sorted(set(surface.options_fields) - known_options),
         "removed_exposed_options": sorted(exposed_options - set(surface.options_fields)),
         "missing_expected_functions": sorted(exposed_functions - set(surface.functions)),
         "manifest_options_not_found": sorted(known_options - set(surface.options_fields)),
         "enums": enum_report,
+        "cli": cli_report,
         "blocking": bool(
             exposed_options - set(surface.options_fields)
             or exposed_functions - set(surface.functions)
             or any(item["removed_exposed_variants"] for item in enum_report.values())
-            or (cli_report is not None and cli_report["blocking"])
+            or cli_report["blocking"]
         ),
     }
-    if cli_report is not None:
-        report["cli"] = cli_report
-    return report
 
 
 def current_manifest_path(root: Path = ROOT) -> Path:
@@ -589,7 +586,7 @@ def write_outputs(report: dict[str, Any], output_dir: Path = OUTPUT_DIR) -> None
 
 
 def _run_cli_check(upstream: Path | None, manifest_path: Path) -> int:
-    crate_dir = upstream if upstream and upstream.exists() else find_upstream_crate_dir()
+    crate_dir = upstream if upstream is not None else find_upstream_crate_dir()
     cli_report = compare_cli_surface(parse_upstream_cli(crate_dir), load_manifest(manifest_path))
     if cli_report["blocking"] or cli_report["new_upstream_args"]:
         print(json.dumps(cli_report, indent=2, sort_keys=True))

@@ -35,6 +35,24 @@ else
 	exit 1
 fi
 
+# test -ef follows /dev/fd on Linux. On macOS, stat(/dev/fd/N) is not the open
+# directory, so a mismatch there falls back to fstat of the descriptor.
+same_open_file() {
+	open_fd=$1
+	open_path=$2
+	if /usr/bin/env test "/dev/fd/$open_fd" -ef "$open_path"; then
+		return 0
+	fi
+	command -v python3 >/dev/null 2>&1 || return 1
+	python3 -c 'import os, sys
+fd, path = int(sys.argv[1]), sys.argv[2]
+try:
+    opened, named = os.fstat(fd), os.stat(path)
+except OSError:
+    raise SystemExit(1)
+raise SystemExit(0 if (opened.st_dev, opened.st_ino) == (named.st_dev, named.st_ino) else 1)' "$open_fd" "$open_path" || return $?
+}
+
 cleanup_locked_run() {
 	cleanup_started=true
 	locked_run=$1
@@ -42,7 +60,7 @@ cleanup_locked_run() {
 	if /usr/bin/env flock --exclusive --nonblock --conflict-exit-code 75 9; then
 		# A concurrent cleanup may already have unlinked this directory.
 		if [ ! -L "$locked_run" ] && /usr/bin/env test -O "$locked_run" &&
-			/usr/bin/env test /dev/fd/9 -ef "$locked_run" &&
+			same_open_file 9 "$locked_run" &&
 			[ ! -L "$locked_marker" ] && [ -f "$locked_marker" ]; then
 			if printf '%s\n' "$prefix" | cmp -s - "$locked_marker"; then
 				:

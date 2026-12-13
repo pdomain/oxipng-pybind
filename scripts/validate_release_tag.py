@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import re
 import shutil
 import subprocess
@@ -15,11 +16,6 @@ from pathlib import Path
 from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[1]
-sys_path = str(ROOT)
-if sys_path not in sys.path:
-    sys.path.insert(0, sys_path)
-
-from scripts._toml_compat import load  # noqa: E402 - direct script execution needs repo root.
 
 HTTP_NOT_FOUND = 404
 RELEASE_TAG_PATTERN = re.compile(r"^v(?P<version>\d+\.\d+\.\d+(?:\.post\d+)?)$")
@@ -49,8 +45,11 @@ def release_version_from_tag(tag: str) -> str:
 
 def read_project_version(pyproject: Path) -> str:
     """Read project.version from pyproject.toml."""
-    with pyproject.open("rb") as handle:
-        data = load(handle)
+    try:
+        parser = importlib.import_module("tomllib")
+    except ModuleNotFoundError:
+        parser = importlib.import_module("tomlkit")
+    data = cast("dict[str, Any]", parser.loads(pyproject.read_text(encoding="utf-8")))
     project_raw = data.get("project")
     if not isinstance(project_raw, dict):
         raise ReleaseTagError("pyproject.toml is missing [project]")

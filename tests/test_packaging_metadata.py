@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
+import tomlkit
 from packaging.requirements import Requirement
 
-from scripts._toml_compat import load_file
+
+def _load_toml(path: str) -> dict[str, Any]:
+    return tomlkit.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def test_script_security_ignores_are_line_scoped() -> None:
-    pyproject = load_file("pyproject.toml")
+    pyproject = _load_toml("pyproject.toml")
     bump_script = Path("scripts/bump_upstream.py").read_text(encoding="utf-8")
 
     script_ignores = pyproject["tool"]["ruff"]["lint"]["per-file-ignores"]["scripts/*.py"]
@@ -21,7 +25,7 @@ def test_script_security_ignores_are_line_scoped() -> None:
 
 
 def test_third_party_notices_are_packaged() -> None:
-    pyproject = load_file("pyproject.toml")
+    pyproject = _load_toml("pyproject.toml")
     notices = Path("THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
 
     assert pyproject["project"]["license-files"] == ["LICENSE", "THIRD_PARTY_NOTICES.md"]
@@ -31,7 +35,7 @@ def test_third_party_notices_are_packaged() -> None:
 
 
 def test_pillow_dependency_keeps_python_310_wheel_compatibility() -> None:
-    pyproject = load_file("pyproject.toml")
+    pyproject = _load_toml("pyproject.toml")
 
     test_dependencies = pyproject["dependency-groups"]["test"]
     pillow_requirements = [
@@ -49,14 +53,14 @@ def test_pillow_dependency_keeps_python_310_wheel_compatibility() -> None:
 
 def test_python_314_classifier_matches_api_matrix() -> None:
     matrix = Path(".github/workflows/api-matrix.yml").read_text(encoding="utf-8")
-    pyproject = load_file("pyproject.toml")
+    pyproject = _load_toml("pyproject.toml")
 
     if '"3.14"' in matrix:
         assert "Programming Language :: Python :: 3.14" in pyproject["project"]["classifiers"]
 
 
 def test_api_surface_records_python_rowfilter_compatibility() -> None:
-    manifest = load_file("docs/api-surface/oxipng-10.1.1.toml")
+    manifest = _load_toml("docs/api-surface/oxipng-10.1.1.toml")
 
     assert manifest["python_compat"]["RowFilter"]["aliases"]["brute"] == (
         "Python facade compatibility alias; maps through FilterStrategy, not upstream RowFilter"

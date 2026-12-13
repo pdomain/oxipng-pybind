@@ -11,12 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
-ROOT = Path(__file__).resolve().parents[1]
-sys_path = str(ROOT)
-if sys_path not in sys.path:
-    sys.path.insert(0, sys_path)
+import tomlkit
 
-from scripts._toml_compat import load_file  # noqa: E402 - direct script execution needs repo root.
+ROOT = Path(__file__).resolve().parents[1]
 
 NOTICE_PATH = ROOT / "THIRD_PARTY_NOTICES.md"
 
@@ -99,7 +96,10 @@ def runtime_rust_entries(metadata: dict[str, Any]) -> list[NoticeEntry]:
 
 def python_runtime_dependencies() -> list[str]:
     """Return declared Python runtime dependency strings."""
-    pyproject = load_file(str(ROOT / "pyproject.toml"))
+    pyproject = cast(
+        "dict[str, Any]",
+        tomlkit.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8")),
+    )
     project = cast("dict[str, Any]", pyproject.get("project", {}))
     return sorted(cast("list[str]", project.get("dependencies", [])))
 

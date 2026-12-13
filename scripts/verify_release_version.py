@@ -4,26 +4,31 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[1]
-sys_path = str(ROOT)
-if sys_path not in sys.path:
-    sys.path.insert(0, sys_path)
 
-from scripts._toml_compat import load_file  # noqa: E402 - direct script execution needs repo root.
+
+def _load_toml(path: Path) -> dict[str, Any]:
+    try:
+        parser = importlib.import_module("tomllib")
+    except ModuleNotFoundError:
+        parser = importlib.import_module("tomlkit")
+    return cast("dict[str, Any]", parser.loads(path.read_text(encoding="utf-8")))
 
 
 def read_pyproject_version(path: Path = ROOT / "pyproject.toml") -> str:
     """Read the package version from pyproject.toml."""
-    document = load_file(str(path))
+    document = _load_toml(path)
     return str(document["project"]["version"])
 
 
 def read_cargo_version(path: Path = ROOT / "Cargo.toml") -> str:
     """Read the Rust crate version from Cargo.toml."""
-    document = load_file(str(path))
+    document = _load_toml(path)
     return str(document["package"]["version"])
 
 

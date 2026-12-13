@@ -45,7 +45,7 @@ command from a clean `master` checkout.
 
    ```bash
    release_version=$(uv run --no-sync --group dev python -c \
-     'from scripts._toml_compat import load_file; print(load_file("pyproject.toml")["project"]["version"])')
+     'import pathlib, tomlkit; print(tomlkit.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"])')
    release_tag="v${release_version}"
    release_sha=$(git rev-parse HEAD)
    ```

@@ -15,10 +15,8 @@ refresh surfaces it for cleanup. See `docs/process/dependency-health.md`.
 from __future__ import annotations
 
 import argparse
-import os
 import shutil
 import subprocess
-import sys
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -31,11 +29,6 @@ from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
 
 ROOT = Path(__file__).resolve().parents[1]
-sys_path = os.fspath(ROOT)
-if sys_path not in sys.path:
-    sys.path.insert(0, sys_path)
-
-from scripts._toml_compat import loads  # noqa: E402 - direct script execution needs repo root.
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -69,7 +62,7 @@ class Finding:
 
 def parse_overrides(pyproject_text: str) -> list[Override]:
     """Parse `[tool.uv] override-dependencies` requirement strings."""
-    tool = loads(pyproject_text).get("tool")
+    tool = cast("dict[str, Any]", tomlkit.loads(pyproject_text)).get("tool")
     if not isinstance(tool, dict):
         return []
     uv_section = cast("dict[str, Any]", tool).get("uv")
@@ -103,7 +96,7 @@ def build_probe_pyproject(pyproject_text: str) -> str:
 
 def resolved_versions(lock_text: str) -> dict[str, str]:
     """Map canonical package names to versions from a `uv.lock` document."""
-    packages = loads(lock_text).get("package")
+    packages = cast("dict[str, Any]", tomlkit.loads(lock_text)).get("package")
     if not isinstance(packages, list):
         return {}
     versions: dict[str, str] = {}

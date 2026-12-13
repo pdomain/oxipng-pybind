@@ -7,17 +7,13 @@ import argparse
 import os
 import shutil
 import subprocess
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-ROOT = Path(__file__).resolve().parents[1]
-sys_path = os.fspath(ROOT)
-if sys_path not in sys.path:
-    sys.path.insert(0, sys_path)
+import tomlkit
 
-from scripts._toml_compat import loads  # noqa: E402 - direct script execution needs repo root.
+ROOT = Path(__file__).resolve().parents[1]
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -88,7 +84,7 @@ def git_file_at_ref(path: str, ref: str) -> str:
 
 def pyproject_runtime_dependencies(pyproject_text: str) -> list[str]:
     """Return normalized project runtime dependency strings."""
-    document = loads(pyproject_text)
+    document = cast("dict[str, Any]", tomlkit.loads(pyproject_text))
     project = cast("dict[str, Any]", document.get("project", {}))
     raw_dependencies = project.get("dependencies", [])
     if not isinstance(raw_dependencies, list):
@@ -122,7 +118,7 @@ def cargo_lock_package_key(package: dict[str, Any]) -> CargoPackageKey | None:
 
 def cargo_lock_packages(lock_text: str) -> dict[CargoPackageKey, dict[str, Any]]:
     """Return Cargo.lock package tables keyed by name, version, and source."""
-    document = loads(lock_text)
+    document = cast("dict[str, Any]", tomlkit.loads(lock_text))
     raw_packages = document.get("package", [])
     if not isinstance(raw_packages, list):
         return {}

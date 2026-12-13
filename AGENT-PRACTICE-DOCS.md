@@ -53,9 +53,8 @@ legacy-unverified; require human-verified status.
 
 ## Injected ground truth (authored, not synthesised)
 
-This repo currently uses `docs/plans/unfinished-work.md` for project state.
-The optional context files below are not present. Apply these roles if they
-are added:
+This repo uses `docs/context/current-state.md` and `docs/context/decisions.md`
+for project state and retirement records. Apply these roles across `docs/context/`:
 
 - `docs/context/current-state.md` — operational digest: what matters now,
   in-flight work, risks.

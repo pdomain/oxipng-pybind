@@ -24,9 +24,6 @@
     "arch-passthrough": {
       "oxipng/__init__.py::<module>": {
         "value": 6
-      },
-      "scripts/_toml_compat.py::<module>": {
-        "value": 1
       }
     },
     "arch-repeated-literal": {
@@ -45,28 +42,12 @@
       "oxipng/__init__.py <> oxipng/__init__.py": {
         "value": 34
       },
-      "scripts/audit_dependency_overrides.py <> scripts/classify_dependency_refresh.py": {
-        "value": 9
-      },
       "scripts/audit_github_settings.py <> scripts/update_github_actions.py": {
         "value": 21
-      },
-      "scripts/generate_third_party_notices.py <> scripts/validate_release_tag.py": {
-        "value": 10
       }
     },
     "edges": {
-      "scripts-dependencies -> scripts : scripts/_toml_compat.py": {
-        "accepted": "2026-12-09",
-        "reason": "Split of scripts 2026-12-09: scripts-release and scripts-dependencies share the TOML loader in scripts/_toml_compat.py, which stays in scripts; this import was internal before the split.",
-        "value": 1
-      },
       "scripts-release -> oxipng : oxipng/__init__.py": {
-        "value": 1
-      },
-      "scripts-release -> scripts : scripts/_toml_compat.py": {
-        "accepted": "2026-12-09",
-        "reason": "Split of scripts 2026-12-09: the release scripts (validate_release_tag.py, verify_release_version.py) read TOML through scripts/_toml_compat.py, which stays in scripts.",
         "value": 1
       }
     },
@@ -199,9 +180,6 @@
       "oxipng/__init__.py::optimize_from_memory": {
         "value": 1
       },
-      "scripts/audit_dependency_overrides.py::<module>": {
-        "value": 1
-      },
       "scripts/audit_dependency_overrides.py::resolve_probe_lock": {
         "value": 1
       },
@@ -241,16 +219,10 @@
       "scripts/bump_upstream.py::upsert_surface_issue": {
         "value": 2
       },
-      "scripts/classify_dependency_refresh.py::<module>": {
-        "value": 1
-      },
       "scripts/classify_dependency_refresh.py::cargo_package_reaches_shipped_graph": {
         "value": 1
       },
       "scripts/classify_dependency_refresh.py::run_stdout": {
-        "value": 1
-      },
-      "scripts/generate_third_party_notices.py::<module>": {
         "value": 1
       },
       "scripts/generate_third_party_notices.py::load_cargo_metadata": {
@@ -271,9 +243,6 @@
       "scripts/update_github_actions.py::run_gh": {
         "value": 1
       },
-      "scripts/validate_release_tag.py::<module>": {
-        "value": 1
-      },
       "scripts/validate_release_tag.py::pypi_version_exists": {
         "value": 2
       },
@@ -284,9 +253,6 @@
         "value": 1
       },
       "scripts/verify_release_checks.py::load_workflow_ids": {
-        "value": 1
-      },
-      "scripts/verify_release_version.py::<module>": {
         "value": 1
       }
     },

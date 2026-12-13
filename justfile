@@ -14,6 +14,9 @@ REFRESH_BRANCH := "automation/dependency-refresh"
 default:
     @just --list --unsorted
 
+_wait-cpu:
+    @if command -v wait-for-cpu >/dev/null 2>&1; then wait-for-cpu; fi
+
 # Install rustup, Rust toolchain, and cargo-deny if missing.
 bootstrap-rust:
     #!/usr/bin/env bash
@@ -61,7 +64,7 @@ develop:
 
 # agent-practice-builds: pytest
 [doc("Run all tests (Rust + Python), or pass pytest options/paths for focused Python tests.")]
-test *args:
+test *args: _wait-cpu
     #!/usr/bin/env bash
     set -euo pipefail
     if [ "$#" -eq 0 ]; then
@@ -152,7 +155,7 @@ format-check:
     "{{ just_executable() }}" --unstable --fmt --check
 
 # Run basedpyright.
-typecheck:
+typecheck: _wait-cpu
     uv run --group dev basedpyright
 
 # Run cargo deny.
@@ -327,7 +330,7 @@ check-cli-parity:
     uv run --no-sync --group dev python scripts/scan_upstream_surface.py --check-cli
 
 # Run the full local verification gate.
-check: format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test build smoke docs agent-practice-sprawl
+check: _wait-cpu format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test build smoke docs agent-practice-sprawl
 
 # Run full CI (environment setup plus all verification gates).
-ci: setup-env check
+ci: _wait-cpu setup-env check

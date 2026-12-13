@@ -33,7 +33,7 @@ Read these files before making changes:
 - `CONTRIBUTING.md`
 - `docs/process/writing-style.md`
 
-For larger work, also check `docs/plans/unfinished-work.md`.
+For larger work, also check `docs/context/current-state.md`.
 
 Follow `docs/process/writing-style.md` for docs, reports, issue text, PR text,
 and user-facing copy. Keep text short, clear, and DRY. Link to the source doc

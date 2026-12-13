@@ -6,16 +6,16 @@ import io
 import tarfile
 import zipfile
 from pathlib import Path
+from typing import Any
 
-from scripts import _toml_compat
+import tomlkit
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def project_version() -> str:
     """Return the project version from pyproject.toml."""
-    with (ROOT / "pyproject.toml").open("rb") as file:
-        pyproject = _toml_compat.load(file)
+    pyproject: dict[str, Any] = tomlkit.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     return str(pyproject["project"]["version"])
 
 

@@ -244,4 +244,7 @@ def test_justfile_wires_scratch_routing_and_standard_gates() -> None:
     check_dependencies = check_body.splitlines()[0].split()
     assert check_dependencies.index("build") < check_dependencies.index("smoke")
     assert "agent-practice-sprawl" in check_body
-    assert "ci: setup-env check" in justfile
+    assert "_wait-cpu:" in justfile
+    for gated in ("test", "typecheck", "check", "ci"):
+        assert "_wait-cpu" in _recipe_body(justfile, gated).splitlines()[0].split()
+    assert "ci: _wait-cpu setup-env check" in justfile

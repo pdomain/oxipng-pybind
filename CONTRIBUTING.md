@@ -23,7 +23,7 @@ to it.
 When writing docs or user-facing text, also read
 [Writing Style](docs/process/writing-style.md).
 
-Check [Unfinished Work](docs/plans/unfinished-work.md) before large changes.
+Check [Current State](docs/context/current-state.md) before large changes.
 
 ## Set up the project
 

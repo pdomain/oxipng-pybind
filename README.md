@@ -128,6 +128,7 @@ Start with [the docs index](docs/README.md).
 
 Useful pages:
 
+- [Shipped features](docs/features/README.md)
 - [Untrusted input](docs/usage/untrusted-input.md)
 - [API compatibility](docs/architecture/api-compatibility.md)
 - [Dependency health](docs/process/dependency-health.md)

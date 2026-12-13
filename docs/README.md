@@ -20,8 +20,10 @@ This map shows where to find each project doc.
 | --- | --- | --- |
 | `architecture/` | Durable reference for how the system works today. | You need current contracts or diagrams. |
 | `api-surface/` | Package-specific upstream API manifests. | You need tracked Rust `oxipng` API snapshots. |
+| `context/` | Current project state and retirement decisions. | You need active release status or decision records. |
+| `features/` | Verified external feature docs with runnable proofs. | You need operator behavior or verification steps. |
 | `issues/` | Governed, evidence-bearing issue reports. | You file or look up a bug, regression, or investigation. |
-| `plans/` | Current project plans. | You need open work. |
+| `plans/` | Active implementation plans. | You are tracking an active plan with a budget table. |
 | `process/` | Workflow conventions and release process. | You need team workflow rules. |
 | `usage/` | Downstream reference. | You need to use or integrate the package. |
 
@@ -66,6 +68,11 @@ specs, and reports.
 
 - [Issue reports and template](issues/README.md)
 
+## Features
+
+- [Shipped features index](features/README.md)
+
 ## Project state
 
-- [Unfinished work](plans/unfinished-work.md)
+- [Current state](context/current-state.md)
+- [Decisions](context/decisions.md)

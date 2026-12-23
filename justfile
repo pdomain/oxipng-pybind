@@ -276,7 +276,7 @@ docs:
     agent-practice-docs check --strict
 
 # Compare current code against the Agent Practice Sprawl baseline.
-agent-practice-sprawl *ARGS:
+sprawl *args:
     #!/usr/bin/env bash
     set -euo pipefail
     if ! command -v agent-practice-sprawl >/dev/null 2>&1; then
@@ -288,6 +288,11 @@ agent-practice-sprawl *ARGS:
         exit 1
     fi
     agent-practice-sprawl check --no-update "$@"
+
+sprawl-audit *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    agent-practice-sprawl audit "$@"
 
 # Copy .env.just into each new git worktree of this checkout (idempotent).
 install-worktree-hook:
@@ -330,7 +335,7 @@ check-cli-parity:
     uv run --no-sync --group dev python scripts/scan_upstream_surface.py --check-cli
 
 # Run the full local verification gate.
-check: _wait-cpu format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test build smoke docs agent-practice-sprawl
+check: _wait-cpu format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test build smoke docs sprawl
 
 # Run full CI (environment setup plus all verification gates).
 ci: _wait-cpu setup-env check

@@ -1,13 +1,8 @@
 name: api-matrix
 
+# Automatic triggers disabled: routine checks run locally (docs/plans/local-daily-checks.md).
 on:
   workflow_dispatch:
-  push:
-    branches: [master]
-    tags:
-      - "v*"
-  pull_request:
-    branches: [master]
 
 permissions:
   contents: read

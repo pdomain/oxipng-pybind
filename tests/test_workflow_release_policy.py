@@ -183,8 +183,7 @@ def test_pypi_publish_requires_strict_release_tag_validation() -> None:
     assert publish["environment"] == "pypi"
     assert publish["permissions"] == {"id-token": "write", "contents": "read"}
 
-    paths = workflow_trigger(workflow)["pull_request"]["paths"]
-    assert "scripts/validate_release_tag.py" in paths
+    assert "pull_request" not in workflow_trigger(workflow)
 
 
 def test_wheel_workflow_waits_on_tag_commit_checks() -> None:
@@ -207,12 +206,7 @@ def test_release_tag_workflow_creates_tags_only_after_master_checks() -> None:
     job = workflow["jobs"]["create-release-tag"]
     steps = job["steps"]
 
-    assert trigger["workflow_run"] == {
-        "workflows": ["ci"],
-        "types": ["completed"],
-        "branches": ["master"],
-    }
-    assert "workflow_dispatch" in trigger
+    assert set(trigger) == {"workflow_dispatch"}
     assert workflow["permissions"] == {"contents": "read", "actions": "read"}
     assert job["if"] == (
         "github.event_name == 'workflow_dispatch' || "

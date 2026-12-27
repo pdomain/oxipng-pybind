@@ -1,13 +1,8 @@
 name: retry-failed-checks
 
+# Automatic triggers disabled: routine checks run locally (docs/plans/local-daily-checks.md).
 on:
-  workflow_run:
-    workflows:
-      - ci
-      - api-matrix
-      - wheels
-    types:
-      - completed
+  workflow_dispatch:
 
 permissions:
   actions: write

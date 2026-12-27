@@ -409,10 +409,7 @@ def test_failed_check_retry_is_single_attempt_and_delayed() -> None:
     retry = workflow["jobs"]["retry"]
     steps = retry["steps"]
 
-    assert workflow_trigger(workflow)["workflow_run"] == {
-        "workflows": ["ci", "api-matrix", "wheels"],
-        "types": ["completed"],
-    }
+    assert set(workflow_trigger(workflow)) == {"workflow_dispatch"}
     assert workflow["permissions"] == {"actions": "write", "contents": "read"}
     assert retry["if"] == (
         "github.event.workflow_run.conclusion == 'failure' && "

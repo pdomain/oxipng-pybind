@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -49,6 +50,18 @@ class Classification:
     release_needed: bool
     label: str
     reason: str
+
+    def to_dict(self) -> dict[str, bool | str]:
+        """Return a JSON-serializable verdict dictionary."""
+        return {
+            "release_needed": self.release_needed,
+            "label": self.label,
+            "reason": self.reason,
+        }
+
+    def to_json(self) -> str:
+        """Return the verdict formatted as a JSON object string."""
+        return json.dumps(self.to_dict())
 
 
 CargoRuntimePackage = CargoPackageKey | str
@@ -275,14 +288,19 @@ def emit_github_output(
         print(f"{name}={output_value}", file=output)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     """Run dependency refresh classification."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-ref", default="HEAD")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit structured JSON with release_needed, label, and reason.",
+    )
+    args = parser.parse_args(argv)
 
     classification = classify_workspace(str(args.base_ref))
-    print(classification.reason)
+    print(classification.to_json() if args.json else classification.reason)
     emit_github_output("release-needed", str(classification.release_needed).lower())
     emit_github_output("label", classification.label)
     emit_github_output("reason", classification.reason)

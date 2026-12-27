@@ -1,5 +1,6 @@
 """Tests for dependency refresh release classification."""
 
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -7,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from scripts import classify_dependency_refresh
-from scripts.classify_dependency_refresh import CargoPackageKey, classify_refresh
+from scripts.classify_dependency_refresh import CargoPackageKey, Classification, classify_refresh
 from tests.helpers.automation import RunRecorder, fake_which
 
 
@@ -252,3 +253,28 @@ def test_emit_github_output_rejects_newline_values(
         classify_dependency_refresh.emit_github_output(output_path, "name", bad_value)
 
     assert not output_path.exists()
+
+
+def test_main_json_and_text_modes_preserve_github_output(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    """CLI --json and helpers emit structured verdicts while preserving text and GITHUB_OUTPUT."""
+    verdict = Classification(False, "no-release-needed", "Only tooling changed.")
+    expected = {"release_needed": False, "label": "no-release-needed", "reason": verdict.reason}
+    assert verdict.to_dict() == expected
+    assert json.loads(verdict.to_json()) == expected
+
+    def fake_classify(_base_ref: str) -> Classification:
+        return verdict
+
+    monkeypatch.setattr(classify_dependency_refresh, "classify_workspace", fake_classify)
+    github_output = tmp_path / "github-output.txt"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(github_output))
+    expected_lines = ["release-needed=false", "label=no-release-needed", f"reason={verdict.reason}"]
+    assert classify_dependency_refresh.main(["--base-ref", "HEAD", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out) == expected
+    assert github_output.read_text(encoding="utf-8").splitlines() == expected_lines
+    github_output.unlink()
+    assert classify_dependency_refresh.main(["--base-ref", "HEAD"]) == 0
+    assert capsys.readouterr().out.strip() == verdict.reason
+    assert github_output.read_text(encoding="utf-8").splitlines() == expected_lines

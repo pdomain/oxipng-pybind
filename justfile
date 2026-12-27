@@ -163,8 +163,9 @@ rust-deny:
     cargo deny check
 
 # Audit locked Python dependency set for known vulnerabilities.
+# Temporary ignore for dev-only pillow 13.0.0 GHSA-rr9w-vmjp-9cg9 (no upstream fix yet); remove once fixed.
 py-audit-lock:
-    uv audit --locked
+    uv audit --locked --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
 
 # Flag dependency overrides the natural resolution no longer needs.
 override-audit:

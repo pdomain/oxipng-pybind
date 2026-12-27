@@ -11,6 +11,7 @@ from tests.helpers.workflows import (
     parse_action_ref,
     step_by_name,
     step_index,
+    workflow_trigger,
 )
 
 WRITE_TOKEN_WORKFLOWS = (
@@ -141,3 +142,12 @@ def test_release_tag_workflow_contains_release_token_to_push_step() -> None:
     assert "x-access-token:${RELEASE_TAG_TOKEN}" in create["run"]
     token_steps = [step for step in steps if "RELEASE_TAG_TOKEN" in str(step)]
     assert token_steps == [create]
+
+
+def test_workflows_run_only_on_manual_dispatch() -> None:
+    """Routine checks run locally; workflows have no automatic or scheduled triggers."""
+    workflows = sorted((ROOT / ".github/workflows").glob("*.yml"))
+    assert workflows
+    for path in workflows:
+        workflow = load_workflow(str(path.relative_to(ROOT)))
+        assert set(workflow_trigger(workflow)) == {"workflow_dispatch"}, path.name

@@ -1,5 +1,6 @@
 name: wheels
 
+# Automatic triggers disabled: routine checks run locally (docs/plans/local-daily-checks.md).
 on:
   workflow_dispatch:
     inputs:
@@ -11,23 +12,6 @@ on:
         options:
           - none
           - testpypi
-  push:
-    tags:
-      - "v*"
-  pull_request:
-    paths:
-      - ".github/workflows/wheels.yml"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "pyproject.toml"
-      - "oxipng/**"
-      - "scripts/check_wheel_tags.py"
-      - "scripts/validate_release_tag.py"
-      - "scripts/verify_release_artifacts.py"
-      - "scripts/smoke_wheel.py"
-      - "src/**"
-      - "tests/**"
-      - "docs/process/release-artifacts.md"
 
 permissions:
   contents: read

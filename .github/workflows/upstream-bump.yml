@@ -1,9 +1,8 @@
 name: upstream-bump
 
+# Automatic triggers disabled: routine checks run locally (docs/plans/local-daily-checks.md).
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 9 * * 1"
 
 permissions:
   contents: read

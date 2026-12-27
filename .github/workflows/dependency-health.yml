@@ -1,9 +1,8 @@
 name: dependency-health
 
+# Automatic triggers disabled: routine checks run locally (docs/plans/local-daily-checks.md).
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "31 10 * * 2"
 
 permissions:
   contents: read

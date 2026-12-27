@@ -1,11 +1,8 @@
 name: release-tag
 
+# Automatic triggers disabled: routine checks run locally (docs/plans/local-daily-checks.md).
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["ci"]
-    types: ["completed"]
-    branches: ["master"]
 
 permissions:
   contents: read

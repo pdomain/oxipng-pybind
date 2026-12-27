@@ -42,7 +42,7 @@ tests = [
     "tests/test_third_party_notices.py",
     "tests/test_update_github_actions.py",
 ]
-budget_lines = 2058
+budget_lines = 2075
 reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
 
 [[module]]

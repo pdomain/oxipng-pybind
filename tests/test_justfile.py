@@ -237,13 +237,14 @@ def test_justfile_wires_scratch_routing_and_standard_gates() -> None:
         assert "scripts/with-build-scratch cargo clippy" in _recipe_body(justfile, recipe)
     assert "scripts/clean-build-scratch oxipng-pybind" in _recipe_body(justfile, "clean")
     assert "copy-build-scratch-env" in _recipe_body(justfile, "install-worktree-hook")
-    assert "agent-practice-sprawl *ARGS:" in justfile
+    assert "sprawl *args:" in justfile
+    assert "sprawl-audit *args:" in justfile
     check_body = _recipe_body(justfile, "check")
     for required in ("format-check", "pre-commit-check", "lint", "test", "build", "smoke", "docs"):
         assert required in check_body
     check_dependencies = check_body.splitlines()[0].split()
     assert check_dependencies.index("build") < check_dependencies.index("smoke")
-    assert "agent-practice-sprawl" in check_body
+    assert "sprawl" in check_body
     assert "_wait-cpu:" in justfile
     for gated in ("test", "typecheck", "check", "ci"):
         assert "_wait-cpu" in _recipe_body(justfile, gated).splitlines()[0].split()

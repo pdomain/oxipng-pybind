@@ -151,10 +151,13 @@ convention = "google"
 # Helper scripts intentionally perform URL calls, subprocess calls, and printing.
 # Docstrings remain enforced because these scripts encode release and CI policy.
 "scripts/*.py" = ["T201"]
+# Vendored agent-verify hook checker and test suite from pdomain-ocr-cli (installing-agent-verify).
+"agent_verify/check.py" = ["I001", "PLR0911", "PLR0912", "PLR0915", "PLR2004"]
+"tests/test_agent_verify_hook.py" = ["S603"]
 
 [tool.basedpyright]
 include = ["oxipng", "tests", "scripts"]
-exclude = ["**/__pycache__", "**/.venv", "target"]
+exclude = ["**/__pycache__", "**/.venv", "target", "tests/test_agent_verify_hook.py"]
 typeCheckingMode = "recommended"
 failOnWarnings = true
 pythonVersion = "3.10"

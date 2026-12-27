@@ -120,8 +120,9 @@ recipe exists.
   arguments for focused Python runs, e.g. `just test tests/test_cli.py -q`.
 - `just lint` / `just format` / `just format-check` / `just typecheck` — lint,
   format, and basedpyright.
-- `just docs` / `just agent-practice-sprawl` — Agent Practice Docs strict check
-  and Sprawl baseline check (pass `--format json` for machine output).
+- `just docs` / `just sprawl` / `just sprawl-audit` — Agent Practice Docs strict
+  check, Sprawl baseline check, and Sprawl audit (pass `--format json` for
+  machine output).
 - `just check` — the full local verification gate without reinstalling tools.
 - `just ci` — environment setup plus the full local CI gate; run before
   committing.

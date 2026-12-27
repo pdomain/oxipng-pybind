@@ -176,6 +176,16 @@ capabilities = []
 consumers = []
 
 [[module]]
+name = "agent_verify"
+owns = "Run project-level agent verification hooks and checks."
+paths = ["agent_verify/**"]
+tests = ["tests/test_agent_verify_hook.py"]
+budget_lines = 3831
+reason = "Registered Phase 1 agent_verify module 2026-12-27 (lead-approved b-20261226-1559-ba4f, expert b-20261226-1558-1071): current size plus 15%."
+capabilities = ["subprocess"]
+consumers = []
+
+[[module]]
 name = "unassigned"
 paths = []
 budget_lines = 4

@@ -1,0 +1,12 @@
+[Unit]
+Description=Run local daily dependency, upstream, and health checks for oxipng-pybind
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/mnt/work/projects/oxipng-pybind
+Environment=PATH=%h/.local/bin:%h/.cargo/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env just daily-check
+Nice=10
+IOSchedulingClass=idle

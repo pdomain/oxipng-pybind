@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-10
+last_verified: 2026-12-27
 ---
 # Local Development
 
@@ -87,3 +87,52 @@ BUILD_SCRATCH_ROOT=/path/to/writable/scratch
 Run `just install-worktree-hook` once per clone so Git copies `.env.just` into
 new worktrees automatically. Run `just clean` to remove local caches, build
 artifacts, and completed scratch runs for `oxipng-pybind`.
+
+## Local daily checks and systemd timer
+
+Automatic and scheduled GitHub Actions workflows in `.github/workflows/` are
+disabled (manual `workflow_dispatch` only). Routine dependency, upstream, and
+repository health checks run locally:
+
+```bash
+just daily-check
+```
+
+`just daily-check` runs `scripts/daily_check.py`, emits structured JSON
+release-judgment output via `scripts/classify_dependency_refresh.py --json`,
+and files `agent-ops` briefs for division `oxipng-pybind` when action or
+review is needed.
+
+On `omarchy-main`, `systemd/oxipng-pybind-daily.service` and
+`systemd/oxipng-pybind-daily.timer` schedule `just daily-check` daily at
+`06:15` (with `RandomizedDelaySec=15m` and `Persistent=true`).
+`scripts/install_daily_timer.sh` copies both unit files as regular `0644`
+artifacts into the target directory and replaces any existing symlinks; it
+never symlinks into a git working tree.
+
+Verify the installer against a scratch prefix first (does not touch
+`~/.config/systemd/user`):
+
+```bash
+scripts/install_daily_timer.sh --prefix /path/to/scratch/prefix
+```
+
+Scratch-prefix verification passed in `b-20261228-0032-9a07` (commit
+`8ca06d6ca0248fba5411d91e2db8bb44ccc42921`): copied `0644` regular files,
+replaced symlinks, rejected `--enable` with `--prefix` (exit 2), and passed
+`systemd-analyze verify --user` (exit 0).
+
+Live installation on `omarchy-main` requires owner approval:
+
+```bash
+scripts/install_daily_timer.sh --enable
+```
+
+To roll back a live timer installation:
+
+```bash
+systemctl --user disable --now oxipng-pybind-daily.timer
+rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/oxipng-pybind-daily.service" \
+      "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/oxipng-pybind-daily.timer"
+systemctl --user daemon-reload
+```

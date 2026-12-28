@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-10
+last_verified: 2026-12-27
 ---
 # Dependency Health
 
@@ -23,6 +23,20 @@ Run a full refresh before updating dependencies:
 ```bash
 just dependency-refresh-check
 ```
+
+Run the local daily check (dependency, upstream, and repository health checks
+with JSON release-judgment output):
+
+```bash
+just daily-check
+```
+
+`just daily-check` runs `scripts/daily_check.py`, invokes
+`scripts/classify_dependency_refresh.py --json` for a structured
+release-judgment verdict, records known unfixed advisories (such as
+`pillow 13.0.0` / `GHSA-rr9w-vmjp-9cg9`) without masking unrelated audit
+failures, and files `agent-ops` briefs for division `oxipng-pybind` when
+action or owner review is needed.
 
 For third-party notice drift only, run:
 
@@ -91,8 +105,13 @@ Current overrides:
 
 ## Scheduled Refresh
 
-`.github/workflows/dependency-health.yml` owns scheduled dependency refreshes.
-It runs weekly and on demand.
+Automatic and scheduled triggers across `.github/workflows/` are disabled;
+workflows run only on manual `workflow_dispatch`. Routine dependency,
+upstream, and repository health checks run locally via `just daily-check`
+(see [Local Development](local-development.md#local-daily-checks-and-systemd-timer)).
+
+When triggered manually via `workflow_dispatch`,
+`.github/workflows/dependency-health.yml` runs the remote refresh workflow:
 
 The prepare job has read-only repository permissions. It refreshes `uv.lock`,
 `Cargo.lock`, pre-commit hook revisions, and GitHub Action pins. It then
@@ -186,7 +205,10 @@ checks pass.
 
 ## Release Classification
 
-The project classifies dependency refresh PRs before publication.
+The project classifies dependency refreshes before publication using
+`scripts/classify_dependency_refresh.py`. Pass `--json` to emit a structured
+JSON verdict (`release_needed`, `label`, and `reason`), which `just daily-check`
+consumes alongside the existing text and `GITHUB_OUTPUT` modes.
 
 `no-release-needed` means only tooling or non-runtime dependency state changed.
 

@@ -1,7 +1,7 @@
 ---
 kind: context
 status: active
-last_verified: 2026-12-12
+last_verified: 2026-12-27
 ---
 # Current State
 
@@ -24,8 +24,10 @@ outside durable process docs.
 - `10.2.1.post4` shipped the `oxipng-py` command and `python -m oxipng` entry
   point, along with C11 atomics fixes for Windows wheels and dependency updates.
 - `10.2.1.post3` shipped `crc32fast` `1.5.5` and `bumpalo` `3.20.4`.
-- Release automation, TestPyPI rehearsals, PyPI Trusted Publishing, and
-  dependency-refresh classification are live in `.github/workflows/`.
+- Automatic and scheduled triggers in `.github/workflows/` are disabled
+  (manual `workflow_dispatch` only). Routine dependency, upstream, and
+  repository health checks run locally via `just daily-check`
+  (`scripts/daily_check.py`).
 
 See the durable process docs for workflow details:
 
@@ -39,6 +41,13 @@ See the durable process docs for workflow details:
 
 No deferred release work remains from prior dependency refreshes.
 
+- Live installation of `oxipng-pybind-daily.timer` and
+  `oxipng-pybind-daily.service` on `omarchy-main` is pending owner approval.
+  The copy-based installer passed its scratch-prefix install verification in
+  `b-20261228-0032-9a07` (commit `8ca06d6ca0248fba5411d91e2db8bb44ccc42921`).
+- `just py-audit-lock` reports `pillow 13.0.0` (`GHSA-rr9w-vmjp-9cg9`), which
+  has no upstream fix yet. `just daily-check` records and surfaces this
+  advisory without masking unrelated audit failures.
 - `scripts/audit_github_settings.py` does not read the active repository
   ruleset. It reports missing branch protection and required checks even though
   the ruleset enforces them. See [GitHub Settings](../process/github-settings.md)

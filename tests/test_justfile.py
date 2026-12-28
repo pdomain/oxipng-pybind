@@ -249,3 +249,12 @@ def test_justfile_wires_scratch_routing_and_standard_gates() -> None:
     for gated in ("test", "typecheck", "check", "ci"):
         assert "_wait-cpu" in _recipe_body(justfile, gated).splitlines()[0].split()
     assert "ci: _wait-cpu setup-env check" in justfile
+
+
+def test_justfile_has_daily_check_recipe() -> None:
+    """`just daily-check` delegates to scripts/daily_check.py with CPU gating."""
+    justfile = Path("justfile").read_text(encoding="utf-8")
+    body = _recipe_body(justfile, "daily-check")
+
+    assert "_wait-cpu" in body.splitlines()[0].split()
+    assert 'uv run --no-sync --group dev python scripts/daily_check.py "$@"' in body

@@ -111,6 +111,16 @@ budget_lines = 564
 reason = "Added CLI test module 2026-12-10 for PR #23 integration: current size plus 15%. Owner to review."
 
 [[module]]
+name = "scripts-daily"
+owns = "Run local daily dependency, upstream, and repository health checks."
+paths = ["scripts/daily_check.py"]
+tests = ["tests/test_daily_check.py"]
+budget_lines = 700
+reason = "Added 2026-12-27 for scripts/daily_check.py and tests/test_daily_check.py (docs/plans/local-daily-checks.md#U3, h-20261226-1548-6fe2): current size plus 15%."
+capabilities = ["subprocess"]
+consumers = []
+
+[[module]]
 name = "tests"
 paths = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
 budget_lines = 23

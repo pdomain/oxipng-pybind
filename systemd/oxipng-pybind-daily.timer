@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily timer for oxipng-pybind local health checks
+
+[Timer]
+OnCalendar=*-*-* 06:15:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=oxipng-pybind-daily.service
+
+[Install]
+WantedBy=timers.target

@@ -191,6 +191,10 @@ dependency-refresh-check:
     "{{ just_executable() }}" dependency-audit
     "{{ just_executable() }}" ci
 
+# Run local daily dependency, upstream, and health checks.
+daily-check *args: _wait-cpu
+    uv run --no-sync --group dev python scripts/daily_check.py "$@"
+
 # Refresh reviewed GitHub Action pins and sync the allowlist for local sign-off.
 refresh-actions:
     uv run --locked --group dev python scripts/update_github_actions.py --sync-reviewed-refs

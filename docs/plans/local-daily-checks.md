@@ -1,7 +1,7 @@
 ---
 kind: plan
-status: active
-last_verified: 2026-12-27
+status: implemented
+last_verified: 2026-12-28
 ---
 # Local Daily Checks Plan
 
@@ -14,7 +14,7 @@ the `oxipng-pybind-daily.timer` user unit.
 ## Agent Index
 
 - **Kind:** plan
-- **Status:** active
+- **Status:** implemented
 - **Read when:** implementing or reviewing the move from GitHub Actions to
   local daily checks, `scripts/daily_check.py`, `just daily-check`, or
   `oxipng-pybind-daily.timer`.

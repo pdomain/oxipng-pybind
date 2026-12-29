@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, cast
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from scripts.upstream_cli_source import CliArgSpec, UpstreamCliSurface
+    from scripts.upstream.cli_source import CliArgSpec, UpstreamCliSurface
 
 
 def entry_flags(entry: Mapping[str, Any]) -> tuple[str, ...]:

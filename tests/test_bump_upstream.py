@@ -12,23 +12,24 @@ from pathlib import Path
 import pytest
 import tomlkit
 
-from scripts import bump_upstream, commands, surface_issue, upstream_release
+from scripts import bump_upstream, commands
+from scripts.upstream import release, surface_issue
 from tests.helpers.automation import FakeResponse, RecordedRun, RunRecorder, fake_which
 
 
 def test_normalize_version_strips_v_prefix() -> None:
-    assert upstream_release.normalize_version("v10.1.1") == "10.1.1"
-    assert upstream_release.normalize_version("10.1.1") == "10.1.1"
+    assert release.normalize_version("v10.1.1") == "10.1.1"
+    assert release.normalize_version("10.1.1") == "10.1.1"
 
 
 def test_normalize_version_removes_leading_v() -> None:
-    assert upstream_release.normalize_version("v10.1.2") == "10.1.2"
+    assert release.normalize_version("v10.1.2") == "10.1.2"
 
 
 @pytest.mark.parametrize("version", ["release-10.1.1", "v10.1", "10.1.1\nbad", "10.1.1.post1"])
 def test_normalize_version_rejects_unexpected_upstream_tags(version: str) -> None:
     with pytest.raises(ValueError, match="unsupported upstream version"):
-        upstream_release.normalize_version(version)
+        release.normalize_version(version)
 
 
 def test_next_post_release_adds_or_increments_post_segment() -> None:
@@ -55,7 +56,7 @@ def test_latest_upstream_version_reads_github_release_payload(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert upstream_release.latest_upstream_version() == "10.2.0"
+    assert release.latest_upstream_version() == "10.2.0"
     assert calls == [("https://api.github.com/repos/oxipng/oxipng/releases/latest", 30)]
 
 
@@ -71,7 +72,7 @@ def test_latest_upstream_version_rejects_missing_tag_name(
     )
 
     with pytest.raises(RuntimeError, match="missing tag_name"):
-        upstream_release.latest_upstream_version()
+        release.latest_upstream_version()
 
 
 def test_latest_upstream_version_sets_authorization_header_when_token_present(
@@ -87,7 +88,7 @@ def test_latest_upstream_version_sets_authorization_header_when_token_present(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert upstream_release.latest_upstream_version() == "10.2.0"
+    assert release.latest_upstream_version() == "10.2.0"
     request = captured[0]
     # urllib.request.Request normalizes header keys to capitalized form.
     assert request.get_header("Authorization") == "Bearer secret-token"
@@ -109,7 +110,7 @@ def test_latest_upstream_version_omits_authorization_header_without_token(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert upstream_release.latest_upstream_version() == "10.2.0"
+    assert release.latest_upstream_version() == "10.2.0"
     assert captured[0].get_header("Authorization") is None
     assert captured[0].get_header("Accept") == "application/vnd.github+json"
 
@@ -127,7 +128,7 @@ def test_latest_upstream_version_falls_back_to_gh_token(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert upstream_release.latest_upstream_version() == "10.2.0"
+    assert release.latest_upstream_version() == "10.2.0"
     assert captured[0].get_header("Authorization") == "Bearer gh-fallback"
 
 
@@ -142,7 +143,7 @@ def test_crates_io_version_available_checks_exact_crate_version(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert upstream_release.crates_io_version_available("10.2.0") is True
+    assert release.crates_io_version_available("10.2.0") is True
     assert calls == [("https://crates.io/api/v1/crates/oxipng/10.2.0", 30)]
 
 
@@ -154,7 +155,7 @@ def test_crates_io_version_available_treats_missing_version_as_noop(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert upstream_release.crates_io_version_available("10.2.0") is False
+    assert release.crates_io_version_available("10.2.0") is False
 
 
 def test_update_pyproject_toml(tmp_path: Path) -> None:

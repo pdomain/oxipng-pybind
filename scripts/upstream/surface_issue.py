@@ -9,7 +9,7 @@ from pathlib import Path
 
 from scripts.commands import run_captured, run_streamed
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 UPSTREAM_SURFACE_LABEL = "upstream-surface"
 UPSTREAM_SURFACE_LABEL_COLOR = "BFD4F2"

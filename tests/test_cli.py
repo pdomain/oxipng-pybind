@@ -18,13 +18,13 @@ from oxipng._cli.arguments import build_parser
 from oxipng._cli.chunks import DISPLAY_CHUNKS, STRIP_PRESETS
 from oxipng._cli.values import INTERLACE_VALUES, LEVEL_VALUES, MAX_ZC_LEVEL
 from oxipng.cli import CliOptions, format_bytes, main, parse_options
-from scripts.local_cli_check import LocalCliSurface, validate_local_cli
 from scripts.scan_upstream_surface import (
     current_manifest_path,
     find_upstream_crate_dir,
     load_manifest,
 )
-from scripts.upstream_cli_source import parse_upstream_cli
+from scripts.upstream.cli_source import parse_upstream_cli
+from scripts.upstream.local_cli_check import LocalCliSurface, validate_local_cli
 from tests.helpers.png import assert_png_path, assert_png_structure, make_png_bytes, png_chunk_names
 
 

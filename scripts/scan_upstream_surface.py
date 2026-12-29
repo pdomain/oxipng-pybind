@@ -15,15 +15,15 @@ from typing import TYPE_CHECKING, Any, cast
 import tomlkit
 
 from scripts.commands import run_streamed
-from scripts.upstream_cli_compare import compare_cli_surface
-from scripts.upstream_cli_source import parse_upstream_cli
-from scripts.upstream_rustdoc import public_items_from_rustdoc_json
-from scripts.upstream_surface_docs import append_generated_docs, pr_body
+from scripts.upstream.cli_compare import compare_cli_surface
+from scripts.upstream.cli_source import parse_upstream_cli
+from scripts.upstream.rustdoc import public_items_from_rustdoc_json
+from scripts.upstream.surface_docs import append_generated_docs, pr_body
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from scripts.upstream_rustdoc import UpstreamSurface
+    from scripts.upstream.rustdoc import UpstreamSurface
 
 ROOT = Path(__file__).resolve().parents[1]
 

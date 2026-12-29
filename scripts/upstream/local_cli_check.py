@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
-from scripts.upstream_cli_compare import (
+from scripts.upstream.cli_compare import (
     cli_section,
     compare_cli_surface,
     entry_flags,
@@ -15,7 +15,7 @@ from scripts.upstream_cli_compare import (
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from scripts.upstream_cli_source import CliArgSpec, UpstreamCliSurface
+    from scripts.upstream.cli_source import CliArgSpec, UpstreamCliSurface
 
 BUILTIN_CLI_FLAGS = {("--help", "-h"): False, ("--version", "-V"): False}
 UPSTREAM_STRIP_PRESETS = ("safe", "all")

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
-    from scripts.upstream_cli_source import UpstreamCliSurface
+    from scripts.upstream.cli_source import UpstreamCliSurface
 
 _TYPE_KINDS = ("struct", "enum", "union", "trait", "type_alias")
 _CONSTANT_KINDS = ("constant", "static")

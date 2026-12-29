@@ -6,7 +6,6 @@ from typing import cast
 
 import pytest
 
-from scripts.local_cli_check import LocalCliSurface, validate_local_cli
 from scripts.scan_upstream_surface import (
     compare_surface,
     current_manifest_path,
@@ -18,10 +17,11 @@ from scripts.scan_upstream_surface import (
     write_outputs,
 )
 from scripts.scan_upstream_surface import main as scan_main
-from scripts.upstream_cli_compare import compare_cli_surface
-from scripts.upstream_cli_source import UpstreamCliSurface, parse_cli_rs, parse_upstream_cli
-from scripts.upstream_rustdoc import UpstreamSurface, public_items_from_rustdoc_json
-from scripts.upstream_surface_docs import append_generated_docs, has_new_unexposed, pr_body
+from scripts.upstream.cli_compare import compare_cli_surface
+from scripts.upstream.cli_source import UpstreamCliSurface, parse_cli_rs, parse_upstream_cli
+from scripts.upstream.local_cli_check import LocalCliSurface, validate_local_cli
+from scripts.upstream.rustdoc import UpstreamSurface, public_items_from_rustdoc_json
+from scripts.upstream.surface_docs import append_generated_docs, has_new_unexposed, pr_body
 from tests.helpers.automation import RecordedRun, RunRecorder, fake_which
 
 

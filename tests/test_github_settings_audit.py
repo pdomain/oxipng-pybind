@@ -134,6 +134,12 @@ def test_ruleset_alone_protects_branch_and_provides_checks() -> None:
     assert not results["required check missing: rust tests"]
 
 
+def test_required_status_checks_rule_alone_protects_branch() -> None:
+    results = run_audit(NOT_PROTECTED, [status_rule("python tests")])
+
+    assert results["default branch protection is enabled for master"]
+
+
 def test_required_checks_are_union_of_classic_and_ruleset() -> None:
     classic = {"required_status_checks": {"contexts": ["rust tests"]}}
 

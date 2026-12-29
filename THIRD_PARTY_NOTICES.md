@@ -90,19 +90,19 @@ dependencies retain their upstream licenses and notices.
 - License: MIT OR Apache-2.0
 
 - Project: [pyo3](https://github.com/pyo3/pyo3)
-- Version: 0.29.3
+- Version: 0.30.1
 - License: MIT OR Apache-2.0
 
 - Project: [pyo3-ffi](https://github.com/pyo3/pyo3)
-- Version: 0.29.3
+- Version: 0.30.1
 - License: MIT OR Apache-2.0
 
 - Project: [pyo3-macros](https://github.com/pyo3/pyo3)
-- Version: 0.29.3
+- Version: 0.30.1
 - License: MIT OR Apache-2.0
 
 - Project: [pyo3-macros-backend](https://github.com/pyo3/pyo3)
-- Version: 0.29.3
+- Version: 0.30.1
 - License: MIT OR Apache-2.0
 
 - Project: [quote](https://github.com/dtolnay/quote)
@@ -130,7 +130,7 @@ dependencies retain their upstream licenses and notices.
 - License: MIT
 
 - Project: [syn](https://github.com/dtolnay/syn)
-- Version: 2.0.119
+- Version: 3.0.12
 - License: MIT OR Apache-2.0
 
 - Project: [unicode-ident](https://github.com/dtolnay/unicode-ident)

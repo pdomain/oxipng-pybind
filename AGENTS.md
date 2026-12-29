@@ -92,7 +92,7 @@ conversation instructions can override them.
 <!-- >>> repo-setup:repo-facts sha256:434650202aa6dd6daf2ebc5642d8222d854433b146c070e5d532266b098242df -->
 ## Repository Facts
 
-Stack: Rust + Python. PyO3 0.29 and maturin expose the upstream `oxipng` crate
+Stack: Rust + Python. PyO3 0.30 and maturin expose the upstream `oxipng` crate
 (pinned `=10.2.1`) to Python as a native extension.
 
 - Rust crate `_oxipng` lives in `src/lib.rs` — `crate-type = ["cdylib",

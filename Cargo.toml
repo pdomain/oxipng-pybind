@@ -5,7 +5,7 @@ edition = "2021"
 license = "Unlicense"
 description = "Focused Python wrapper for oxipng"
 repository = "https://github.com/pdomain/oxipng-pybind"
-rust-version = "1.85.1"
+rust-version = "1.88.0"
 
 [lib]
 name = "_oxipng"

@@ -16,7 +16,7 @@ Install these tools first:
 
 - [Python 3.10 or newer](https://www.python.org/downloads/)
 - [uv](https://docs.astral.sh/uv/)
-- [Rust and Cargo](https://www.rust-lang.org/tools/install) 1.85.1 or newer
+- [Rust and Cargo](https://www.rust-lang.org/tools/install) 1.88 or newer
 - [just](https://just.systems/)
 - A platform C compiler and linker
 

@@ -45,10 +45,8 @@ docstrings only when they clarify shared behavior.
 
 | Rule | Location | Justification |
 | --- | --- | --- |
-| `B010` | `oxipng/__init__.py` | `ColorType.__call__` and wrapper `__signature__` values are attached dynamically to avoid Astroid recursion during consumer Pylint analysis. |
 | `PLC0415` | `scripts/smoke_wheel.py` | Pillow is imported only for 3.11+ smoke lanes so 3.10 wheel smoke can run with stdlib PNG checks. |
 | `PLC0415` | `tests/helpers/png.py` | Pillow is optional in the Python 3.10 API matrix; fixtures fall back to stdlib PNG generation. |
-| `PLR0913` | public API wrappers in `oxipng/__init__.py` | The wrapper keeps the upstream option surface as keyword parameters for pyoxipng compatibility. |
 | `PLR0913`, `PLR0917` | `tests/helpers/artifacts.py` | The test factory mirrors the six fields returned by GitHub workflow runs. |
 | `S310` | reviewed URL calls in `scripts/validate_release_tag.py` | Release automation uses validated HTTPS URLs with explicit timeouts. |
 | `S603` | `scripts/commands.py`, exempt in `pyproject.toml` | The shared runner takes its command as an argument, which this rule always reports. It passes an argument list and does not use `shell=True`. |
@@ -89,10 +87,16 @@ assignment once Pylint can analyze them safely.
 - Keep complex runtime annotations in `oxipng/__init__.py` as strings. The
   precise public type surface stays in `oxipng/__init__.pyi`.
 - Keep deprecated pyoxipng enum aliases as descriptors assigned after class
-  creation. Astroid recurses on the custom enum metaclass that previously
-  warned on alias access, and on `setattr()` / helper-call alias installation.
-- Keep `ColorType.__call__` attached outside the enum body. Astroid recurses
-  on callable enum methods.
+  creation, with `ClassVar` declarations in the class body. Astroid recurses on
+  these descriptors inside an Enum body, and it warned on alias access through
+  the earlier custom enum metaclass and on `setattr()` / helper-call alias
+  installation.
+- Keep `_color_type_call` a module function that the `ColorType` body assigns
+  to `__call__`.
+- Keep the `analyze`, `optimize`, and `optimize_from_memory` wrappers splatting
+  their own `**options` dict. `_compat.check_options` reorders that dict in
+  place because Astroid recurses on a computed `**` splat, and on the same
+  reordering loop inside the facade module.
 - Keep custom runtime signature setup out of large inline
   `inspect.Signature(parameters=[...])` lists. Use the native PyO3 signatures
   instead.
@@ -119,7 +123,6 @@ related inline suppressions.
 
 | Rule | Location | Justification |
 | --- | --- | --- |
-| `reportAttributeAccessIssue` | `oxipng/__init__.py` | Deprecated pyoxipng enum aliases are assigned after class creation so Pylint/Astroid can inspect consumer imports without recursing. Public typing stays in `oxipng/__init__.pyi`. |
 | `reportArgumentType` | `tests/typecheck/typing_filter_options.py` | Negative typing samples intentionally pass invalid palette values to exercise static checks. |
 | `reportUnknownArgumentType`, `reportUnknownVariableType` | `scripts/scan_upstream_surface.py` | `tomlkit` returns dynamic TOML objects. The scanner narrows only at the comparison boundary. |
 | `reportUnannotatedClassAttribute`, `reportUnknownArgumentType`, `reportUnknownLambdaType`, `reportUnusedParameter` | `tests/test_bump_upstream.py` | The tests use small fake response objects and monkeypatched callables to assert subprocess and network behavior. Full fake types would hide the behavior under test. |

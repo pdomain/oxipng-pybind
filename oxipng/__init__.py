@@ -2,7 +2,7 @@
 
 import inspect
 from enum import Enum
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, ClassVar, cast
 
 from . import _pyoxipng_compat as _compat
 
@@ -14,16 +14,14 @@ class Interlacing(Enum):
     off = "off"
     on = "on"
 
+    Off: "ClassVar[_compat.DeprecatedAlias]"
+    Adam7: "ClassVar[_compat.DeprecatedAlias]"
 
-# Keep deprecated aliases as simple class assignments. Astroid 4.0.x can
-# recurse while transforming module-level setattr/helper calls around Enum
-# aliases.
-Interlacing.Off = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    Interlacing.off
-)
-Interlacing.Adam7 = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    Interlacing.on
-)
+
+# Deprecated pyoxipng names are declared in the class and assigned here: Astroid
+# 4.0.x recurses on the descriptors inside an Enum body.
+Interlacing.Off = _compat.DeprecatedAlias("off")
+Interlacing.Adam7 = _compat.DeprecatedAlias("on")
 
 
 class StripChunks(Enum):
@@ -110,70 +108,48 @@ class RowFilter(Enum):
     _bigent = "bigent"
     _brute = "brute"
 
+    none: "ClassVar[_compat.DeprecatedAlias]"
+    sub: "ClassVar[_compat.DeprecatedAlias]"
+    up: "ClassVar[_compat.DeprecatedAlias]"
+    average: "ClassVar[_compat.DeprecatedAlias]"
+    paeth: "ClassVar[_compat.DeprecatedAlias]"
+    minsum: "ClassVar[_compat.DeprecatedAlias]"
+    entropy: "ClassVar[_compat.DeprecatedAlias]"
+    bigrams: "ClassVar[_compat.DeprecatedAlias]"
+    bigent: "ClassVar[_compat.DeprecatedAlias]"
+    brute: "ClassVar[_compat.DeprecatedAlias]"
+    NoOp: "ClassVar[_compat.DeprecatedAlias]"
+    Sub: "ClassVar[_compat.DeprecatedAlias]"
+    Up: "ClassVar[_compat.DeprecatedAlias]"
+    Average: "ClassVar[_compat.DeprecatedAlias]"
+    Paeth: "ClassVar[_compat.DeprecatedAlias]"
+    MinSum: "ClassVar[_compat.DeprecatedAlias]"
+    Entropy: "ClassVar[_compat.DeprecatedAlias]"
+    Bigrams: "ClassVar[_compat.DeprecatedAlias]"
+    BigEnt: "ClassVar[_compat.DeprecatedAlias]"
+    Brute: "ClassVar[_compat.DeprecatedAlias]"
 
-# Keep assignments value-based rather than calling RowFilter("...") here.
-# Astroid 4.0.x can recurse while transforming those compatibility calls.
-_ROW_FILTER_MEMBERS = RowFilter.__members__
-RowFilter.none = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_none"]
-)
-RowFilter.sub = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_sub"]
-)
-RowFilter.up = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_up"]
-)
-RowFilter.average = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_average"]
-)
-RowFilter.paeth = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_paeth"]
-)
-RowFilter.minsum = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_minsum"]
-)
-RowFilter.entropy = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_entropy"]
-)
-RowFilter.bigrams = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_bigrams"]
-)
-RowFilter.bigent = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_bigent"]
-)
-RowFilter.brute = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_brute"]
-)
-RowFilter.NoOp = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_none"]
-)
-RowFilter.Sub = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_sub"]
-)
-RowFilter.Up = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_up"]
-)
-RowFilter.Average = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_average"]
-)
-RowFilter.Paeth = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_paeth"]
-)
-RowFilter.MinSum = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_minsum"]
-)
-RowFilter.Entropy = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_entropy"]
-)
-RowFilter.Bigrams = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_bigrams"]
-)
-RowFilter.BigEnt = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_bigent"]
-)
-RowFilter.Brute = _compat.DeprecatedAlias(  # pyright: ignore[reportAttributeAccessIssue]
-    _ROW_FILTER_MEMBERS["_brute"]
-)
+
+RowFilter.none = _compat.DeprecatedAlias("none")
+RowFilter.sub = _compat.DeprecatedAlias("sub")
+RowFilter.up = _compat.DeprecatedAlias("up")
+RowFilter.average = _compat.DeprecatedAlias("average")
+RowFilter.paeth = _compat.DeprecatedAlias("paeth")
+RowFilter.minsum = _compat.DeprecatedAlias("minsum")
+RowFilter.entropy = _compat.DeprecatedAlias("entropy")
+RowFilter.bigrams = _compat.DeprecatedAlias("bigrams")
+RowFilter.bigent = _compat.DeprecatedAlias("bigent")
+RowFilter.brute = _compat.DeprecatedAlias("brute")
+RowFilter.NoOp = _compat.DeprecatedAlias("none")
+RowFilter.Sub = _compat.DeprecatedAlias("sub")
+RowFilter.Up = _compat.DeprecatedAlias("up")
+RowFilter.Average = _compat.DeprecatedAlias("average")
+RowFilter.Paeth = _compat.DeprecatedAlias("paeth")
+RowFilter.MinSum = _compat.DeprecatedAlias("minsum")
+RowFilter.Entropy = _compat.DeprecatedAlias("entropy")
+RowFilter.Bigrams = _compat.DeprecatedAlias("bigrams")
+RowFilter.BigEnt = _compat.DeprecatedAlias("bigent")
+RowFilter.Brute = _compat.DeprecatedAlias("brute")
 
 
 class BitDepth(Enum):
@@ -184,16 +160,6 @@ class BitDepth(Enum):
     four = 4
     eight = 8
     sixteen = 16
-
-
-class ColorType(Enum):
-    """Raw image color type."""
-
-    grayscale = "grayscale"
-    rgb = "rgb"
-    indexed = "indexed"
-    grayscale_alpha = "grayscale_alpha"
-    rgba = "rgba"
 
 
 def _color_type_call(
@@ -208,9 +174,16 @@ def _color_type_call(
     return _compat.color_type_call(self, transparent, bit_depth=bit_depth)
 
 
-# Keep ColorType callable assignment outside the Enum body. Astroid 4.0.x can
-# recurse while transforming callable Enum methods during Pylint analysis.
-setattr(ColorType, "__call__", _color_type_call)  # noqa: B010
+class ColorType(Enum):
+    """Raw image color type."""
+
+    grayscale = "grayscale"
+    rgb = "rgb"
+    indexed = "indexed"
+    grayscale_alpha = "grayscale_alpha"
+    rgba = "rgba"
+
+    __call__ = _color_type_call
 
 
 if TYPE_CHECKING:
@@ -244,7 +217,7 @@ else:
 
 def _set_signature(function: object, signature: "inspect.Signature") -> None:
     """Attach a native signature to a Python wrapper."""
-    setattr(function, "__signature__", signature)  # noqa: B010
+    function.__dict__["__signature__"] = signature
 
 
 # Reuse native PyO3 text signatures. Astroid 4.0.x can recurse while
@@ -254,160 +227,41 @@ _SUPPORTED_OPTIMIZE_SIGNATURE = inspect.signature(_optimize)
 _SUPPORTED_OPTIMIZE_FROM_MEMORY_SIGNATURE = inspect.signature(_optimize_from_memory)
 
 
-def analyze(  # noqa: PLR0913
-    input: "object",
-    *,
-    level: "int" = 2,
-    interlace: "Interlacing | str | None" = None,
-    strip: "StripChunks | _compat.CompatStripChunks | str | None" = None,
-    deflate: "Deflater | _compat.CompatDeflater | str | None" = None,
-    filter: "FilterStrategy | RowFilter | _compat.PredefinedFilters | str | list[FilterStrategy | RowFilter | _compat.PredefinedFilters | str] | tuple[FilterStrategy | RowFilter | _compat.PredefinedFilters | str, ...] | None" = None,
-    fix_errors: "bool" = False,
-    force: "bool" = False,
-    optimize_alpha: "bool | None" = None,
-    bit_depth_reduction: "bool | None" = None,
-    color_type_reduction: "bool | None" = None,
-    palette_reduction: "bool | None" = None,
-    grayscale_reduction: "bool | None" = None,
-    idat_recoding: "bool | None" = None,
-    scale_16: "bool | None" = None,
-    fast_evaluation: "bool | None" = None,
-    timeout: "float | None" = None,
-    max_decompressed_size: "int | None" = None,
-    **unsupported: "object",
-) -> "OptimizationResult":
+_SUPPORTED_ANALYZE_ORDER = tuple(_SUPPORTED_ANALYZE_SIGNATURE.parameters)
+_SUPPORTED_OPTIMIZE_ORDER = tuple(_SUPPORTED_OPTIMIZE_SIGNATURE.parameters)
+# optimize_from_memory has always validated color_type_reduction after idat_recoding.
+_names = [
+    name
+    for name in _SUPPORTED_OPTIMIZE_FROM_MEMORY_SIGNATURE.parameters
+    if name != "color_type_reduction"
+]
+_names.insert(_names.index("idat_recoding") + 1, "color_type_reduction")
+_SUPPORTED_OPTIMIZE_FROM_MEMORY_ORDER = tuple(_names)
+del _names
+
+
+def analyze(input: "object", **options: "object") -> "OptimizationResult":
     """Return PNG optimization sizes without writing output."""
-    if isinstance(level, bool):
-        raise TypeError("level must be an integer")
-    return _analyze(
-        input,
-        level=level,
-        interlace=interlace,
-        strip=strip,
-        deflate=deflate,
-        filter=filter,
-        fix_errors=fix_errors,
-        force=force,
-        optimize_alpha=optimize_alpha,
-        bit_depth_reduction=bit_depth_reduction,
-        color_type_reduction=color_type_reduction,
-        palette_reduction=palette_reduction,
-        grayscale_reduction=grayscale_reduction,
-        idat_recoding=idat_recoding,
-        scale_16=scale_16,
-        fast_evaluation=fast_evaluation,
-        timeout=timeout,
-        max_decompressed_size=max_decompressed_size,
-        **unsupported,
-    )
+    _compat.check_options(options, _SUPPORTED_ANALYZE_ORDER)
+    return _analyze(input, **options)
 
 
 _set_signature(analyze, _SUPPORTED_ANALYZE_SIGNATURE)
 
 
-def optimize(  # noqa: PLR0913
-    input: "object",
-    output: "object | None" = None,
-    *,
-    level: "int" = 2,
-    interlace: "Interlacing | str | None" = None,
-    strip: "StripChunks | _compat.CompatStripChunks | str | None" = None,
-    deflate: "Deflater | _compat.CompatDeflater | str | None" = None,
-    filter: "FilterStrategy | RowFilter | _compat.PredefinedFilters | str | list[FilterStrategy | RowFilter | _compat.PredefinedFilters | str] | tuple[FilterStrategy | RowFilter | _compat.PredefinedFilters | str, ...] | None" = None,
-    fix_errors: "bool" = False,
-    force: "bool" = False,
-    backup: "bool" = False,
-    preserve_attrs: "bool" = False,
-    optimize_alpha: "bool | None" = None,
-    bit_depth_reduction: "bool | None" = None,
-    color_type_reduction: "bool | None" = None,
-    palette_reduction: "bool | None" = None,
-    grayscale_reduction: "bool | None" = None,
-    idat_recoding: "bool | None" = None,
-    scale_16: "bool | None" = None,
-    fast_evaluation: "bool | None" = None,
-    timeout: "float | None" = None,
-    max_decompressed_size: "int | None" = None,
-    **unsupported: "object",
-) -> "None":
+def optimize(input: "object", output: "object | None" = None, **options: "object") -> "None":
     """Optimize a PNG file on disk."""
-    if isinstance(level, bool):
-        raise TypeError("level must be an integer")
-    return _optimize(
-        input,
-        output,
-        level=level,
-        interlace=interlace,
-        strip=strip,
-        deflate=deflate,
-        filter=filter,
-        fix_errors=fix_errors,
-        force=force,
-        backup=backup,
-        preserve_attrs=preserve_attrs,
-        optimize_alpha=optimize_alpha,
-        bit_depth_reduction=bit_depth_reduction,
-        color_type_reduction=color_type_reduction,
-        palette_reduction=palette_reduction,
-        grayscale_reduction=grayscale_reduction,
-        idat_recoding=idat_recoding,
-        scale_16=scale_16,
-        fast_evaluation=fast_evaluation,
-        timeout=timeout,
-        max_decompressed_size=max_decompressed_size,
-        **unsupported,
-    )
+    _compat.check_options(options, _SUPPORTED_OPTIMIZE_ORDER)
+    return _optimize(input, output, **options)
 
 
 _set_signature(optimize, _SUPPORTED_OPTIMIZE_SIGNATURE)
 
 
-def optimize_from_memory(  # noqa: PLR0913
-    data: "object",
-    *,
-    level: "int" = 2,
-    interlace: "Interlacing | str | None" = None,
-    strip: "StripChunks | _compat.CompatStripChunks | str | None" = None,
-    deflate: "Deflater | _compat.CompatDeflater | str | None" = None,
-    filter: "FilterStrategy | RowFilter | _compat.PredefinedFilters | str | list[FilterStrategy | RowFilter | _compat.PredefinedFilters | str] | tuple[FilterStrategy | RowFilter | _compat.PredefinedFilters | str, ...] | None" = None,
-    fix_errors: "bool" = False,
-    force: "bool" = False,
-    optimize_alpha: "bool | None" = None,
-    bit_depth_reduction: "bool | None" = None,
-    color_type_reduction: "bool | None" = None,
-    palette_reduction: "bool | None" = None,
-    grayscale_reduction: "bool | None" = None,
-    idat_recoding: "bool | None" = None,
-    scale_16: "bool | None" = None,
-    fast_evaluation: "bool | None" = None,
-    timeout: "float | None" = None,
-    max_decompressed_size: "int | None" = None,
-    **unsupported: "object",
-) -> "bytes":
+def optimize_from_memory(data: "object", **options: "object") -> "bytes":
     """Optimize PNG bytes in memory."""
-    if isinstance(level, bool):
-        raise TypeError("level must be an integer")
-    return _optimize_from_memory(
-        data,
-        level=level,
-        interlace=interlace,
-        strip=strip,
-        deflate=deflate,
-        filter=filter,
-        fix_errors=fix_errors,
-        force=force,
-        optimize_alpha=optimize_alpha,
-        bit_depth_reduction=bit_depth_reduction,
-        palette_reduction=palette_reduction,
-        grayscale_reduction=grayscale_reduction,
-        idat_recoding=idat_recoding,
-        color_type_reduction=color_type_reduction,
-        scale_16=scale_16,
-        fast_evaluation=fast_evaluation,
-        timeout=timeout,
-        max_decompressed_size=max_decompressed_size,
-        **unsupported,
-    )
+    _compat.check_options(options, _SUPPORTED_OPTIMIZE_FROM_MEMORY_ORDER)
+    return _optimize_from_memory(data, **options)
 
 
 _set_signature(optimize_from_memory, _SUPPORTED_OPTIMIZE_FROM_MEMORY_SIGNATURE)

@@ -2,10 +2,12 @@
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from enum import Enum
 from typing import TypeAlias, TypeVar, cast
 from warnings import warn
 
 _T = TypeVar("_T")
+_E = TypeVar("_E", bound=Enum)
 
 StableIterable: TypeAlias = Iterable[_T]
 
@@ -41,17 +43,32 @@ def chunk_names(names: StableIterable[str]) -> tuple[str, ...]:
     return tuple(normalized)
 
 
+def check_options(options: dict[str, object], order: tuple[str, ...]) -> None:
+    """Reject a bool level, then reorder ``options`` in place to the declared order.
+
+    The native parser validates keywords in the order it receives them, so this
+    keeps the reported error independent of the caller's keyword order. It
+    mutates rather than returns: Astroid recurses on a computed ``**`` splat.
+    """
+    if isinstance(options.get("level"), bool):
+        raise TypeError("level must be an integer")
+    unsupported = [name for name in options if name not in order]
+    for name in (*order, *unsupported):
+        if name in options:
+            options[name] = options.pop(name)
+
+
 class DeprecatedAlias:
     """Descriptor for deprecated pyoxipng enum aliases."""
 
-    value: object
+    value: str
 
-    def __init__(self, value: object) -> None:
+    def __init__(self, value: str) -> None:
         self.value = value
 
-    def __get__(self, obj: object, owner: object = None) -> object:
+    def __get__(self, _obj: object, owner: type[_E]) -> _E:
         warn_pyoxipng_compat(stacklevel=3)
-        return self.value
+        return owner(self.value)
 
 
 @dataclass(frozen=True)

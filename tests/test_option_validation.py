@@ -1,6 +1,6 @@
 """Cross-entry-point option validation tests."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Any, cast
 
 import pytest
@@ -9,10 +9,13 @@ from oxipng import (
     ColorType,
     Deflaters,
     FilterStrategy,
+    Interlacing,
     PngError,
     RawImage,
     RowFilter,
     StripChunks,
+    analyze,
+    optimize,
     optimize_from_memory,
 )
 from tests.helpers.png import assert_png_structure
@@ -170,3 +173,58 @@ def test_enum_value_property_errors_are_propagated(png_bytes: bytes) -> None:
 def test_bit_depth_value_property_errors_are_propagated() -> None:
     with pytest.raises(RuntimeError, match="value property exploded"):
         cast("Any", RawImage)(1, 1, ColorType.rgb, ExplodingValue(), bytes([255, 0, 0]))
+
+
+ENTRY_POINTS: list[Callable[..., object]] = [analyze, optimize, optimize_from_memory]
+
+
+@pytest.mark.parametrize("function", ENTRY_POINTS)
+def test_reported_error_does_not_depend_on_keyword_order(function: Any) -> None:
+    source: object = b"" if function is optimize_from_memory else "missing.png"
+
+    for options in ({"level": 99, "force": 1, "nope": 1}, {"nope": 1, "force": 1, "level": 99}):
+        with pytest.raises(ValueError, match="level must be between 0 and 6"):
+            function(source, **options)
+
+
+@pytest.mark.parametrize(
+    ("function", "source", "first"),
+    [
+        (analyze, "missing.png", "color_type_reduction"),
+        (optimize, "missing.png", "color_type_reduction"),
+        (optimize_from_memory, b"", "palette_reduction"),
+    ],
+)
+def test_reduction_options_are_validated_in_a_fixed_order(
+    function: Any, source: object, first: str
+) -> None:
+    with pytest.raises(TypeError, match=f"{first} must be a bool"):
+        function(source, palette_reduction=1, color_type_reduction=1)
+
+
+@pytest.mark.parametrize("function", ENTRY_POINTS)
+def test_missing_duplicate_and_extra_arguments_raise_type_error(function: Any) -> None:
+    name = function.__name__
+    first = "data" if function is optimize_from_memory else "input"
+
+    with pytest.raises(TypeError, match=rf"{name}\(\) missing 1 required positional argument"):
+        function()
+    with pytest.raises(TypeError, match=rf"{name}\(\) got multiple values for argument"):
+        function(b"", **{first: b""})
+    with pytest.raises(TypeError, match=rf"{name}\(\) takes"):
+        function(b"", None, None)
+
+
+@pytest.mark.parametrize(
+    ("alias", "member"),
+    [
+        (lambda: Interlacing.Adam7, Interlacing.on),
+        (lambda: RowFilter.NoOp, RowFilter("none")),
+        (lambda: RowFilter.up, RowFilter("up")),
+    ],
+)
+def test_deprecated_alias_returns_the_enum_member(
+    alias: Callable[[], object], member: object
+) -> None:
+    with pytest.warns(DeprecationWarning, match=PYOXIPNG_WARNING):
+        assert alias() is member

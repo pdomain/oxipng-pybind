@@ -91,8 +91,8 @@ Paths are relative to the repository root.
 | Feature document | Source paths |
 | --- | --- |
 | [Command-line PNG optimization](../../../docs/features/cli-optimization.md) | `oxipng/cli.py`, `oxipng/__main__.py`, `oxipng/_cli/arguments.py`, `oxipng/_cli/chunks.py`, `oxipng/_cli/execution.py`, `oxipng/_cli/targets.py`, `oxipng/_cli/values.py` |
-| [File optimization and analysis](../../../docs/features/file-optimization.md) | `oxipng/__init__.py`, `oxipng/__init__.pyi`, `src/lib.rs`, `src/optimization.rs`, `src/options.rs`, `src/errors.rs` |
-| [In-memory optimization and safety limits](../../../docs/features/memory-optimization.md) | `oxipng/__init__.py`, `oxipng/__init__.pyi`, `src/lib.rs`, `src/optimization.rs`, `src/options.rs`, `src/python_values.rs`, `src/errors.rs` |
-| [Raw pixel image encoding](../../../docs/features/raw-image.md) | `oxipng/__init__.py`, `oxipng/__init__.pyi`, `src/raw_image.rs`, `src/python_values.rs`, `src/errors.rs` |
-| [pyoxipng compatibility layer](../../../docs/features/pyoxipng-compat.md) | `oxipng/__init__.py`, `oxipng/_pyoxipng_compat.py`, `src/raw_image.rs`, `src/options.rs` |
+| [File optimization and analysis](../../../docs/features/file-optimization.md) | `oxipng/__init__.py`, `oxipng/__init__.pyi`, `src/lib.rs`, `src/optimization.rs`, `src/options.rs`, `src/options/`, `src/errors.rs` |
+| [In-memory optimization and safety limits](../../../docs/features/memory-optimization.md) | `oxipng/__init__.py`, `oxipng/__init__.pyi`, `src/lib.rs`, `src/optimization.rs`, `src/options.rs`, `src/options/`, `src/python_values.rs`, `src/errors.rs` |
+| [Raw pixel image encoding](../../../docs/features/raw-image.md) | `oxipng/__init__.py`, `oxipng/__init__.pyi`, `src/raw_image.rs`, `src/raw_image/`, `src/python_values.rs`, `src/errors.rs` |
+| [pyoxipng compatibility layer](../../../docs/features/pyoxipng-compat.md) | `oxipng/__init__.py`, `oxipng/_pyoxipng_compat.py`, `src/raw_image.rs`, `src/raw_image/`, `src/options.rs`, `src/options/` |
 | [Local packaging, smoke, and parity checks](../../../docs/features/packaging-and-smoke.md) | `justfile`, `pyproject.toml`, `Cargo.toml`, `scripts/smoke_wheel.py`, `scripts/verify_release_artifacts.py`, `scripts/scan_upstream_surface.py`, `scripts/with-build-scratch`, `scripts/clean-build-scratch` |

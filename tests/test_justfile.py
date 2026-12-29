@@ -179,7 +179,7 @@ def test_refresh_actions_recipe_syncs_reviewed_allowlist() -> None:
     justfile = Path("justfile").read_text(encoding="utf-8")
     body = _recipe_body(justfile, "refresh-actions")
 
-    assert "scripts/update_github_actions.py --sync-reviewed-refs" in body
+    assert "-m scripts.update_github_actions --sync-reviewed-refs" in body
     assert "tests/test_workflow_security.py" in body
     assert "tests/test_justfile.py" in body
 
@@ -190,7 +190,7 @@ def test_accept_refresh_pr_recipe_prepares_pr_but_stops_before_merge() -> None:
     body = _recipe_body(justfile, "accept-refresh-pr")
 
     assert "git rebase origin/master" in body
-    assert "scripts/update_github_actions.py --sync-reviewed-refs" in body
+    assert "-m scripts.update_github_actions --sync-reviewed-refs" in body
     # The recipe surfaces the merge command but never runs the merge itself.
     assert 'echo "  gh pr merge' in body
     assert "--auto" not in body
@@ -219,7 +219,7 @@ def test_check_and_ci_run_cli_parity() -> None:
 
     parity_body = _recipe_body(justfile, "check-cli-parity")
     assert parity_body.splitlines()[1].strip() == (
-        "uv run --no-sync --group dev python scripts/scan_upstream_surface.py --check-cli"
+        "uv run --no-sync --group dev python -m scripts.scan_upstream_surface --check-cli"
     )
     assert "check-cli-parity" in _recipe_body(justfile, "check").splitlines()[0].split()
     assert "check" in _recipe_body(justfile, "ci").splitlines()[0].split()

@@ -121,7 +121,7 @@ def test_run_daily_checks_clean_run_emits_no_brief(
         del cwd
         cmd = list(command)
         commands.append(cmd)
-        if any("classify_dependency_refresh.py" in part for part in cmd):
+        if "scripts.classify_dependency_refresh" in cmd:
             assert "--json" in cmd
             return _ok_result(
                 json.dumps(
@@ -155,7 +155,7 @@ def test_run_daily_checks_release_needed_emits_decision_brief(
     def fake_run(command: Sequence[str], *, cwd: Path = tmp_path) -> daily_check.CommandResult:
         del cwd
         cmd = list(command)
-        if any("classify_dependency_refresh.py" in part for part in cmd):
+        if "scripts.classify_dependency_refresh" in cmd:
             return _ok_result(
                 json.dumps(
                     {
@@ -198,7 +198,7 @@ def test_run_daily_checks_failure_emits_blocker_brief_and_nonzero_exit(
     def fake_run(command: Sequence[str], *, cwd: Path = tmp_path) -> daily_check.CommandResult:
         del cwd
         cmd = list(command)
-        if any("classify_dependency_refresh.py" in part for part in cmd):
+        if "scripts.classify_dependency_refresh" in cmd:
             return _ok_result(
                 json.dumps(
                     {
@@ -248,7 +248,7 @@ def _report(
         commands.append(cmd)
         if tuple(cmd[: len(failing)]) == failing:
             return _fail_result(stderr="network unreachable")
-        if any("classify_dependency_refresh.py" in part for part in cmd):
+        if "scripts.classify_dependency_refresh" in cmd:
             return _ok_result(json.dumps(verdict))
         if cmd[:2] == ["cargo", "info"]:
             return _ok_result(upstream)
@@ -323,9 +323,12 @@ def test_freshness_judges_refreshed_worktree_not_checkout(
 ) -> None:
     """The verdict comes from the refreshed worktree, and the checkout stays untouched."""
     repo = tmp_path / "repo"
-    (repo / "scripts").mkdir(parents=True)
-    classifier = Path(daily_check.__file__).with_name("classify_dependency_refresh.py")
-    _ = shutil.copy(classifier, repo / "scripts")
+    _ = shutil.copytree(
+        Path(daily_check.__file__).parent,
+        repo / "scripts",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    _ = (repo / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
     _ = (repo / "Cargo.toml").write_text("[package]\n", encoding="utf-8")
     _ = (repo / "pyproject.toml").write_text("[project]\ndependencies = []\n", encoding="utf-8")
     _ = _git(repo, "init", "--quiet")

@@ -169,18 +169,18 @@ py-audit-lock:
 
 # Flag dependency overrides the natural resolution no longer needs.
 override-audit:
-    uv run --no-sync --group dev scripts/audit_dependency_overrides.py
+    uv run --no-sync --group dev python -m scripts.audit_dependency_overrides
 
 # Run Rust and Python dependency vulnerability checks.
 dependency-audit: rust-deny py-audit-lock
 
 # Regenerate third-party notices.
 third-party-notices:
-    uv run --group dev scripts/generate_third_party_notices.py --write
+    uv run --group dev python -m scripts.generate_third_party_notices --write
 
 # Check third-party notices for drift.
 third-party-notices-check:
-    uv run --group dev scripts/generate_third_party_notices.py --check
+    uv run --group dev python -m scripts.generate_third_party_notices --check
 
 # Refresh lockfiles, then run audits and full CI.
 dependency-refresh-check:
@@ -197,7 +197,7 @@ daily-check *args: _wait-cpu
 
 # Refresh reviewed GitHub Action pins and sync the allowlist for local sign-off.
 refresh-actions:
-    uv run --locked --group dev python scripts/update_github_actions.py --sync-reviewed-refs
+    uv run --locked --group dev python -m scripts.update_github_actions --sync-reviewed-refs
     uv run --no-sync --group dev pytest tests/test_workflow_security.py tests/test_update_github_actions.py tests/test_justfile.py -q
 
 # Rebase the dependency-refresh PR on master, sync pins, run CI, and push; prints the merge command.
@@ -208,7 +208,7 @@ accept-refresh-pr:
     git fetch origin "{{ REFRESH_BRANCH }}" master
     git checkout -B "{{ REFRESH_BRANCH }}" "origin/{{ REFRESH_BRANCH }}"
     git rebase origin/master
-    uv run --locked --group dev python scripts/update_github_actions.py --sync-reviewed-refs
+    uv run --locked --group dev python -m scripts.update_github_actions --sync-reviewed-refs
     git diff --quiet || git commit -am "test(workflows): approve reviewed action refs for dependency refresh"
     "{{ just_executable() }}" ci
     git push --force-with-lease origin "{{ REFRESH_BRANCH }}"
@@ -337,7 +337,7 @@ upgrade-deps:
 
 # Compare the CLI manifest with the pinned upstream crate in Cargo's registry.
 check-cli-parity:
-    uv run --no-sync --group dev python scripts/scan_upstream_surface.py --check-cli
+    uv run --no-sync --group dev python -m scripts.scan_upstream_surface --check-cli
 
 # Run the full local verification gate.
 check: _wait-cpu format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test build smoke docs sprawl

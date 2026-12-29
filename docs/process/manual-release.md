@@ -208,7 +208,7 @@ the TestPyPI artifacts match the commit that will become the real release.
    post release, use the version bump script.
 
    ```bash
-   uv run --group dev python scripts/bump_upstream.py --wrapper-post
+   uv run --group dev python -m scripts.bump_upstream --wrapper-post
    ```
 
 5. Confirm that the new version is absent from PyPI. Replace the example

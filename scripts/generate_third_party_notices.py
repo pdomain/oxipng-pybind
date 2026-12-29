@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
 
 import tomlkit
+
+from scripts.commands import run_captured
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,22 +28,10 @@ class NoticeEntry:
     repository: str | None
 
 
-def resolve_executable(name: str) -> str:
-    """Resolve an executable path for subprocess calls."""
-    executable = shutil.which(name)
-    if executable is None:
-        raise RuntimeError(f"{name} executable not found on PATH")
-    return executable
-
-
 def load_cargo_metadata() -> dict[str, Any]:
     """Return locked Cargo metadata."""
-    result = subprocess.run(  # noqa: S603  # fixed cargo command, executable resolved first
-        [resolve_executable("cargo"), "metadata", "--locked", "--format-version", "1"],
-        check=True,
-        capture_output=True,
-        text=True,
-        cwd=ROOT,
+    result = run_captured(
+        ["cargo", "metadata", "--locked", "--format-version", "1"], cwd=ROOT, check=True
     )
     return cast("dict[str, Any]", json.loads(result.stdout))
 
@@ -171,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     current = NOTICE_PATH.read_text(encoding="utf-8")
     if current != generated:
         print("THIRD_PARTY_NOTICES.md is out of date", file=sys.stderr)
-        print("Run: uv run --group dev scripts/generate_third_party_notices.py --write")
+        print("Run: uv run --group dev python -m scripts.generate_third_party_notices --write")
         return 1
     return 0
 

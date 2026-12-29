@@ -127,7 +127,7 @@ def test_upstream_bump_auto_merge_is_gated_by_ci_and_wheels() -> None:
         f"actions/upload-artifact@{_reviewed_ref('actions/upload-artifact')}"
     )
     assert step_by_name(prepare_steps, "Bump upstream")["run"] == (
-        "uv run --locked --group dev python scripts/bump_upstream.py"
+        "uv run --locked --group dev python -m scripts.bump_upstream"
     )
     assert step_by_name(prepare_steps, "Generate third-party notices")["run"] == (
         "just third-party-notices"
@@ -141,7 +141,7 @@ def test_upstream_bump_auto_merge_is_gated_by_ci_and_wheels() -> None:
             "steps.bump.outputs.upstream-crate-available != 'false'"
         )
     assert step_by_name(prepare_steps, "Scan upstream surface")["run"] == (
-        "uv run --locked --group dev python scripts/scan_upstream_surface.py --update-docs"
+        "uv run --locked --group dev python -m scripts.scan_upstream_surface --update-docs"
     )
     assert step_by_name(prepare_steps, "Run CI before opening PR")["if"] == (
         "steps.changes.outputs.changed == 'true'"
@@ -222,7 +222,7 @@ def test_dependency_refresh_auto_merge_is_ci_gated() -> None:
         "Sync refreshed dependencies": "uv sync --locked --group dev",
         "Refresh pre-commit hooks": "uv run --locked --group dev pre-commit autoupdate",
         "Refresh GitHub Actions": (
-            "uv run --locked --group dev python scripts/update_github_actions.py"
+            "uv run --locked --group dev python -m scripts.update_github_actions"
         ),
         "Apply lint and generated-file fixes": "just lint-fix",
         "Generate third-party notices": "just third-party-notices",
@@ -245,7 +245,7 @@ def test_dependency_refresh_auto_merge_is_ci_gated() -> None:
     assert classify["if"] == "steps.changes.outputs.changed == 'true'"
     assert classify["run"] == (
         "uv run --locked --group dev python "
-        "scripts/classify_dependency_refresh.py --base-ref origin/master"
+        "-m scripts.classify_dependency_refresh --base-ref origin/master"
     )
 
     artifact = step_by_name(prepare_steps, "Upload dependency refresh workspace")
@@ -263,7 +263,7 @@ def test_dependency_refresh_auto_merge_is_ci_gated() -> None:
     )
     create_pr = step_by_name(publish_steps, "Create pull request")
     assert create_pr["with"]["add-paths"] == "${{ needs.prepare.outputs.changed-paths }}"
-    assert "scripts/update_github_actions.py" in create_pr["with"]["body"]
+    assert "-m scripts.update_github_actions" in create_pr["with"]["body"]
     assert "Release classification:" in create_pr["with"]["body"]
     assert "${{ needs.prepare.outputs.release-label }}" in create_pr["with"]["body"]
     # The PR body must surface the CI outcome so a reviewer immediately sees
@@ -332,7 +332,7 @@ def test_dependency_refresh_docs_describe_ci_gated_auto_merge() -> None:
 
     assert "auto-merge" in text
     assert "required checks pass" in text
-    assert "classify_dependency_refresh.py --base-ref origin/master" in text
+    assert "-m scripts.classify_dependency_refresh --base-ref origin/master" in text
     assert "review lockfile diffs before merge" not in text
     # The docs must explain that a red local CI still opens a PR for review and
     # never auto-merges.

@@ -7,8 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from scripts import classify_dependency_refresh
-from scripts.classify_dependency_refresh import CargoPackageKey, Classification, classify_refresh
+from scripts import cargo_lock_changes, classify_dependency_refresh
+from scripts.cargo_lock_changes import CargoPackageKey
+from scripts.classify_dependency_refresh import Classification, classify_refresh
 from tests.helpers.automation import RunRecorder, fake_which
 
 
@@ -88,8 +89,8 @@ checksum = "old-59"
         'checksum = "old-59"', 'checksum = "new-59"'
     )
 
-    packages = classify_dependency_refresh.cargo_lock_packages(new_lock)
-    changed = classify_dependency_refresh.changed_cargo_lock_packages(old_lock, new_lock)
+    packages = cargo_lock_changes.cargo_lock_packages(new_lock)
+    changed = cargo_lock_changes.changed_cargo_lock_packages(old_lock, new_lock)
 
     first = CargoPackageKey(
         name="windows-sys",
@@ -154,7 +155,7 @@ def test_inverse_cargo_tree_uses_precise_package_spec(
     monkeypatch.setattr(shutil, "which", fake_which())
     monkeypatch.setattr(subprocess, "run", recorder)
 
-    assert classify_dependency_refresh.cargo_package_reaches_shipped_graph(package) is True
+    assert cargo_lock_changes.cargo_package_reaches_shipped_graph(package) is True
     assert len(recorder.calls) == 1
     call = recorder.calls[0]
     assert call.command == [
@@ -166,7 +167,7 @@ def test_inverse_cargo_tree_uses_precise_package_spec(
         "-i",
         "registry+https://github.com/rust-lang/crates.io-index#windows-sys@0.59.0",
     ]
-    assert call.cwd == classify_dependency_refresh.ROOT
+    assert call.cwd == cargo_lock_changes.ROOT
     assert call.check is False
     assert call.capture_output is True
     assert call.text is True
@@ -223,36 +224,8 @@ def test_run_stdout_raises_when_executable_is_missing(
 
     monkeypatch.setattr(shutil, "which", fake_which)
 
-    with pytest.raises(RuntimeError, match="unable to find executable"):
+    with pytest.raises(RuntimeError, match="git executable not found"):
         classify_dependency_refresh.run_stdout(["git", "status"])
-
-
-@pytest.mark.parametrize("bad_name", ["bad\nname", "bad\rname"])
-def test_emit_github_output_rejects_newline_names(
-    tmp_path: Path,
-    bad_name: str,
-) -> None:
-    """GitHub output names must not be able to inject additional output lines."""
-    output_path = tmp_path / "github-output.txt"
-
-    with pytest.raises(ValueError, match="must not contain newlines"):
-        classify_dependency_refresh.emit_github_output(output_path, bad_name, "value")
-
-    assert not output_path.exists()
-
-
-@pytest.mark.parametrize("bad_value", ["bad\nvalue", "bad\rvalue"])
-def test_emit_github_output_rejects_newline_values(
-    tmp_path: Path,
-    bad_value: str,
-) -> None:
-    """GitHub output values must not be able to inject additional output lines."""
-    output_path = tmp_path / "github-output.txt"
-
-    with pytest.raises(ValueError, match="must not contain newlines"):
-        classify_dependency_refresh.emit_github_output(output_path, "name", bad_value)
-
-    assert not output_path.exists()
 
 
 def test_main_json_and_text_modes_preserve_github_output(

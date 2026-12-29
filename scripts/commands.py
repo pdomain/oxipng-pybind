@@ -1,7 +1,8 @@
-"""Run external commands for the repository scripts."""
+"""Run commands and write workflow outputs for the repository scripts."""
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -32,3 +33,18 @@ def run_captured(
         capture_output=True,
         text=True,
     )
+
+
+def run_streamed(command: Sequence[str], *, cwd: Path) -> None:
+    """Run a command without a shell, streaming its output; raise if it fails."""
+    subprocess.run([resolve_executable(command[0]), *command[1:]], cwd=cwd, check=True)
+
+
+def emit_github_output(name: str, value: str) -> None:
+    """Write a GitHub Actions output when running in Actions."""
+    if "\n" in name or "\r" in name or "\n" in value or "\r" in value:
+        raise ValueError("GitHub output names and values must not contain newlines")
+    output = os.environ.get("GITHUB_OUTPUT")
+    if output:
+        with Path(output).open("a", encoding="utf-8") as handle:
+            handle.write(f"{name}={value}\n")

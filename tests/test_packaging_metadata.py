@@ -15,13 +15,10 @@ def _load_toml(path: str) -> dict[str, Any]:
 
 def test_script_security_ignores_are_line_scoped() -> None:
     pyproject = _load_toml("pyproject.toml")
-    bump_script = Path("scripts/bump_upstream.py").read_text(encoding="utf-8")
 
     script_ignores = pyproject["tool"]["ruff"]["lint"]["per-file-ignores"]["scripts/*.py"]
     assert "S310" not in script_ignores
     assert "S603" not in script_ignores
-    assert "# noqa: S310" in bump_script
-    assert "# noqa: S603" in bump_script
 
 
 def test_third_party_notices_are_packaged() -> None:

@@ -41,7 +41,7 @@ jobs:
         id: bump
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: uv run --locked --group dev python scripts/bump_upstream.py
+        run: uv run --locked --group dev python -m scripts.bump_upstream
       - name: Generate third-party notices
         run: just third-party-notices
       - name: Fetch upstream source
@@ -61,7 +61,7 @@ jobs:
           fi
       - name: Scan upstream surface
         if: steps.bump.outputs.upstream-crate-available != 'false'
-        run: uv run --locked --group dev python scripts/scan_upstream_surface.py --update-docs
+        run: uv run --locked --group dev python -m scripts.scan_upstream_surface --update-docs
       - name: Check for changes
         id: changes
         run: |
@@ -144,7 +144,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          from scripts.bump_upstream import upsert_surface_issue
+          from scripts.surface_issue import upsert_surface_issue
 
           version = Path(".cache/upstream-bump/target-version.txt").read_text(encoding="utf-8").strip()
           upsert_surface_issue(version, Path(".cache/upstream-surface/pr-body-section.md"))

@@ -5,42 +5,23 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
-import shutil
-import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import tomlkit
 
-ROOT = Path(__file__).resolve().parents[1]
+from scripts.cargo_lock_changes import (
+    CargoPackageKey,
+    cargo_package_reaches_shipped_graph,
+    changed_cargo_lock_packages,
+)
+from scripts.commands import emit_github_output, run_captured
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-
-@dataclass(frozen=True, order=True)
-class CargoPackageKey:
-    """Stable Cargo.lock package identity."""
-
-    name: str
-    version: str
-    source: str | None = None
-
-    @property
-    def display(self) -> str:
-        """Return a stable display string for reports."""
-        if self.source:
-            return f"{self.name}@{self.version} ({self.source})"
-        return f"{self.name}@{self.version}"
-
-    @property
-    def package_spec(self) -> str:
-        """Return a precise Cargo package ID spec."""
-        if self.source:
-            return f"{self.source}#{self.name}@{self.version}"
-        return f"{self.name}@{self.version}"
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @dataclass(frozen=True)
@@ -69,19 +50,7 @@ CargoRuntimePackage = CargoPackageKey | str
 
 def run_stdout(command: list[str], *, cwd: Path = ROOT, check: bool = True) -> str:
     """Run a command and return stdout."""
-    resolved_command = [resolve_executable(command[0]), *command[1:]]
-    result = subprocess.run(  # noqa: S603
-        resolved_command, cwd=cwd, check=check, capture_output=True, text=True
-    )
-    return result.stdout
-
-
-def resolve_executable(name: str) -> str:
-    """Resolve an executable path for subprocess calls."""
-    executable = shutil.which(name)
-    if executable is None:
-        raise RuntimeError(f"unable to find executable: {name}")
-    return executable
+    return run_captured(command, cwd=cwd, check=check).stdout
 
 
 def changed_files(base_ref: str) -> set[str]:
@@ -115,74 +84,12 @@ def runtime_python_dependencies_changed(base_ref: str) -> bool:
     return old_dependencies != new_dependencies
 
 
-def cargo_lock_package_key(package: dict[str, Any]) -> CargoPackageKey | None:
-    """Return a Cargo package key for a parsed Cargo.lock package table."""
-    name = package.get("name")
-    version = package.get("version")
-    source = package.get("source")
-    if not isinstance(name, str) or not isinstance(version, str):
-        return None
-    return CargoPackageKey(
-        name=name,
-        version=version,
-        source=source if isinstance(source, str) else None,
-    )
-
-
-def cargo_lock_packages(lock_text: str) -> dict[CargoPackageKey, dict[str, Any]]:
-    """Return Cargo.lock package tables keyed by name, version, and source."""
-    document = cast("dict[str, Any]", tomlkit.loads(lock_text))
-    raw_packages = document.get("package", [])
-    if not isinstance(raw_packages, list):
-        return {}
-    packages = cast("list[object]", raw_packages)
-    by_key: dict[CargoPackageKey, dict[str, Any]] = {}
-    for package in packages:
-        if not isinstance(package, dict):
-            continue
-        package_data = cast("dict[str, Any]", package)
-        key = cargo_lock_package_key(package_data)
-        if key is not None:
-            by_key[key] = package_data
-    return by_key
-
-
-def changed_cargo_lock_packages(old_lock: str, new_lock: str) -> set[CargoPackageKey]:
-    """Return Cargo packages whose locked metadata changed."""
-    old_packages = cargo_lock_packages(old_lock)
-    new_packages = cargo_lock_packages(new_lock)
-    package_keys = set(old_packages) | set(new_packages)
-    return {key for key in package_keys if old_packages.get(key) != new_packages.get(key)}
-
-
 def changed_workspace_cargo_lock_packages(base_ref: str) -> set[CargoPackageKey]:
     """Return Cargo packages changed in the workspace relative to a base ref."""
     return changed_cargo_lock_packages(
         git_file_at_ref("Cargo.lock", base_ref),
         (ROOT / "Cargo.lock").read_text(encoding="utf-8"),
     )
-
-
-def cargo_package_reaches_shipped_graph(package: CargoPackageKey) -> bool:
-    """Return whether a Cargo package reaches this crate's normal/build graph."""
-    result = subprocess.run(  # noqa: S603
-        [
-            resolve_executable("cargo"),
-            "tree",
-            "--locked",
-            "--edges",
-            "normal,build",
-            "-i",
-            package.package_spec,
-        ],
-        cwd=ROOT,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
-    if result.returncode != 0:
-        return True
-    return "oxipng-pybind" in result.stdout
 
 
 def cargo_package_display(package: CargoRuntimePackage) -> str:
@@ -266,26 +173,6 @@ def classify_workspace(base_ref: str) -> Classification:
         python_runtime_changed=runtime_python_dependencies_changed(base_ref),
         changed_cargo_packages=changed_cargo_packages,
     )
-
-
-def emit_github_output(
-    path_or_name: os.PathLike[str] | str, name_or_value: str, value: str | None = None
-) -> None:
-    """Append a GitHub Actions output when running in Actions."""
-    if value is None:
-        name = str(path_or_name)
-        output_value = name_or_value
-        output_path = os.environ.get("GITHUB_OUTPUT")
-    else:
-        name = name_or_value
-        output_value = value
-        output_path = os.fspath(path_or_name)
-    if "\n" in name or "\r" in name or "\n" in output_value or "\r" in output_value:
-        raise ValueError("GitHub output names and values must not contain newlines")
-    if output_path is None:
-        return
-    with Path(output_path).open("a", encoding="utf-8") as output:
-        print(f"{name}={output_value}", file=output)
 
 
 def main(argv: list[str] | None = None) -> int:

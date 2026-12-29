@@ -33,7 +33,7 @@ just daily-check
 
 `just daily-check` runs `python -m scripts.daily_check`, which builds its report
 with `scripts/daily_report.py`. It invokes
-`scripts/classify_dependency_refresh.py --json` for a structured
+`python -m scripts.classify_dependency_refresh --json` for a structured
 release-judgment verdict, records known unfixed advisories (such as
 `pillow 13.0.0` / `GHSA-rr9w-vmjp-9cg9`) without masking unrelated audit
 failures, and files `agent-ops` briefs for division `oxipng-pybind` when
@@ -143,7 +143,7 @@ A `ci-failed` PR opens as a normal PR awaiting human review. It never
 auto-merges. Review the new pins or other changes before merge.
 
 After detecting changed files, the prepare job runs
-`scripts/classify_dependency_refresh.py --base-ref origin/master`. The publish
+`python -m scripts.classify_dependency_refresh --base-ref origin/master`. The publish
 job adds the classifier label and reason to the PR.
 
 The publish job commits only the prepare job's changed files. This keeps
@@ -170,8 +170,8 @@ Dependency refresh PRs use rebase auto-merge.
 Third-party GitHub Actions in write-scoped workflows must be pinned to reviewed
 full commit SHAs.
 
-`scripts/update_github_actions.py` updates only the actions in its
-`MANAGED_ACTIONS` list. It sets the `dtolnay/rust-toolchain` ref to the
+`scripts/update_github_actions.py` updates only the actions in the
+`MANAGED_ACTIONS` list in `scripts/action_releases.py`. It sets the `dtolnay/rust-toolchain` ref to the
 newest exact version ref that the action publishes. That ref must not be newer
 than the latest stable Rust release.
 

@@ -6,29 +6,23 @@ from typing import cast
 
 import pytest
 
+from scripts.local_cli_check import LocalCliSurface, validate_local_cli
 from scripts.scan_upstream_surface import (
-    LocalCliSurface,
-    UpstreamCliSurface,
-    UpstreamSurface,
-    append_generated_docs,
-    compare_cli_surface,
     compare_surface,
     current_manifest_path,
     find_upstream_crate_dir,
-    has_new_unexposed,
     load_manifest,
     load_rustdoc_json,
-    parse_cli_rs,
-    parse_upstream_cli,
     parse_upstream_surface,
-    pr_body,
-    public_items_from_rustdoc_json,
     rustdoc_json_command,
-    validate_local_cli,
     write_outputs,
 )
 from scripts.scan_upstream_surface import main as scan_main
-from tests.helpers.automation import RecordedRun, RunRecorder
+from scripts.upstream_cli_compare import compare_cli_surface
+from scripts.upstream_cli_source import UpstreamCliSurface, parse_cli_rs, parse_upstream_cli
+from scripts.upstream_rustdoc import UpstreamSurface, public_items_from_rustdoc_json
+from scripts.upstream_surface_docs import append_generated_docs, has_new_unexposed, pr_body
+from tests.helpers.automation import RecordedRun, RunRecorder, fake_which
 
 
 def rustdoc_fixture() -> dict[str, object]:
@@ -180,10 +174,12 @@ def test_load_rustdoc_json_runs_command_and_loads_crate_json(
     (doc_dir / "oxipng.json").write_text(json.dumps(expected), encoding="utf-8")
     recorder = RunRecorder()
 
-    monkeypatch.setattr("scripts.scan_upstream_surface.subprocess.run", recorder)
+    monkeypatch.setattr("scripts.commands.subprocess.run", recorder)
+    monkeypatch.setattr("scripts.commands.shutil.which", fake_which())
 
     assert load_rustdoc_json(tmp_path) == expected
-    assert recorder.calls == [RecordedRun(rustdoc_json_command(tmp_path), cwd=tmp_path, check=True)]
+    command = ["/fake/bin/rustup", *rustdoc_json_command(tmp_path)[1:]]
+    assert recorder.calls == [RecordedRun(command, cwd=tmp_path, check=True)]
 
 
 def test_parse_upstream_surface_uses_rustdoc_json(

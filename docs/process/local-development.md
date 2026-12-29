@@ -99,7 +99,7 @@ just daily-check
 ```
 
 `just daily-check` runs `python -m scripts.daily_check`, emits structured JSON
-release-judgment output via `scripts/classify_dependency_refresh.py --json`,
+release-judgment output via `python -m scripts.classify_dependency_refresh --json`,
 and files `agent-ops` briefs for division `oxipng-pybind` when action or
 review is needed.
 

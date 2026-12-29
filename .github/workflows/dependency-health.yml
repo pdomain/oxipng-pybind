@@ -47,7 +47,7 @@ jobs:
       - name: Refresh GitHub Actions
         env:
           GH_TOKEN: ${{ github.token }}
-        run: uv run --locked --group dev python scripts/update_github_actions.py
+        run: uv run --locked --group dev python -m scripts.update_github_actions
       - name: Apply lint and generated-file fixes
         run: just lint-fix
       - name: Generate third-party notices
@@ -96,7 +96,7 @@ jobs:
       - name: Classify dependency refresh
         id: classification
         if: steps.changes.outputs.changed == 'true'
-        run: uv run --locked --group dev python scripts/classify_dependency_refresh.py --base-ref origin/master
+        run: uv run --locked --group dev python -m scripts.classify_dependency_refresh --base-ref origin/master
       - name: Upload dependency refresh workspace
         if: steps.changes.outputs.changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -149,7 +149,7 @@ jobs:
             Verification run in the prepare job:
 
             - `uv run --locked --group dev pre-commit autoupdate`
-            - `uv run --locked --group dev python scripts/update_github_actions.py`
+            - `uv run --locked --group dev python -m scripts.update_github_actions`
             - `just lint-fix`
             - `just dependency-audit`
             - `just ci`

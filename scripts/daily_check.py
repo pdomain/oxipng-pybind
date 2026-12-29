@@ -68,10 +68,17 @@ def classify_release_verdict(
     base_ref: str = "HEAD",
     repo_root: Path = ROOT,
 ) -> ReleaseVerdict:
-    """Invoke scripts/classify_dependency_refresh.py --json and parse the verdict."""
-    script_path = repo_root / "scripts" / "classify_dependency_refresh.py"
+    """Run repo_root's classify_dependency_refresh --json and parse the verdict."""
+    # -m imports from cwd first, so the code under repo_root runs, not this checkout's.
     result = run_command(
-        [sys.executable, str(script_path), "--base-ref", base_ref, "--json"],
+        [
+            sys.executable,
+            "-m",
+            "scripts.classify_dependency_refresh",
+            "--base-ref",
+            base_ref,
+            "--json",
+        ],
         cwd=repo_root,
     )
     if result.returncode != 0:
@@ -212,7 +219,16 @@ def run_daily_checks(
         check_py_audit_lock(repo_root=repo_root),
         check_command(
             "override-audit",
-            ["uv", "run", "--no-sync", "--group", "dev", "scripts/audit_dependency_overrides.py"],
+            [
+                "uv",
+                "run",
+                "--no-sync",
+                "--group",
+                "dev",
+                "python",
+                "-m",
+                "scripts.audit_dependency_overrides",
+            ],
             repo_root=repo_root,
         ),
         check_command(
@@ -224,7 +240,8 @@ def run_daily_checks(
                 "--group",
                 "dev",
                 "python",
-                "scripts/scan_upstream_surface.py",
+                "-m",
+                "scripts.scan_upstream_surface",
                 "--check-cli",
             ],
             repo_root=repo_root,
@@ -237,7 +254,9 @@ def run_daily_checks(
                 "--no-sync",
                 "--group",
                 "dev",
-                "scripts/generate_third_party_notices.py",
+                "python",
+                "-m",
+                "scripts.generate_third_party_notices",
                 "--check",
             ],
             repo_root=repo_root,

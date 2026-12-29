@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from scripts import update_github_actions
+from scripts import action_releases, update_github_actions
 from tests.helpers.automation import completed_json
 
 if TYPE_CHECKING:
@@ -45,7 +45,7 @@ def test_latest_release_commit_sha_resolves_tag_ref() -> None:
         calls.append(command)
         return completed_json(payloads[command[-1]])
 
-    release = update_github_actions.latest_release("actions/upload-artifact", runner=runner)
+    release = action_releases.latest_release("actions/upload-artifact", runner=runner)
 
     assert release.tag == "v7.0.1"
     assert release.sha == "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
@@ -62,7 +62,7 @@ def test_latest_release_rejects_missing_release_tag_name() -> None:
         return completed_json({"name": "Release"})
 
     with pytest.raises(TypeError, match="did not include tag_name"):
-        update_github_actions.latest_release("actions/upload-artifact", runner=runner)
+        action_releases.latest_release("actions/upload-artifact", runner=runner)
 
 
 def test_update_workflow_refs_updates_managed_refs_only(tmp_path: Path) -> None:
@@ -83,14 +83,10 @@ steps:
     changed = update_github_actions.update_workflow_refs(
         workflow,
         releases={
-            "actions/upload-artifact": update_github_actions.ActionRelease("v7.0.1", "uploadsha"),
-            "actions/download-artifact": update_github_actions.ActionRelease(
-                "v8.0.1", "downloadsha"
-            ),
-            "peter-evans/create-pull-request": update_github_actions.ActionRelease(
-                "v8.1.1", "createsha"
-            ),
-            "actions/checkout": update_github_actions.ActionRelease("v6.0.2", "checkoutsha"),
+            "actions/upload-artifact": action_releases.ActionRelease("v7.0.1", "uploadsha"),
+            "actions/download-artifact": action_releases.ActionRelease("v8.0.1", "downloadsha"),
+            "peter-evans/create-pull-request": action_releases.ActionRelease("v8.1.1", "createsha"),
+            "actions/checkout": action_releases.ActionRelease("v6.0.2", "checkoutsha"),
         },
         rust_toolchain="1.95.0",
     )
@@ -147,8 +143,8 @@ def test_sync_reviewed_refs_rewrites_dict_and_version(tmp_path: Path) -> None:
     changed = update_github_actions.sync_reviewed_refs(
         helpers_path,
         releases={
-            "actions/checkout": update_github_actions.ActionRelease("v6.0.3", "newchecksha0"),
-            "actions/setup-python": update_github_actions.ActionRelease("v6.1.0", "newsetuppython"),
+            "actions/checkout": action_releases.ActionRelease("v6.0.3", "newchecksha0"),
+            "actions/setup-python": action_releases.ActionRelease("v6.1.0", "newsetuppython"),
         },
         rust_toolchain="1.97.0",
     )
@@ -180,10 +176,10 @@ def test_sync_reviewed_refs_returns_false_when_values_already_match(tmp_path: Pa
     changed = update_github_actions.sync_reviewed_refs(
         helpers_path,
         releases={
-            "actions/checkout": update_github_actions.ActionRelease(
+            "actions/checkout": action_releases.ActionRelease(
                 "v6.0.2", "df4cb1c069e1874edd31b4311f1884172cec0e10"
             ),
-            "actions/setup-python": update_github_actions.ActionRelease(
+            "actions/setup-python": action_releases.ActionRelease(
                 "v6.0.1", "a309ff8b426b58ec0e2a45f0f869d46889d02405"
             ),
         },
@@ -237,10 +233,10 @@ def test_render_review_report_emits_changed_entries_only() -> None:
         "actions/setup-python": "a309ff8b426b58ec0e2a45f0f869d46889d02405",
     }
     releases = {
-        "actions/checkout": update_github_actions.ActionRelease(
+        "actions/checkout": action_releases.ActionRelease(
             "v6.0.3", "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
         ),
-        "actions/setup-python": update_github_actions.ActionRelease(
+        "actions/setup-python": action_releases.ActionRelease(
             "v6.0.1", "a309ff8b426b58ec0e2a45f0f869d46889d02405"
         ),
     }
@@ -278,7 +274,7 @@ def test_render_review_report_reports_already_matching_when_nothing_changed() ->
     report = update_github_actions.render_review_report(
         old_refs={"actions/checkout": "sha-checkout"},
         releases={
-            "actions/checkout": update_github_actions.ActionRelease("v6.0.2", "sha-checkout"),
+            "actions/checkout": action_releases.ActionRelease("v6.0.2", "sha-checkout"),
         },
         old_rust="1.96.0",
         new_rust="1.96.0",
@@ -293,7 +289,7 @@ def test_render_review_report_marks_new_action_without_prior_sha() -> None:
     report = update_github_actions.render_review_report(
         old_refs={},
         releases={
-            "actions/checkout": update_github_actions.ActionRelease(
+            "actions/checkout": action_releases.ActionRelease(
                 "v6.0.2", "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
             )
         },
@@ -308,7 +304,7 @@ def test_render_review_report_marks_new_action_without_prior_sha() -> None:
 
 def _rust_toolchain_runner(
     *, stable_tag: str, heads: list[str], tags: list[str], calls: list[list[str]]
-) -> update_github_actions.GhRunner:
+) -> action_releases.GhRunner:
     """Fake gh runner serving rust-lang releases and dtolnay/rust-toolchain refs."""
     payloads: dict[str, object] = {
         "repos/rust-lang/rust/releases/latest": {"tag_name": stable_tag},
@@ -343,7 +339,7 @@ def test_latest_stable_rust_toolchain_uses_exact_stable_ref_when_it_exists() -> 
         calls=calls,
     )
 
-    assert update_github_actions.latest_stable_rust_toolchain(runner=runner) == "1.100.1"
+    assert action_releases.latest_stable_rust_toolchain(runner=runner) == "1.100.1"
     assert calls == [
         ["gh", "api", "repos/rust-lang/rust/releases/latest"],
         [
@@ -376,7 +372,7 @@ def test_latest_stable_rust_toolchain_falls_back_when_patch_ref_is_missing() -> 
         calls=[],
     )
 
-    assert update_github_actions.latest_stable_rust_toolchain(runner=runner) == "1.100.0"
+    assert action_releases.latest_stable_rust_toolchain(runner=runner) == "1.100.0"
 
 
 def test_latest_stable_rust_toolchain_accepts_tag_refs() -> None:
@@ -388,7 +384,7 @@ def test_latest_stable_rust_toolchain_accepts_tag_refs() -> None:
         calls=[],
     )
 
-    assert update_github_actions.latest_stable_rust_toolchain(runner=runner) == "1.100.1"
+    assert action_releases.latest_stable_rust_toolchain(runner=runner) == "1.100.1"
 
 
 def test_latest_stable_rust_toolchain_rejects_when_no_ref_exists() -> None:
@@ -401,7 +397,7 @@ def test_latest_stable_rust_toolchain_rejects_when_no_ref_exists() -> None:
     )
 
     with pytest.raises(ValueError, match=r"no exact version ref at or below 1\.100\.1"):
-        update_github_actions.latest_stable_rust_toolchain(runner=runner)
+        action_releases.latest_stable_rust_toolchain(runner=runner)
 
 
 def test_gh_json_list_flattens_pages_and_skips_non_objects() -> None:
@@ -410,7 +406,7 @@ def test_gh_json_list_flattens_pages_and_skips_non_objects() -> None:
     def runner(_command: list[str]) -> subprocess.CompletedProcess[str]:
         return completed_json([[{"ref": "refs/heads/1.99.0"}, "junk"], [{"ref": 7}]])
 
-    assert update_github_actions.gh_json_list("endpoint", runner=runner) == [
+    assert action_releases.gh_json_list("endpoint", runner=runner) == [
         {"ref": "refs/heads/1.99.0"},
         {"ref": 7},
     ]
@@ -424,7 +420,7 @@ def test_gh_json_list_rejects_non_list_pages(payload: object) -> None:
         return completed_json(payload)
 
     with pytest.raises(TypeError, match="did not return a JSON list"):
-        update_github_actions.gh_json_list("endpoint", runner=runner)
+        action_releases.gh_json_list("endpoint", runner=runner)
 
 
 def test_rust_toolchain_action_versions_ignores_malformed_refs() -> None:
@@ -437,7 +433,7 @@ def test_rust_toolchain_action_versions_ignores_malformed_refs() -> None:
         calls=calls,
     )
 
-    assert update_github_actions.rust_toolchain_action_versions("1", runner=runner) == {
+    assert action_releases.rust_toolchain_action_versions("1", runner=runner) == {
         "1.99.0",
         "1.98.1",
     }

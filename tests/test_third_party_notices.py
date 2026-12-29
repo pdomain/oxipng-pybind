@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -154,7 +155,7 @@ def test_notice_generator_runs_cargo_metadata_with_locked_flag(
 ) -> None:
     recorder = RunRecorder(stdout='{"ok": true}')
 
-    monkeypatch.setattr(generate_third_party_notices, "resolve_executable", fake_which())
+    monkeypatch.setattr(shutil, "which", fake_which())
     monkeypatch.setattr(subprocess, "run", recorder)
 
     assert generate_third_party_notices.load_cargo_metadata() == {"ok": True}

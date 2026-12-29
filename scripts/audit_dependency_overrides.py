@@ -15,8 +15,6 @@ refresh surfaces it for cleanup. See `docs/process/dependency-health.md`.
 from __future__ import annotations
 
 import argparse
-import shutil
-import subprocess
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -27,6 +25,8 @@ import tomlkit
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 from packaging.version import InvalidVersion, Version
+
+from scripts.commands import run_captured
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -138,27 +138,12 @@ def evaluate_overrides(overrides: list[Override], natural: Mapping[str, str]) ->
     return findings
 
 
-def _resolve_executable(name: str) -> str:
-    """Resolve an executable path for subprocess calls."""
-    executable = shutil.which(name)
-    if executable is None:
-        raise RuntimeError(f"{name} executable not found on PATH")
-    return executable
-
-
 def resolve_probe_lock(probe_pyproject: str) -> str:
     """Lock an isolated probe project and return its `uv.lock` text."""
-    uv = _resolve_executable("uv")
     with tempfile.TemporaryDirectory() as tmp:
         project = Path(tmp)
         (project / "pyproject.toml").write_text(probe_pyproject, encoding="utf-8")
-        subprocess.run(  # noqa: S603
-            [uv, "lock"],
-            cwd=project,
-            check=True,
-            capture_output=True,
-            text=True,
-        )
+        run_captured(["uv", "lock"], cwd=project, check=True)
         return (project / "uv.lock").read_text(encoding="utf-8")
 
 

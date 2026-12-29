@@ -21,7 +21,7 @@ The prepare job uses read-only repository permissions. It:
 3. Regenerates third-party notices.
 4. Fetches the matching upstream source tag.
 5. Copies the prior API surface manifest when the target version needs one.
-6. Runs `scripts/scan_upstream_surface.py --update-docs`. This scans the Rust
+6. Runs `python -m scripts.scan_upstream_surface --update-docs`. This scans the Rust
    library surface and validates upstream `src/cli.rs` flags, aliases, and values
    against the `[cli.*]` tables in `docs/api-surface/oxipng-<version>.toml`.
 7. Runs the full CI gate before any pull request is published.
@@ -95,7 +95,7 @@ The API surface manifest records the same upstream version as the `oxi` pin.
 For wrapper-only fixes, run the wrapper post bump:
 
 ```bash
-uv run --group dev python scripts/bump_upstream.py --wrapper-post
+uv run --group dev python -m scripts.bump_upstream --wrapper-post
 ```
 
 This changes `pyproject.toml` from `10.1.1` to `10.1.1.post1`, or from
@@ -104,14 +104,14 @@ This changes `pyproject.toml` from `10.1.1` to `10.1.1.post1`, or from
 For upstream releases, run the default bump:
 
 ```bash
-uv run --group dev python scripts/bump_upstream.py
+uv run --group dev python -m scripts.bump_upstream
 ```
 
 To pin a reviewed upstream release instead of reading the latest GitHub
 release, pass its exact version:
 
 ```bash
-uv run --group dev python scripts/bump_upstream.py --version 10.2.0
+uv run --group dev python -m scripts.bump_upstream --version 10.2.0
 ```
 
 `--version` and `--wrapper-post` are mutually exclusive. Argument validation

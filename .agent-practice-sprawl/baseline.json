@@ -1,4 +1,5 @@
 {
+  "boundary_rule": 1,
   "graph_rule": 1,
   "sections": {
     "adr-trace": {},
@@ -44,6 +45,7 @@
         "value": 34
       }
     },
+    "contract-drift": {},
     "deprecated-callers": {},
     "edges": {
       "scripts-release -> oxipng : oxipng/__init__.py": {

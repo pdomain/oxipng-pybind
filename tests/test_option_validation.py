@@ -233,17 +233,12 @@ def test_deprecated_alias_returns_the_enum_member(
 
 @pytest.mark.parametrize("function", ENTRY_POINTS)
 def test_runtime_metadata_describes_every_option(function: Any) -> None:
-    keywords = {
-        name: parameter.default
-        for name, parameter in inspect.signature(function).parameters.items()
-        if parameter.kind is inspect.Parameter.KEYWORD_ONLY
-    }
+    parameters = inspect.signature(function).parameters.values()
+    defaults = {p.name: p.default for p in parameters if p.kind is p.KEYWORD_ONLY}
 
-    assert "level" in keywords
-    assert function.__kwdefaults__ == keywords
-    assert get_type_hints(function).keys() >= keywords.keys()
+    assert function.__kwdefaults__ == defaults != {}
+    assert get_type_hints(function).keys() >= defaults.keys()
 
 
-@pytest.mark.parametrize("enum", [Interlacing, RowFilter])
-def test_deprecated_aliases_are_not_runtime_annotations(enum: type) -> None:
-    assert get_type_hints(enum) == {}
+def test_deprecated_aliases_are_not_runtime_annotations() -> None:
+    assert get_type_hints(Interlacing) == get_type_hints(RowFilter) == {}

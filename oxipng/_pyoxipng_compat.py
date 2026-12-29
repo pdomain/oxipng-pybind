@@ -4,11 +4,9 @@ import inspect
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING, TypeAlias, TypeVar, cast
+from types import FunctionType
+from typing import TypeAlias, TypeVar, cast
 from warnings import warn
-
-if TYPE_CHECKING:
-    from types import FunctionType
 
 _T = TypeVar("_T")
 _E = TypeVar("_E", bound=Enum)
@@ -196,7 +194,7 @@ _OPTION_ANNOTATIONS = {
 }
 
 
-def describe_options(function: "FunctionType", signature: "inspect.Signature") -> None:
+def describe_options(function: FunctionType, signature: inspect.Signature) -> None:
     """Attach each option's type and default to a wrapper."""
     keywords = [
         parameter

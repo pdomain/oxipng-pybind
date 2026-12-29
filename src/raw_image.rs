@@ -1,6 +1,7 @@
 mod colors;
 mod constructors;
 mod parse;
+mod pyoxipng;
 mod validate;
 
 use crate::errors::map_png_error;
@@ -21,20 +22,35 @@ pub(crate) struct PyRawImage {
     inner: oxi::RawImage,
 }
 
+/// Constructor arguments that both `RawImage` call forms reduce to.
+struct RawImageParts<'py> {
+    width: u32,
+    height: u32,
+    color: ColorArgs<'py>,
+    bit_depth: Bound<'py, PyAny>,
+    data: Bound<'py, PyAny>,
+}
+
+/// Color type arguments, before validation against the bit depth.
+struct ColorArgs<'py> {
+    color_type: Bound<'py, PyAny>,
+    palette: Option<Bound<'py, PyAny>>,
+    transparent: Option<Bound<'py, PyAny>>,
+}
+
 impl PyRawImage {
-    fn from_parts(
-        width: u32,
-        height: u32,
-        color_type: &Bound<'_, PyAny>,
-        bit_depth: &Bound<'_, PyAny>,
-        data: &Bound<'_, PyAny>,
-        palette: Option<&Bound<'_, PyAny>>,
-        transparent: Option<&Bound<'_, PyAny>>,
-    ) -> PyResult<Self> {
-        let bit_depth = parse_bit_depth(bit_depth)?;
-        let color_type = parse_color_type(color_type, bit_depth, palette, transparent)?;
+    fn from_parts(parts: &RawImageParts<'_>) -> PyResult<Self> {
+        let &RawImageParts { width, height, .. } = parts;
+        let color = &parts.color;
+        let bit_depth = parse_bit_depth(&parts.bit_depth)?;
+        let color_type = parse_color_type(
+            &color.color_type,
+            bit_depth,
+            color.palette.as_ref(),
+            color.transparent.as_ref(),
+        )?;
         validate_raw_dimensions(width, height)?;
-        let data = bytes_like_to_vec(data)?;
+        let data = bytes_like_to_vec(&parts.data)?;
         validate_raw_image_data_length(width, height, &color_type, bit_depth)?;
         if let oxi::ColorType::Indexed { palette } = &color_type {
             validate_indexed_pixels(&data, width, height, palette.len(), bit_depth)?;

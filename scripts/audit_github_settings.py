@@ -7,7 +7,7 @@ import argparse
 import json
 import shutil
 import subprocess
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
@@ -29,6 +29,20 @@ DEFAULT_REQUIRED_SECRETS = ("DEPENDENCY_REFRESH_TOKEN", "UPSTREAM_BUMP_TOKEN")
 GITHUB_API_HEADERS = (
     "Accept: application/vnd.github+json",
     "X-GitHub-Api-Version: 2022-11-28",
+)
+
+# Ruleset rule types that block some change to a branch. Pattern rules only
+# constrain names and messages, so they do not count.
+PROTECTIVE_RULE_TYPES = frozenset(
+    {
+        "deletion",
+        "merge_queue",
+        "non_fast_forward",
+        "pull_request",
+        "required_linear_history",
+        "required_signatures",
+        "update",
+    }
 )
 
 GhRunner = Callable[[list[str]], subprocess.CompletedProcess[str]]
@@ -63,13 +77,18 @@ def run_gh(command: list[str]) -> subprocess.CompletedProcess[str]:
 
 
 def gh_api(endpoint: str, runner: GhRunner) -> dict[str, object]:
+    """Fetch and decode a GitHub API endpoint that returns an object."""
+    return cast("dict[str, object]", gh_api_json(endpoint, runner))
+
+
+def gh_api_json(endpoint: str, runner: GhRunner) -> object:
     """Fetch and decode a GitHub API endpoint with gh."""
     command = ["gh", "api"]
     for header in GITHUB_API_HEADERS:
         command.extend(["-H", header])
     command.append(endpoint)
     result = runner(command)
-    return cast("dict[str, object]", json.loads(result.stdout))
+    return json.loads(result.stdout)
 
 
 def current_repo(runner: GhRunner) -> str:
@@ -99,6 +118,64 @@ def required_check_names(protection: dict[str, object]) -> set[str]:
                 if check_payload.get("context"):
                     names.add(str(check_payload["context"]))
     return names
+
+
+def branch_rules(repo: str, branch: str, runner: GhRunner) -> list[dict[str, object]] | None:
+    """Return the effective ruleset rules for a branch, or None if unreadable."""
+    try:
+        payload = gh_api_json(f"repos/{repo}/rules/branches/{branch}?per_page=100", runner)
+    except subprocess.CalledProcessError:
+        return None
+    if not isinstance(payload, list):
+        return None
+    return [
+        cast("dict[str, object]", rule)
+        for rule in cast("list[object]", payload)
+        if isinstance(rule, dict)
+    ]
+
+
+def ruleset_check_names(rules: Sequence[Mapping[str, object]]) -> set[str]:
+    """Return required check names from effective ruleset rules."""
+    names: set[str] = set()
+    for rule in rules:
+        parameters = rule.get("parameters")
+        if rule.get("type") == "required_status_checks" and isinstance(parameters, dict):
+            # The rule parameters use the same list-of-context shape as classic checks.
+            checks = cast("dict[str, object]", parameters).get("required_status_checks")
+            names |= required_check_names({"required_status_checks": {"checks": checks}})
+    return names
+
+
+def audit_branch_protection(
+    repo: str, branch: str, runner: GhRunner
+) -> tuple[list[AuditLine], set[str]]:
+    """Combine classic protection and rulesets into result lines and required checks."""
+    lines: list[AuditLine] = []
+    classic: dict[str, object] | None = None
+    try:
+        classic = gh_api(f"repos/{repo}/branches/{branch}/protection", runner)
+    except subprocess.CalledProcessError as error:
+        # Any other failure, such as missing access, says nothing about protection.
+        if "Branch not protected" not in str(error.stderr):
+            lines.append(AuditLine(False, f"could not read classic branch protection for {branch}"))
+
+    rules = branch_rules(repo, branch, runner)
+    if rules is None:
+        lines.append(AuditLine(False, f"could not read branch rules for {branch}"))
+        rules = []
+
+    names = required_check_names(classic or {}) | ruleset_check_names(rules)
+    protected = (
+        classic is not None
+        or bool(ruleset_check_names(rules))
+        or any(rule.get("type") in PROTECTIVE_RULE_TYPES for rule in rules)
+    )
+    if protected:
+        lines.append(AuditLine(True, f"default branch protection is enabled for {branch}"))
+    elif not lines:
+        lines.append(AuditLine(False, f"default branch protection is missing for {branch}"))
+    return lines, names
 
 
 def available_secret_names(secrets_payload: dict[str, object]) -> set[str]:
@@ -154,17 +231,8 @@ def audit_settings(
         ),
     ]
 
-    protection: dict[str, object]
-    try:
-        protection = gh_api(f"repos/{repo}/branches/{default_branch}/protection", runner)
-        checks.append(AuditLine(True, f"default branch protection is enabled for {default_branch}"))
-    except subprocess.CalledProcessError:
-        protection = {}
-        checks.append(
-            AuditLine(False, f"default branch protection is missing for {default_branch}")
-        )
-
-    actual_required_checks = required_check_names(protection)
+    protection_lines, actual_required_checks = audit_branch_protection(repo, default_branch, runner)
+    checks.extend(protection_lines)
     checks.extend(
         [
             AuditLine(

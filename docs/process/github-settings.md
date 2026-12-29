@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-10
+last_verified: 2026-12-28
 ---
 # GitHub Settings
 
@@ -13,17 +13,13 @@ Maintainers can audit API-visible settings with:
 uv run --group dev python scripts/audit_github_settings.py
 ```
 
-The script checks classic branch protection, not repository rulesets. This
-repo protects `master` through an active ruleset, so the script reports missing
-protection and required checks. Inspect the effective rules separately:
+The script reads both classic branch protection and the rulesets that apply to
+`master`. The branch passes as protected if classic protection exists or a
+ruleset rule limits changes to it. Required checks from both are combined. The
+script fails if it cannot read either one.
 
-```bash
-gh api repos/pdomain/oxipng-pybind/rules/branches/master
-```
-
-As of 2026-12-10, that ruleset requires all source checks listed below and
-allows only rebase merges. The Actions setting for creating and approving
-pull requests is disabled. Automation uses the repository tokens listed below.
+The Actions setting for creating and approving pull requests is disabled.
+Automation uses the repository tokens listed below.
 
 ## Required Repository Settings
 

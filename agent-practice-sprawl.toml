@@ -59,12 +59,11 @@ name = "tests.release"
 owns = "Verify the checks that decide whether a release can be published."
 paths = []
 tests = [
-    "tests/test_release_artifacts.py",
-    "tests/test_release_checks.py",
-    "tests/test_release_version.py",
-    "tests/test_smoke_wheel.py",
-    "tests/test_validate_release_tag.py",
-    "tests/test_wheel_tags.py",
+    "tests/release/test_release_artifacts.py",
+    "tests/release/test_release_checks.py",
+    "tests/release/test_release_version.py",
+    "tests/release/test_smoke_wheel.py",
+    "tests/release/test_validate_release_tag.py",
 ]
 budget_lines = 754
 reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review. Owner approved 671 to 754 on 2026-12-28: current size plus 15%."
@@ -74,6 +73,7 @@ name = "tests.packaging"
 owns = "Verify Python distribution metadata, declared license files, and supported Python versions."
 paths = []
 tests = [
+    "tests/release/test_wheel_tags.py",
     "tests/test_packaging_metadata.py",
 ]
 budget_lines = 578
@@ -84,12 +84,12 @@ name = "tests.repo-policy"
 owns = "Verify repository policy for developer tooling, GitHub settings, and workflow configuration."
 paths = []
 tests = [
-    "tests/test_ai_filter_log.py",
-    "tests/test_github_settings_audit.py",
-    "tests/test_justfile.py",
-    "tests/test_workflow_automation_policy.py",
-    "tests/test_workflow_release_policy.py",
-    "tests/test_workflow_security.py",
+    "tests/repo_policy/test_ai_filter_log.py",
+    "tests/repo_policy/test_github_settings_audit.py",
+    "tests/repo_policy/test_justfile.py",
+    "tests/repo_policy/test_workflow_automation_policy.py",
+    "tests/repo_policy/test_workflow_release_policy.py",
+    "tests/repo_policy/test_workflow_security.py",
 ]
 budget_lines = 1324
 reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review. Owner approved 1193 to 1324 on 2026-12-28: current size plus 15%."
@@ -101,10 +101,6 @@ paths = []
 tests = [
     "tests/conftest.py",
     "tests/helpers/**",
-    "tests/test_helpers_automation.py",
-    "tests/test_helpers_png.py",
-    "tests/test_helpers_warnings.py",
-    "tests/test_helpers_workflows.py",
 ]
 budget_lines = 546
 reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review. Owner approved 523 to 546 on 2026-12-28: current size plus 15%."
@@ -147,6 +143,8 @@ reason = "Expanded for PR #23 CLI integration (oxipng/cli.py and oxipng/__main__
 owns = "Expose the public Python API, pyoxipng compatibility, and the oxipng-py CLI."
 capabilities = []
 consumers = ["scripts-release"]
+public = ["oxipng/__init__.py"]
+owns_writes = ["fs"]
 
 [[module]]
 name = "scripts-release"
@@ -163,22 +161,69 @@ reason = "Split from scripts 2026-12-09 (owner-approved splits): current size pl
 owns = "Verify that release candidates meet the requirements for publishing."
 capabilities = ["network", "subprocess"]
 consumers = []
+may_import = ["oxipng", "scripts"]
+owns_writes = ["fs"]
+
+[[module]]
+name = "scripts-upstream-bump"
+paths = [
+    "scripts/bump_upstream.py",
+    "scripts/upstream_release.py",
+]
+budget_lines = 247
+reason = "Split from scripts-dependencies 2026-12-29: current size plus 15%."
+owns = "Bump package versions to new upstream oxipng releases."
+capabilities = ["network", "subprocess"]
+consumers = []
+may_import = ["scripts"]
+public = []
+owns_writes = ["fs"]
+
+[[module]]
+name = "scripts-upstream-surface"
+paths = [
+    "scripts/scan_upstream_surface.py",
+    "scripts/upstream/**",
+]
+budget_lines = 759
+reason = "Split from scripts-dependencies 2026-12-29: current size plus 15%."
+owns = "Compare the upstream oxipng API and CLI with what this package exposes, and report changes."
+capabilities = ["subprocess"]
+consumers = []
+may_import = ["scripts"]
+public = []
+owns_writes = ["fs"]
+
+[[module]]
+name = "scripts-actions"
+paths = [
+    "scripts/action_releases.py",
+    "scripts/update_github_actions.py",
+]
+budget_lines = 401
+reason = "Split from scripts-dependencies 2026-12-29: current size plus 15%."
+owns = "Update pinned GitHub Actions and the Rust toolchain in workflows."
+capabilities = ["subprocess"]
+consumers = []
+may_import = ["scripts"]
+public = []
+owns_writes = ["fs"]
 
 [[module]]
 name = "scripts-dependencies"
 paths = [
     "scripts/audit_dependency_overrides.py",
-    "scripts/bump_upstream.py",
+    "scripts/cargo_lock_changes.py",
     "scripts/classify_dependency_refresh.py",
     "scripts/generate_third_party_notices.py",
-    "scripts/scan_upstream_surface.py",
-    "scripts/update_github_actions.py",
 ]
-budget_lines = 2007
-reason = "Split from scripts 2026-12-09 (owner-approved splits): current size plus 15%. Owner to review. Owner approved 1747 to 2007 on 2026-12-28: current size plus 15%."
-owns = "Maintain dependency and toolchain updates, wrapper version bumps, and the records those updates produce."
-capabilities = ["network", "subprocess"]
+budget_lines = 602
+reason = "Split from scripts 2026-12-09; lowered from 2007 on 2026-12-29 after splitting out upstream and Actions updates: current size plus 15%."
+owns = "Audit and classify dependency updates and generate third-party notices."
+capabilities = ["subprocess"]
 consumers = []
+may_import = ["scripts"]
+owns_writes = ["fs"]
 
 [[module]]
 name = "scripts"
@@ -187,7 +232,7 @@ budget_lines = 348
 reason = "Set by sprawl init 2026-11-27; lowered 2026-12-09 after the scripts-release and scripts-dependencies split: current size plus 15%. Owner to review. Owner approved 321 to 348 on 2026-12-28: current size plus 15%."
 owns = "Provide shared automation utilities and audit GitHub repository settings."
 capabilities = ["subprocess"]
-consumers = ["scripts-release", "scripts-dependencies", "scripts-daily"]
+consumers = ["scripts-release", "scripts-dependencies", "scripts-daily", "scripts-actions", "scripts-upstream-bump", "scripts-upstream-surface"]
 public = ["scripts/commands.py"]
 
 [[module]]
@@ -196,6 +241,7 @@ paths = ["src/**"]
 budget_lines = 1451
 reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review. Owner approved 1339 to 1451 on 2026-12-28: current size plus 15%."
 owns = "Provide the native Python bindings for upstream oxipng."
+owns_writes = ["fs"]
 capabilities = []
 consumers = []
 

@@ -171,7 +171,7 @@ def test_pypi_publish_requires_strict_release_tag_validation() -> None:
 
     validate_step = step_by_name(validate_steps, "Validate release tag")
     assert validate_step["id"] == "validate"
-    assert "python scripts/validate_release_tag.py" in validate_step["run"]
+    assert "python -m scripts.validate_release_tag" in validate_step["run"]
     assert '--tag "$GITHUB_REF_NAME"' in validate_step["run"]
     assert "release-version=" in validate_step["run"]
     assert '>> "$GITHUB_OUTPUT"' in validate_step["run"]
@@ -228,7 +228,7 @@ def test_release_tag_workflow_creates_tags_only_after_master_checks() -> None:
     assert "git show HEAD^:pyproject.toml" in eligibility["run"]
     assert 'if [ "$before_version" = "$version" ]; then' in eligibility["run"]
     assert (
-        'python scripts/validate_release_tag.py --tag "$tag" --skip-master-check --skip-pypi-check'
+        'python -m scripts.validate_release_tag --tag "$tag" --skip-master-check --skip-pypi-check'
     ) in eligibility["run"]
     assert 'git rev-parse "$tag"' in eligibility["run"]
     assert 'echo "eligible=true" >> "$GITHUB_OUTPUT"' in eligibility["run"]
@@ -242,7 +242,7 @@ def test_release_tag_workflow_creates_tags_only_after_master_checks() -> None:
     )
 
     pypi = step_by_name(steps, "Check PyPI version does not exist")
-    assert "python scripts/validate_release_tag.py" in pypi["run"]
+    assert "python -m scripts.validate_release_tag" in pypi["run"]
     assert '--pypi-url "https://pypi.org"' in pypi["run"]
     assert "oxipng-pybind" in pypi["run"]
 

@@ -331,7 +331,7 @@ jobs:
             exit 0
           fi
 
-          python scripts/validate_release_tag.py --tag "$GITHUB_REF_NAME"
+          python -m scripts.validate_release_tag --tag "$GITHUB_REF_NAME"
           version="${GITHUB_REF_NAME#v}"
           echo "release-version=$version" >> "$GITHUB_OUTPUT"
 

@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
-from scripts.verify_release_checks import REQUIRED_WORKFLOWS, check_required_workflows
+import subprocess
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts.verify_release_checks import (
+    REQUIRED_WORKFLOWS,
+    check_required_workflows,
+    load_runs,
+    load_workflow_ids,
+)
 from tests.helpers.artifacts import workflow_run
 
 WORKFLOW_IDS = {path: idx + 1 for idx, (_, path, _) in enumerate(REQUIRED_WORKFLOWS)}
@@ -158,3 +167,19 @@ def test_required_workflows_fail_for_trusted_workflow_mismatch() -> None:
     )
 
     assert errors == ["ci did not complete successfully for abc"]
+
+
+def test_loaders_run_gh_checked_and_parse_its_output() -> None:
+    path = REQUIRED_WORKFLOWS[0][1]
+    outputs = [f'[{{"id": 7, "path": "{path}"}}]', '[{"name": "ci"}]']
+    results = [subprocess.CompletedProcess([], 0, stdout=output) for output in outputs]
+
+    with patch("scripts.verify_release_checks.run_captured", side_effect=results) as run:
+        assert load_workflow_ids("owner/repo", REQUIRED_WORKFLOWS) == {path: 7}
+        assert load_runs("owner/repo", "abc") == [{"name": "ci"}]
+
+    assert [call.args[0][:3] for call in run.call_args_list] == [
+        ["gh", "workflow", "list"],
+        ["gh", "run", "list"],
+    ]
+    assert all(call.kwargs == {"cwd": Path.cwd(), "check": True} for call in run.call_args_list)

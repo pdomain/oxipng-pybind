@@ -55,7 +55,7 @@ jobs:
             exit 0
           fi
           tag="v$version"
-          python scripts/validate_release_tag.py --tag "$tag" --skip-master-check --skip-pypi-check
+          python -m scripts.validate_release_tag --tag "$tag" --skip-master-check --skip-pypi-check
           if git rev-parse "$tag" >/dev/null 2>&1; then
             echo "eligible=false" >> "$GITHUB_OUTPUT"
             echo "tag already exists: $tag"
@@ -113,7 +113,7 @@ jobs:
       - name: Check PyPI version does not exist
         if: steps.eligibility.outputs.eligible == 'true'
         run: |
-          python scripts/validate_release_tag.py \
+          python -m scripts.validate_release_tag \
             --tag "${{ steps.eligibility.outputs.tag }}" \
             --project "oxipng-pybind" \
             --pypi-url "https://pypi.org" \

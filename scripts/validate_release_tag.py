@@ -6,14 +6,18 @@ import argparse
 import importlib
 import re
 import shutil
-import subprocess
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
+
+from scripts.commands import run_captured
+
+if TYPE_CHECKING:
+    import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -78,12 +82,7 @@ def run_git(args: list[str]) -> subprocess.CompletedProcess[str]:
     git = shutil.which("git")
     if git is None:
         raise ReleaseTagError("git executable was not found")
-    return subprocess.run(  # noqa: S603 - trusted git subcommands built by this script.
-        [git, *args],
-        check=False,
-        text=True,
-        capture_output=True,
-    )
+    return run_captured([git, *args], cwd=Path.cwd())
 
 
 def ensure_ref_is_on_master(ref: str, master_ref: str) -> None:

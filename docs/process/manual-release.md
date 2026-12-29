@@ -100,7 +100,7 @@ command from a clean `master` checkout.
    else
      git tag "$release_tag" "$release_sha"
    fi
-   uv run --no-sync --group dev python scripts/validate_release_tag.py \
+   uv run --no-sync --group dev python -m scripts.validate_release_tag \
      --tag "$release_tag"
    ```
 
@@ -226,7 +226,7 @@ the TestPyPI artifacts match the commit that will become the real release.
 
    ```bash
    just ci
-   uv run --no-sync --group dev python scripts/validate_release_tag.py \
+   uv run --no-sync --group dev python -m scripts.validate_release_tag \
      --tag v10.2.1.post4 --skip-master-check
    ```
 

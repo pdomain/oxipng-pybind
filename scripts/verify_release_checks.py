@@ -5,10 +5,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
+from pathlib import Path
 from typing import Any, cast
+
+from scripts.commands import run_captured
 
 WorkflowRequirement = tuple[str, str, str]
 WorkflowIdByPath = dict[str, int]
@@ -18,30 +19,13 @@ REQUIRED_WORKFLOWS: tuple[WorkflowRequirement, ...] = (
 )
 
 
-def resolve_executable(name: str) -> str:
-    """Return a full path for a required executable."""
-    executable = shutil.which(name)
-    if executable is None:
-        raise RuntimeError(f"{name} executable not found on PATH")
-    return executable
-
-
 def load_workflow_ids(repo: str, required: tuple[WorkflowRequirement, ...]) -> WorkflowIdByPath:
     """Load workflow IDs for trusted workflow files."""
     required_paths = {path for _name, path, _event in required}
-    result = subprocess.run(  # noqa: S603
-        [
-            resolve_executable("gh"),
-            "workflow",
-            "list",
-            "--repo",
-            repo,
-            "--json",
-            "id,path",
-        ],
+    result = run_captured(
+        ["gh", "workflow", "list", "--repo", repo, "--json", "id,path"],
+        cwd=Path.cwd(),
         check=True,
-        capture_output=True,
-        text=True,
     )
     workflow_data = json.loads(result.stdout)
     workflow_ids: WorkflowIdByPath = {}
@@ -92,9 +76,9 @@ def check_required_workflows(
 
 def load_runs(repo: str, sha: str) -> list[dict[str, Any]]:
     """Load workflow runs for a repository commit SHA."""
-    result = subprocess.run(  # noqa: S603
+    result = run_captured(
         [
-            resolve_executable("gh"),
+            "gh",
             "run",
             "list",
             "--repo",
@@ -106,9 +90,8 @@ def load_runs(repo: str, sha: str) -> list[dict[str, Any]]:
             "--limit",
             "100",
         ],
+        cwd=Path.cwd(),
         check=True,
-        capture_output=True,
-        text=True,
     )
     return list(json.loads(result.stdout))
 

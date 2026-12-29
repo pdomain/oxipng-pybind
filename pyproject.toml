@@ -51,7 +51,6 @@ test = [
 ]
 lint = [
     "basedpyright>=1.39.4",
-    "gitlint>=0.19.1",
     # Patched filelock is available only on Python 3.11+.
     "pre-commit>=4.3; python_version >= '3.11'",
     "ruff>=0.13",
@@ -69,14 +68,6 @@ dev = [
     { include-group = "build" },
     { include-group = "automation" },
 ]
-
-[tool.uv]
-# gitlint-core[trusted-deps] pins click==8.1.3, which carries PYSEC-2026-2132
-# (command injection in click.edit()), and sh==1.14.3, which carries
-# PYSEC-2026-3540 and GHSA-q38v-wp89-2w55 (incomplete privilege drop).
-# Both are dev-only transitive dependencies. Commit-msg linting runs in
-# pre-commit's isolated env, so these overrides only affect the audited lockfile.
-override-dependencies = ["click>=8.3.3", "sh>=2.2.4"]
 
 [tool.maturin]
 module-name = "_oxipng"

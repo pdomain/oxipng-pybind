@@ -99,17 +99,8 @@ Unlike a CI failure, a failing override audit stops the prepare job before
 
 Remove the override once the parent requests a safe version on its own.
 
-Current overrides:
-
-- `click>=8.3.3`: `gitlint-core[trusted-deps]` pins the vulnerable
-  `click==8.1.3` (PYSEC-2026-2132, command injection in `click.edit()`).
-  `click` is a dev-only transitive dependency. Commit-msg linting runs in
-  pre-commit's own environment, so the override only affects the audited
-  lockfile. Remove it if `gitlint` ships a release that drops the pin.
-- `sh>=2.2.4`: `gitlint-core[trusted-deps]` pins the vulnerable `sh==1.14.3`
-  (PYSEC-2026-3540 and GHSA-q38v-wp89-2w55, incomplete privilege drop). `sh`
-  is a dev-only transitive dependency. Remove the override if `gitlint` ships
-  a release that drops the pin.
+There are no overrides now. Commit-message linting uses the `gitlint` hook in
+pre-commit's own environment, so `gitlint` is not a project dependency.
 
 ## Scheduled Refresh
 

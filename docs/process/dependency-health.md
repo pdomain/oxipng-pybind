@@ -65,7 +65,7 @@ If no fixed version exists, document these items in the PR body:
 - project exploitability
 - temporary mitigation
 
-Do not ignore advisories in `deny.toml` without both a dated comment and an
+Do not ignore advisories in `.cargo/deny.toml` without both a dated comment and an
 issue.
 
 ## Dependency Overrides

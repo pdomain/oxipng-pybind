@@ -117,9 +117,9 @@ stdlib, `just`, `systemd --user` timers on `omarchy-main`, and the installed
 
 | id | title | modules | depends_on | skeleton | check |
 | --- | --- | --- | --- | --- | --- |
-| U1 | Disable GitHub Actions workflows | tests.repo-policy | none | no | `just test tests/test_workflow_automation_policy.py tests/test_workflow_release_policy.py tests/test_workflow_security.py -q` |
+| U1 | Disable GitHub Actions workflows | tests.repo-policy | none | no | `just test tests/repo_policy/test_workflow_automation_policy.py tests/repo_policy/test_workflow_release_policy.py tests/repo_policy/test_workflow_security.py -q` |
 | U2 | Add JSON verdict mode to dependency classifier | scripts-dependencies, tests.dependencies | none | yes | `just test tests/test_dependency_refresh_classification.py tests/test_cli.py -q` |
-| U3 | Add local daily check script and just recipe | scripts-dependencies, tests.dependencies, tests.repo-policy | U2 | no | `just test tests/test_daily_check.py tests/test_justfile.py tests/test_cli.py -q` |
+| U3 | Add local daily check script and just recipe | scripts-dependencies, tests.dependencies, tests.repo-policy | U2 | no | `just test tests/test_daily_check.py tests/repo_policy/test_justfile.py tests/test_cli.py -q` |
 | U4 | Add systemd timer units and scratch-prefix install test | tests.repo-policy | U3 | no | `just test tests/test_install_daily_timer.py -q` |
 | U5 | Update process docs and file live-install decision brief | | U1, U3, U4 | no | `just docs && agent-practice-sprawl check --strict --no-update` |
 
@@ -134,9 +134,9 @@ stdlib, `just`, `systemd --user` timers on `omarchy-main`, and the installed
   - `.github/workflows/retry-failed-checks.yml`
   - `.github/workflows/upstream-bump.yml`
   - `.github/workflows/wheels.yml`
-  - `tests/test_workflow_automation_policy.py`
-  - `tests/test_workflow_release_policy.py`
-  - `tests/test_workflow_security.py`
+  - `tests/repo_policy/test_workflow_automation_policy.py`
+  - `tests/repo_policy/test_workflow_release_policy.py`
+  - `tests/repo_policy/test_workflow_security.py`
 - **Deliverable:** Disable automatic and scheduled GitHub Actions triggers
   across the workflow files and update the workflow policy tests to enforce the
   disabled state.
@@ -159,7 +159,7 @@ stdlib, `just`, `systemd --user` timers on `omarchy-main`, and the installed
   - `justfile`
   - `agent-practice-sprawl.toml`
   - `tests/test_daily_check.py`
-  - `tests/test_justfile.py`
+  - `tests/repo_policy/test_justfile.py`
 - **Deliverable:** Implement `scripts/daily_check.py` and `just daily-check`.
   Reuse `scripts/classify_dependency_refresh.py --json` for release-judgment
   verdicts, handle the `pillow 13.0.0` (`GHSA-rr9w-vmjp-9cg9`) advisory

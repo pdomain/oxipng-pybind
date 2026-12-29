@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 import tomlkit
 
 from scripts.commands import emit_github_output, run_streamed
-from scripts.upstream.release import (
+from scripts.upstream_release import (
     crates_io_version_available,
     latest_upstream_version,
     normalize_version,

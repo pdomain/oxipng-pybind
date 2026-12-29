@@ -180,8 +180,8 @@ def test_refresh_actions_recipe_syncs_reviewed_allowlist() -> None:
     body = _recipe_body(justfile, "refresh-actions")
 
     assert "-m scripts.update_github_actions --sync-reviewed-refs" in body
-    assert "tests/test_workflow_security.py" in body
-    assert "tests/test_justfile.py" in body
+    assert "tests/repo_policy/test_workflow_security.py" in body
+    assert "tests/repo_policy/test_justfile.py" in body
 
 
 def test_accept_refresh_pr_recipe_prepares_pr_but_stops_before_merge() -> None:

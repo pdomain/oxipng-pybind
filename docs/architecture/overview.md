@@ -148,7 +148,7 @@ checks, and publishing rules.
 ## Evidence
 
 - Code: `pyproject.toml`, `src/lib.rs`, and `oxipng/__init__.py`
-- Tests: `tests/test_release_artifacts.py` and `tests/test_packaging_metadata.py`
+- Tests: `tests/release/test_release_artifacts.py` and `tests/test_packaging_metadata.py`
 - Artifacts: wheel and source distribution produced by `just release-artifacts`
 - Run `just release-artifacts` or `just ci` to verify packaging.
 

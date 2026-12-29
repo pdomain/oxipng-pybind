@@ -144,7 +144,7 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
-          from scripts.upstream.surface_issue import upsert_surface_issue
+          from scripts.upstream.surface_report import upsert_surface_issue
 
           version = Path(".cache/upstream-bump/target-version.txt").read_text(encoding="utf-8").strip()
           upsert_surface_issue(version, Path(".cache/upstream-surface/pr-body-section.md"))

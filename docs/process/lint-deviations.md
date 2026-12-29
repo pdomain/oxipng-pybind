@@ -53,9 +53,9 @@ docstrings only when they clarify shared behavior.
 | `S310` | reviewed URL calls in `scripts/validate_release_tag.py` | Release automation uses validated HTTPS URLs with explicit timeouts. |
 | `S603` | `scripts/commands.py`, exempt in `pyproject.toml` | The shared runner takes its command as an argument, which this rule always reports. It passes an argument list and does not use `shell=True`. |
 | `S603` | `tests/test_cli.py` | End-to-end CLI tests invoke `python -m oxipng` and the installed `oxipng-py` console script with fixed argument lists. |
-| `S603` | `tests/test_justfile.py` | The pre-commit environment isolation test invokes the resolved `just` binary with fixed arguments against the repo justfile in a temporary working directory. |
+| `S603` | `tests/repo_policy/test_justfile.py` | The pre-commit environment isolation test invokes the resolved `just` binary with fixed arguments against the repo justfile in a temporary working directory. |
 | `S603` | `tests/test_pylint_consumers.py` | The regression test runs fixed Pylint commands, one with the locked interpreter and one through an isolated `uv run`, to catch Astroid recursion warnings. |
-| `S603` | `tests/test_wheel_tags.py` | Direct script execution regression tests use fixed interpreter and script arguments. |
+| `S603` | `tests/release/test_wheel_tags.py` | Direct script execution regression tests use fixed interpreter and script arguments. |
 
 ## Inline ShellCheck Suppressions
 
@@ -126,7 +126,7 @@ related inline suppressions.
 
 ## Security Advisory Ignores
 
-No RustSec advisories are ignored. `deny.toml` keeps
+No RustSec advisories are ignored. `.cargo/deny.toml` keeps
 `[advisories].ignore` empty. See
 [Dependency Health](dependency-health.md) before adding an advisory ignore.
 

@@ -198,7 +198,7 @@ daily-check *args: _wait-cpu
 # Refresh reviewed GitHub Action pins and sync the allowlist for local sign-off.
 refresh-actions:
     uv run --locked --group dev python -m scripts.update_github_actions --sync-reviewed-refs
-    uv run --no-sync --group dev pytest tests/test_workflow_security.py tests/test_update_github_actions.py tests/test_justfile.py -q
+    uv run --no-sync --group dev pytest tests/repo_policy/test_workflow_security.py tests/test_update_github_actions.py tests/repo_policy/test_justfile.py -q
 
 # Rebase the dependency-refresh PR on master, sync pins, run CI, and push; prints the merge command.
 accept-refresh-pr:

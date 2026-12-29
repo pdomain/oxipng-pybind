@@ -15,7 +15,7 @@ stay in the upstream `oxipng` crate.
 ## Shared helpers
 
 `tests/helpers/` holds small, reusable helper modules. A helper gets its own
-direct tests, in `tests/test_helpers_*.py`, when a bug in it could weaken many
+direct tests, in `tests/helpers/test_helpers_*.py`, when a bug in it could weaken many
 other tests.
 
 | Module | Owns |
@@ -45,10 +45,10 @@ Each public contract area owns a focused file, not one mixed module.
   third-party notices, AI log filtering, and wheel smoke tests.
 - Packaging metadata and Pylint consumer checks:
   `test_packaging_metadata.py`, `test_pylint_consumers.py`.
-- Workflow and justfile policy: `test_workflow_security.py`,
+- Workflow and justfile policy, in `tests/repo_policy/`: `test_workflow_security.py`,
   `test_workflow_release_policy.py`, `test_workflow_automation_policy.py`, and
   justfile checks in `test_justfile.py`.
-- Release and build helpers, kept separate from CLI and smoke tests:
+- Release and build helpers, in `tests/release/`, kept separate from CLI and smoke tests:
   `test_release_artifacts.py`, `test_wheel_tags.py`, `test_release_checks.py`,
   `test_release_version.py`.
 
@@ -72,9 +72,9 @@ module. It only works as long as basedpyright still reports unused
 
 - Code: `tests/helpers/` (`png.py`, `warnings.py`, `automation.py`,
   `artifacts.py`, `workflows.py`)
-- Tests: `tests/test_helpers_*.py`, `tests/test_*_api.py`,
+- Tests: `tests/helpers/test_helpers_*.py`, `tests/test_*_api.py`,
   `tests/test_option_validation.py`, `tests/test_pyoxipng_compat.py`,
-  `tests/test_workflow_*.py`, `tests/test_release_*.py`, `tests/test_wheel_tags.py`,
+  `tests/repo_policy/test_workflow_*.py`, `tests/release/test_release_*.py`, `tests/release/test_wheel_tags.py`,
   `tests/typecheck/typing_filter_options.py`
 - Verified 2026-12-10: the documented structure was checked against the
   current `tests/` tree. The mixed `test_api.py`, `test_workflows.py`, and

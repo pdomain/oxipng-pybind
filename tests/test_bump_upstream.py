@@ -12,24 +12,24 @@ from pathlib import Path
 import pytest
 import tomlkit
 
-from scripts import bump_upstream, commands
-from scripts.upstream import release, surface_issue
+from scripts import bump_upstream, commands, upstream_release
+from scripts.upstream import surface_report
 from tests.helpers.automation import FakeResponse, RecordedRun, RunRecorder, fake_which
 
 
 def test_normalize_version_strips_v_prefix() -> None:
-    assert release.normalize_version("v10.1.1") == "10.1.1"
-    assert release.normalize_version("10.1.1") == "10.1.1"
+    assert upstream_release.normalize_version("v10.1.1") == "10.1.1"
+    assert upstream_release.normalize_version("10.1.1") == "10.1.1"
 
 
 def test_normalize_version_removes_leading_v() -> None:
-    assert release.normalize_version("v10.1.2") == "10.1.2"
+    assert upstream_release.normalize_version("v10.1.2") == "10.1.2"
 
 
 @pytest.mark.parametrize("version", ["release-10.1.1", "v10.1", "10.1.1\nbad", "10.1.1.post1"])
 def test_normalize_version_rejects_unexpected_upstream_tags(version: str) -> None:
     with pytest.raises(ValueError, match="unsupported upstream version"):
-        release.normalize_version(version)
+        upstream_release.normalize_version(version)
 
 
 def test_next_post_release_adds_or_increments_post_segment() -> None:
@@ -56,7 +56,7 @@ def test_latest_upstream_version_reads_github_release_payload(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert release.latest_upstream_version() == "10.2.0"
+    assert upstream_release.latest_upstream_version() == "10.2.0"
     assert calls == [("https://api.github.com/repos/oxipng/oxipng/releases/latest", 30)]
 
 
@@ -72,7 +72,7 @@ def test_latest_upstream_version_rejects_missing_tag_name(
     )
 
     with pytest.raises(RuntimeError, match="missing tag_name"):
-        release.latest_upstream_version()
+        upstream_release.latest_upstream_version()
 
 
 def test_latest_upstream_version_sets_authorization_header_when_token_present(
@@ -88,7 +88,7 @@ def test_latest_upstream_version_sets_authorization_header_when_token_present(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert release.latest_upstream_version() == "10.2.0"
+    assert upstream_release.latest_upstream_version() == "10.2.0"
     request = captured[0]
     # urllib.request.Request normalizes header keys to capitalized form.
     assert request.get_header("Authorization") == "Bearer secret-token"
@@ -110,7 +110,7 @@ def test_latest_upstream_version_omits_authorization_header_without_token(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert release.latest_upstream_version() == "10.2.0"
+    assert upstream_release.latest_upstream_version() == "10.2.0"
     assert captured[0].get_header("Authorization") is None
     assert captured[0].get_header("Accept") == "application/vnd.github+json"
 
@@ -128,7 +128,7 @@ def test_latest_upstream_version_falls_back_to_gh_token(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert release.latest_upstream_version() == "10.2.0"
+    assert upstream_release.latest_upstream_version() == "10.2.0"
     assert captured[0].get_header("Authorization") == "Bearer gh-fallback"
 
 
@@ -143,7 +143,7 @@ def test_crates_io_version_available_checks_exact_crate_version(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert release.crates_io_version_available("10.2.0") is True
+    assert upstream_release.crates_io_version_available("10.2.0") is True
     assert calls == [("https://crates.io/api/v1/crates/oxipng/10.2.0", 30)]
 
 
@@ -155,7 +155,7 @@ def test_crates_io_version_available_treats_missing_version_as_noop(
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
 
-    assert release.crates_io_version_available("10.2.0") is False
+    assert upstream_release.crates_io_version_available("10.2.0") is False
 
 
 def test_update_pyproject_toml(tmp_path: Path) -> None:
@@ -626,7 +626,7 @@ def test_find_surface_issue_returns_matching_version(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(shutil, "which", fake_which("/usr/bin"))
     monkeypatch.setattr(subprocess, "run", recorder)
 
-    assert surface_issue.find_surface_issue("10.2.0") == 12
+    assert surface_report.find_surface_issue("10.2.0") == 12
     assert recorder.calls == [
         RecordedRun(
             [
@@ -640,7 +640,7 @@ def test_find_surface_issue_returns_matching_version(monkeypatch: pytest.MonkeyP
                 "--json",
                 "number,title",
             ],
-            cwd=surface_issue.ROOT,
+            cwd=surface_report.ROOT,
             check=True,
             capture_output=True,
             text=True,
@@ -663,7 +663,7 @@ def test_find_surface_issue_ignores_different_version(monkeypatch: pytest.Monkey
     monkeypatch.setattr(shutil, "which", fake_which("/usr/bin"))
     monkeypatch.setattr(subprocess, "run", recorder)
 
-    assert surface_issue.find_surface_issue("10.2.0") is None
+    assert surface_report.find_surface_issue("10.2.0") is None
     assert recorder.calls == [
         RecordedRun(
             [
@@ -677,7 +677,7 @@ def test_find_surface_issue_ignores_different_version(monkeypatch: pytest.Monkey
                 "--json",
                 "number,title",
             ],
-            cwd=surface_issue.ROOT,
+            cwd=surface_report.ROOT,
             check=True,
             capture_output=True,
             text=True,
@@ -692,11 +692,11 @@ def test_upsert_surface_issue_creates_when_missing(
     report.write_text("report", encoding="utf-8")
     recorder = RunRecorder()
 
-    monkeypatch.setattr(surface_issue, "find_surface_issue", lambda version: None)
+    monkeypatch.setattr(surface_report, "find_surface_issue", lambda version: None)
     monkeypatch.setattr(shutil, "which", fake_which("/usr/bin"))
     monkeypatch.setattr(subprocess, "run", recorder)
 
-    surface_issue.upsert_surface_issue("10.2.0", report)
+    surface_report.upsert_surface_issue("10.2.0", report)
 
     assert recorder.calls == [
         RecordedRun(
@@ -711,7 +711,7 @@ def test_upsert_surface_issue_creates_when_missing(
                 "Upstream oxipng surface change awaiting triage",
                 "--force",
             ],
-            cwd=surface_issue.ROOT,
+            cwd=surface_report.ROOT,
             check=True,
         ),
         RecordedRun(
@@ -724,9 +724,9 @@ def test_upsert_surface_issue_creates_when_missing(
                 "--label",
                 "upstream-surface",
                 "--body",
-                surface_issue.issue_body("10.2.0", "report"),
+                surface_report.issue_body("10.2.0", "report"),
             ],
-            cwd=surface_issue.ROOT,
+            cwd=surface_report.ROOT,
             check=True,
         ),
     ]
@@ -750,11 +750,11 @@ def test_upsert_surface_issue_ensure_label_called_before_issue_create(
             call_order.append("issue_create")
         return original_call(command, **kwargs)
 
-    monkeypatch.setattr(surface_issue, "find_surface_issue", lambda version: None)
+    monkeypatch.setattr(surface_report, "find_surface_issue", lambda version: None)
     monkeypatch.setattr(shutil, "which", fake_which("/usr/bin"))
     monkeypatch.setattr(subprocess, "run", ordered_call)
 
-    surface_issue.upsert_surface_issue("10.2.0", report)
+    surface_report.upsert_surface_issue("10.2.0", report)
 
     assert call_order == ["label_create", "issue_create"]
 
@@ -776,18 +776,18 @@ def test_upsert_surface_issue_ensure_label_tolerates_already_exists(
             issue_create_called.append(True)
         return subprocess.CompletedProcess(command, 0, stdout="")
 
-    monkeypatch.setattr(surface_issue, "find_surface_issue", lambda version: None)
+    monkeypatch.setattr(surface_report, "find_surface_issue", lambda version: None)
     monkeypatch.setattr(shutil, "which", fake_which("/usr/bin"))
     monkeypatch.setattr(subprocess, "run", run_with_label_failure)
 
     # Must not raise even when label create exits non-zero
-    surface_issue.upsert_surface_issue("10.2.0", report)
+    surface_report.upsert_surface_issue("10.2.0", report)
 
     assert issue_create_called == [True]
 
 
 def test_issue_body_mentions_manual_surface_triage() -> None:
-    body = surface_issue.issue_body("10.1.2", "## report")
+    body = surface_report.issue_body("10.1.2", "## report")
 
     assert "Upstream version: 10.1.2" in body
     assert "- [ ] expose now" in body
@@ -802,11 +802,11 @@ def test_upsert_surface_issue_updates_existing(
     report.write_text("report", encoding="utf-8")
     recorder = RunRecorder()
 
-    monkeypatch.setattr(surface_issue, "find_surface_issue", lambda version: 12)
+    monkeypatch.setattr(surface_report, "find_surface_issue", lambda version: 12)
     monkeypatch.setattr(shutil, "which", fake_which("/usr/bin"))
     monkeypatch.setattr(subprocess, "run", recorder)
 
-    surface_issue.upsert_surface_issue("10.2.0", report)
+    surface_report.upsert_surface_issue("10.2.0", report)
 
     assert recorder.calls == [
         RecordedRun(
@@ -816,9 +816,9 @@ def test_upsert_surface_issue_updates_existing(
                 "edit",
                 "12",
                 "--body",
-                surface_issue.issue_body("10.2.0", "report"),
+                surface_report.issue_body("10.2.0", "report"),
             ],
-            cwd=surface_issue.ROOT,
+            cwd=surface_report.ROOT,
             check=True,
         )
     ]

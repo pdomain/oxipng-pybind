@@ -1,10 +1,14 @@
 """pyoxipng compatibility helpers slated for removal."""
 
+import inspect
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import Enum
-from typing import TypeAlias, TypeVar, cast
+from typing import TYPE_CHECKING, TypeAlias, TypeVar, cast
 from warnings import warn
+
+if TYPE_CHECKING:
+    from types import FunctionType
 
 _T = TypeVar("_T")
 _E = TypeVar("_E", bound=Enum)
@@ -167,3 +171,41 @@ def basic_row_filter_value(value: object) -> str:
     if raw_value not in BASIC_ROW_FILTERS:
         raise ValueError("predefined filter entries must be one of: none, sub, up, average, paeth")
     return raw_value
+
+
+_OPTION_ANNOTATIONS = {
+    "level": "int",
+    "interlace": "Interlacing | str | None",
+    "strip": "StripChunks | _compat.CompatStripChunks | str | None",
+    "deflate": "Deflater | _compat.CompatDeflater | str | None",
+    "filter": "FilterStrategy | RowFilter | _compat.PredefinedFilters | str | list[FilterStrategy | RowFilter | _compat.PredefinedFilters | str] | tuple[FilterStrategy | RowFilter | _compat.PredefinedFilters | str, ...] | None",
+    "fix_errors": "bool",
+    "force": "bool",
+    "backup": "bool",
+    "preserve_attrs": "bool",
+    "optimize_alpha": "bool | None",
+    "bit_depth_reduction": "bool | None",
+    "color_type_reduction": "bool | None",
+    "palette_reduction": "bool | None",
+    "grayscale_reduction": "bool | None",
+    "idat_recoding": "bool | None",
+    "scale_16": "bool | None",
+    "fast_evaluation": "bool | None",
+    "timeout": "float | None",
+    "max_decompressed_size": "int | None",
+}
+
+
+def describe_options(function: "FunctionType", signature: "inspect.Signature") -> None:
+    """Attach each option's type and default to a wrapper."""
+    keywords = [
+        parameter
+        for parameter in signature.parameters.values()
+        if parameter.kind is inspect.Parameter.KEYWORD_ONLY
+    ]
+    function.__kwdefaults__ = {parameter.name: parameter.default for parameter in keywords}
+    annotations = dict(function.__annotations__)
+    result = annotations.pop("return")
+    del annotations["options"]
+    annotations.update((option.name, _OPTION_ANNOTATIONS[option.name]) for option in keywords)
+    function.__annotations__ = {**annotations, "unsupported": "object", "return": result}

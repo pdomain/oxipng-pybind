@@ -14,8 +14,9 @@ class Interlacing(Enum):
     off = "off"
     on = "on"
 
-    Off: "ClassVar[_compat.DeprecatedAlias]"
-    Adam7: "ClassVar[_compat.DeprecatedAlias]"
+    if TYPE_CHECKING:
+        Off: "ClassVar[_compat.DeprecatedAlias]"
+        Adam7: "ClassVar[_compat.DeprecatedAlias]"
 
 
 # Deprecated pyoxipng names are declared in the class and assigned here: Astroid
@@ -108,26 +109,27 @@ class RowFilter(Enum):
     _bigent = "bigent"
     _brute = "brute"
 
-    none: "ClassVar[_compat.DeprecatedAlias]"
-    sub: "ClassVar[_compat.DeprecatedAlias]"
-    up: "ClassVar[_compat.DeprecatedAlias]"
-    average: "ClassVar[_compat.DeprecatedAlias]"
-    paeth: "ClassVar[_compat.DeprecatedAlias]"
-    minsum: "ClassVar[_compat.DeprecatedAlias]"
-    entropy: "ClassVar[_compat.DeprecatedAlias]"
-    bigrams: "ClassVar[_compat.DeprecatedAlias]"
-    bigent: "ClassVar[_compat.DeprecatedAlias]"
-    brute: "ClassVar[_compat.DeprecatedAlias]"
-    NoOp: "ClassVar[_compat.DeprecatedAlias]"
-    Sub: "ClassVar[_compat.DeprecatedAlias]"
-    Up: "ClassVar[_compat.DeprecatedAlias]"
-    Average: "ClassVar[_compat.DeprecatedAlias]"
-    Paeth: "ClassVar[_compat.DeprecatedAlias]"
-    MinSum: "ClassVar[_compat.DeprecatedAlias]"
-    Entropy: "ClassVar[_compat.DeprecatedAlias]"
-    Bigrams: "ClassVar[_compat.DeprecatedAlias]"
-    BigEnt: "ClassVar[_compat.DeprecatedAlias]"
-    Brute: "ClassVar[_compat.DeprecatedAlias]"
+    if TYPE_CHECKING:
+        none: "ClassVar[_compat.DeprecatedAlias]"
+        sub: "ClassVar[_compat.DeprecatedAlias]"
+        up: "ClassVar[_compat.DeprecatedAlias]"
+        average: "ClassVar[_compat.DeprecatedAlias]"
+        paeth: "ClassVar[_compat.DeprecatedAlias]"
+        minsum: "ClassVar[_compat.DeprecatedAlias]"
+        entropy: "ClassVar[_compat.DeprecatedAlias]"
+        bigrams: "ClassVar[_compat.DeprecatedAlias]"
+        bigent: "ClassVar[_compat.DeprecatedAlias]"
+        brute: "ClassVar[_compat.DeprecatedAlias]"
+        NoOp: "ClassVar[_compat.DeprecatedAlias]"
+        Sub: "ClassVar[_compat.DeprecatedAlias]"
+        Up: "ClassVar[_compat.DeprecatedAlias]"
+        Average: "ClassVar[_compat.DeprecatedAlias]"
+        Paeth: "ClassVar[_compat.DeprecatedAlias]"
+        MinSum: "ClassVar[_compat.DeprecatedAlias]"
+        Entropy: "ClassVar[_compat.DeprecatedAlias]"
+        Bigrams: "ClassVar[_compat.DeprecatedAlias]"
+        BigEnt: "ClassVar[_compat.DeprecatedAlias]"
+        Brute: "ClassVar[_compat.DeprecatedAlias]"
 
 
 RowFilter.none = _compat.DeprecatedAlias("none")
@@ -217,7 +219,7 @@ else:
 
 def _set_signature(function: object, signature: "inspect.Signature") -> None:
     """Attach a native signature to a Python wrapper."""
-    function.__dict__["__signature__"] = signature
+    setattr(function, "__signature__", signature)  # noqa: B010
 
 
 # Reuse native PyO3 text signatures. Astroid 4.0.x can recurse while
@@ -247,6 +249,7 @@ def analyze(input: "object", **options: "object") -> "OptimizationResult":
 
 
 _set_signature(analyze, _SUPPORTED_ANALYZE_SIGNATURE)
+_compat.describe_options(analyze, _SUPPORTED_ANALYZE_SIGNATURE)
 
 
 def optimize(input: "object", output: "object | None" = None, **options: "object") -> "None":
@@ -256,6 +259,7 @@ def optimize(input: "object", output: "object | None" = None, **options: "object
 
 
 _set_signature(optimize, _SUPPORTED_OPTIMIZE_SIGNATURE)
+_compat.describe_options(optimize, _SUPPORTED_OPTIMIZE_SIGNATURE)
 
 
 def optimize_from_memory(data: "object", **options: "object") -> "bytes":
@@ -265,6 +269,7 @@ def optimize_from_memory(data: "object", **options: "object") -> "bytes":
 
 
 _set_signature(optimize_from_memory, _SUPPORTED_OPTIMIZE_FROM_MEMORY_SIGNATURE)
+_compat.describe_options(optimize_from_memory, _SUPPORTED_OPTIMIZE_FROM_MEMORY_SIGNATURE)
 
 __all__ = [
     "BitDepth",

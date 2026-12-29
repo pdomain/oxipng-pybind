@@ -17,8 +17,8 @@ REVIEWED_ACTION_REFS = {
     "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
     "actions/download-artifact": "9000827ccba6bdab643e8b6fd33ac0654aef8333",
     "astral-sh/setup-uv": "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
-    "taiki-e/install-action": "b1bff72f9b577aab3eca17ec2d85fb5926c2c457",
-    "peter-evans/create-pull-request": "3ffccacd46053766916f087ce41d627c0b8cf2d1",
+    "taiki-e/install-action": "72c3ce8c13229c05980c8b8d810f42bc12148908",
+    "peter-evans/create-pull-request": "197560e40247a4a511e4a792e6dbcfbcabd37b03",
     "PyO3/maturin-action": "e83996d129638aa358a18fbd1dfb82f0b0fb5d3b",
     "pypa/gh-action-pypi-publish": "7245906fb61fa33a13554f9d5fb856fe61758086",
 }

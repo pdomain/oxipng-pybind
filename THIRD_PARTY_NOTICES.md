@@ -54,19 +54,19 @@ dependencies retain their upstream licenses and notices.
 - License: MIT OR Apache-2.0
 
 - Project: [indexmap](https://github.com/indexmap-rs/indexmap)
-- Version: 2.14.2
+- Version: 2.15.0
 - License: Apache-2.0 OR MIT
 
 - Project: [libc](https://github.com/rust-lang/libc)
-- Version: 0.2.191
+- Version: 0.2.192
 - License: MIT OR Apache-2.0
 
 - Project: [libdeflate-sys](https://github.com/libdeflater/libdeflater)
-- Version: 1.27.0
+- Version: 1.27.1
 - License: Apache-2.0
 
 - Project: [libdeflater](https://github.com/libdeflater/libdeflater)
-- Version: 1.27.0
+- Version: 1.27.1
 - License: Apache-2.0
 
 - Project: [log](https://github.com/rust-lang/log)
@@ -86,7 +86,7 @@ dependencies retain their upstream licenses and notices.
 - License: Apache-2.0 OR MIT
 
 - Project: [proc-macro2](https://github.com/dtolnay/proc-macro2)
-- Version: 1.0.107
+- Version: 1.0.113
 - License: MIT OR Apache-2.0
 
 - Project: [pyo3](https://github.com/pyo3/pyo3)
@@ -122,7 +122,7 @@ dependencies retain their upstream licenses and notices.
 - License: MIT
 
 - Project: [rustc-hash](https://github.com/rust-lang/rustc-hash)
-- Version: 2.1.4
+- Version: 2.1.5
 - License: Apache-2.0 OR MIT
 
 - Project: [simd-adler32](https://github.com/mcountryman/simd-adler32)

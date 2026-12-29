@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import shutil
+import sys
 from importlib import machinery, metadata, util
 from typing import TYPE_CHECKING
 
@@ -61,3 +62,14 @@ def test_smoke_wheel_rejects_missing_console_script(
             smoke_wheel.make_stdlib_png_bytes(),
             smoke_wheel.verify_png_stdlib,
         )
+
+
+def test_smoke_wheel_main_runs_pillow_checks() -> None:
+    assert smoke_wheel.main(["--allow-editable"]) == 0
+
+
+def test_smoke_wheel_stdlib_mode_does_not_need_pillow(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("PIL", "PIL.Image", "PIL.PngImagePlugin"):
+        monkeypatch.setitem(sys.modules, name, None)
+
+    assert smoke_wheel.main(["--allow-editable", "--stdlib-png"]) == 0

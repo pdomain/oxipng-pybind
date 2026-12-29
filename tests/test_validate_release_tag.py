@@ -176,6 +176,23 @@ def test_pypi_version_exists_raises_for_url_error() -> None:
         pypi_version_exists("oxipng-pybind", "10.1.1", "https://pypi.org")
 
 
+@pytest.mark.parametrize("index_url", ["http://pypi.org", "file:///tmp/index", "pypi.org"])
+def test_pypi_version_exists_rejects_non_https_index_without_a_request(index_url: str) -> None:
+    with (
+        patch("scripts.validate_release_tag.urllib.request.urlopen") as urlopen,
+        pytest.raises(ReleaseTagError, match="requires an https URL"),
+    ):
+        pypi_version_exists("oxipng-pybind", "10.1.1", index_url)
+
+    urlopen.assert_not_called()
+
+
+@pytest.mark.parametrize("index_url", ["https:pypi.org", "https:///pypi.org"])
+def test_pypi_version_exists_rejects_https_index_without_a_host(index_url: str) -> None:
+    with pytest.raises(ReleaseTagError, match="no host given"):
+        pypi_version_exists("oxipng-pybind", "10.1.1", index_url)
+
+
 def test_cli_returns_zero_for_matching_tag_when_external_checks_are_skipped(tmp_path: Path) -> None:
     pyproject = write_pyproject(tmp_path, "10.1.1")
 

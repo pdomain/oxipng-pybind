@@ -47,12 +47,10 @@ docstrings only when they clarify shared behavior.
 | --- | --- | --- |
 | `B010` | `oxipng/__init__.py` | `ColorType.__call__` and wrapper `__signature__` values are attached dynamically to avoid Astroid recursion during consumer Pylint analysis. |
 | `PLC0415` | `scripts/bump_upstream.py` | `tomlkit` is an optional automation dependency loaded only in functions that need to edit TOML. |
-| `PLC0415` | `scripts/smoke_wheel.py` | Pillow is imported only for 3.11+ smoke lanes so 3.10 wheel smoke can run with stdlib PNG checks. |
 | `PLC0415` | `tests/helpers/png.py` | Pillow is optional in the Python 3.10 API matrix; fixtures fall back to stdlib PNG generation. |
 | `PLR0913` | public API wrappers in `oxipng/__init__.py` | The wrapper keeps the upstream option surface as keyword parameters for pyoxipng compatibility. |
 | `PLR0913`, `PLR0917` | `tests/helpers/artifacts.py` | The test factory mirrors the six fields returned by GitHub workflow runs. |
-| `PLR0912` | `tests/test_real_pngs.py` | The fixture keeps each Pillow PNG mode explicit so real PNG coverage remains easy to audit. |
-| `S310` | reviewed URL calls in `scripts/bump_upstream.py` and `scripts/validate_release_tag.py` | Release automation uses validated HTTPS URLs with explicit timeouts. |
+| `S310` | reviewed URL calls in `scripts/bump_upstream.py` | Release automation uses validated HTTPS URLs with explicit timeouts. |
 | `S603` | reviewed `subprocess.run` calls in `scripts/*.py` | Automation passes argument lists directly and does not use `shell=True`. |
 | `S603` | `scripts/commands.py`, exempt in `pyproject.toml` | The shared runner takes its command as an argument, which this rule always reports. It passes an argument list and does not use `shell=True`. |
 | `S603` | `tests/test_cli.py` | End-to-end CLI tests invoke `python -m oxipng` and the installed `oxipng-py` console script with fixed argument lists. |

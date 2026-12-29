@@ -12,42 +12,49 @@ from oxipng import BitDepth, ColorType, RawImage, optimize, optimize_from_memory
 from tests.helpers.png import assert_same_pixels, decoded_rgba
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
 
-def make_real_png(mode: str) -> bytes:  # noqa: PLR0912  # fixture needs explicit PNG modes
+def _fill(image: Image.Image, pixel: Callable[[int, int], int | tuple[int, ...]]) -> None:
+    for y in range(image.height):
+        for x in range(image.width):
+            image.putpixel((x, y), pixel(x, y))
+
+
+def _palette_image() -> Image.Image:
+    image = Image.new("P", (8, 8))
+    palette: list[int] = []
+    for index in range(256):
+        palette.extend((index, 255 - index, (index * 17) % 256))
+    image.putpalette(palette)
+    _fill(image, lambda x, y: (x + y * 8) % 16)
+    return image
+
+
+def _gradient_image(mode: str, pixel: Callable[[int, int], int | tuple[int, ...]]) -> Image.Image:
+    image = Image.new(mode, (8, 8))
+    _fill(image, pixel)
+    return image
+
+
+IMAGE_BUILDERS: dict[str, Callable[[], Image.Image]] = {
+    "RGB": lambda: _gradient_image("RGB", lambda x, y: (x * 31, y * 29, (x + y) * 13)),
+    "RGBA": lambda: _gradient_image("RGBA", lambda x, y: (x * 31, y * 29, 128, x * y * 4)),
+    "L": lambda: _gradient_image("L", lambda x, y: x * 16 + y * 8),
+    "LA": lambda: Image.new("LA", (4, 4), (128, 192)),
+    "P": _palette_image,
+}
+
+
+def make_real_png(mode: str) -> bytes:
     """Create a PNG with real encoder output and non-trivial pixels."""
     info = PngImagePlugin.PngInfo()
     info.add_text("Comment", f"real png corpus {mode}")
 
-    if mode == "RGB":
-        image = Image.new("RGB", (8, 8))
-        for y in range(8):
-            for x in range(8):
-                image.putpixel((x, y), (x * 31, y * 29, (x + y) * 13))
-    elif mode == "RGBA":
-        image = Image.new("RGBA", (8, 8))
-        for y in range(8):
-            for x in range(8):
-                image.putpixel((x, y), (x * 31, y * 29, 128, x * y * 4))
-    elif mode == "L":
-        image = Image.new("L", (8, 8))
-        for y in range(8):
-            for x in range(8):
-                image.putpixel((x, y), x * 16 + y * 8)
-    elif mode == "LA":
-        image = Image.new("LA", (4, 4), (128, 192))
-    elif mode == "P":
-        image = Image.new("P", (8, 8))
-        palette: list[int] = []
-        for index in range(256):
-            palette.extend((index, 255 - index, (index * 17) % 256))
-        image.putpalette(palette)
-        for y in range(8):
-            for x in range(8):
-                image.putpixel((x, y), (x + y * 8) % 16)
-    else:
+    if mode not in IMAGE_BUILDERS:
         raise ValueError(f"unsupported mode {mode}")
+    image = IMAGE_BUILDERS[mode]()
 
     buffer = BytesIO()
     image.save(buffer, format="PNG", pnginfo=info)

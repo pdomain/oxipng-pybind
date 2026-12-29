@@ -34,7 +34,7 @@ def read_cargo_version(path: Path = ROOT / "Cargo.toml") -> str:
 
 def tag_version(tag: str) -> str:
     """Strip a leading `v` from a release tag."""
-    return tag[1:] if tag.startswith("v") else tag
+    return tag.removeprefix("v")
 
 
 def cargo_base_version(version: str) -> str:

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import binascii
+import importlib
 import shutil
 import struct
 import sys
@@ -21,6 +22,9 @@ from oxipng import BitDepth, ColorType, PngError, RawImage, optimize, optimize_f
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    # Pillow is optional: it is imported with importlib only when a check needs it.
+    from PIL import Image, PngImagePlugin
 
 TYPING_FILES = {"oxipng/__init__.pyi", "oxipng/py.typed"}
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -54,31 +58,29 @@ def make_stdlib_png_bytes() -> bytes:
 
 def make_pillow_png_bytes() -> bytes:
     """Create a small PNG for smoke testing."""
-    from PIL import Image, PngImagePlugin  # noqa: PLC0415 - optional 3.11+ smoke dependency.
+    pillow_image = importlib.import_module("PIL.Image")
+    png_plugin = importlib.import_module("PIL.PngImagePlugin")
 
     buffer = BytesIO()
-    info = PngImagePlugin.PngInfo()
+    info: PngImagePlugin.PngInfo = png_plugin.PngInfo()
     info.add_text("Comment", "wheel smoke metadata")
-    Image.new("RGBA", (16, 16), (255, 255, 255, 255)).save(buffer, format="PNG", pnginfo=info)
+    pillow_image.new("RGBA", (16, 16), (255, 255, 255, 255)).save(
+        buffer, format="PNG", pnginfo=info
+    )
     return buffer.getvalue()
 
 
-def verify_png_with_pillow(path: Path) -> None:
-    """Verify a PNG file with Pillow."""
-    from PIL import Image  # noqa: PLC0415 - optional 3.11+ smoke dependency.
-
-    image = Image.open(path)
+def verify_png_with_pillow(source: Path | BytesIO) -> None:
+    """Verify a PNG file or in-memory stream with Pillow."""
+    pillow_image = importlib.import_module("PIL.Image")
+    image: Image.Image = pillow_image.open(source)
     with image:
         image.verify()
 
 
 def verify_png_bytes_with_pillow(data: bytes) -> None:
     """Verify PNG bytes with Pillow."""
-    from PIL import Image  # noqa: PLC0415 - optional 3.11+ smoke dependency.
-
-    image = Image.open(BytesIO(data))
-    with image:
-        image.verify()
+    verify_png_with_pillow(BytesIO(data))
 
 
 def verify_png_bytes_stdlib(data: bytes) -> None:

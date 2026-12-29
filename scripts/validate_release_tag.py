@@ -102,12 +102,16 @@ def pypi_version_exists(project: str, version: str, index_url: str) -> bool:
     parsed_url = urllib.parse.urlsplit(url)
     if parsed_url.scheme != "https":
         raise ReleaseTagError(f"PyPI version check requires an https URL, got {index_url!r}")
-    request = urllib.request.Request(  # noqa: S310 - URL scheme is validated above.
-        url,
-        headers={"User-Agent": "oxipng-pybind-release-check"},
-    )
+    # Without a host, keep the location empty so urlopen reports "no host given".
+    location = url.partition("//")[2] if parsed_url.netloc else ""
     try:
-        with urllib.request.urlopen(request, timeout=20):  # noqa: S310 - URL scheme is validated above.
+        with urllib.request.urlopen(
+            urllib.request.Request(
+                f"https://{location}",
+                headers={"User-Agent": "oxipng-pybind-release-check"},
+            ),
+            timeout=20,
+        ):
             return True
     except urllib.error.HTTPError as error:
         # HTTPError is a file-like response object (urllib wraps it in a

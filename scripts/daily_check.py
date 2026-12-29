@@ -4,16 +4,19 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Generator, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 KNOWN_PILLOW_ADVISORY_ID = "GHSA-rr9w-vmjp-9cg9"
@@ -85,6 +88,9 @@ class BriefTarget:
 
 
 DEFAULT_BRIEF_TARGET = BriefTarget()
+UNKNOWN_VERDICT = ReleaseVerdict(
+    release_needed=False, label="unknown", reason="The dependency refresh did not finish."
+)
 
 
 @dataclass(frozen=True)
@@ -250,22 +256,74 @@ def check_command(name: str, command: Sequence[str], *, repo_root: Path = ROOT) 
     return CheckOutcome(name=name, passed=False, detail=detail)
 
 
+def run_checked(command: Sequence[str], *, cwd: Path) -> str:
+    """Run a command, raise on non-zero exit, and return its stdout."""
+    result = run_command(command, cwd=cwd)
+    if result.returncode != 0:
+        detail = result.combined_output or f"exit status {result.returncode}"
+        raise RuntimeError(f"{' '.join(command)} failed: {detail}")
+    return result.stdout
+
+
+@contextlib.contextmanager
+def detached_worktree(repo_root: Path) -> Generator[Path]:
+    """Check out HEAD in a temporary worktree that is always removed."""
+    with tempfile.TemporaryDirectory(prefix="oxipng-daily-") as scratch:
+        tree = Path(scratch) / "tree"
+        try:
+            _ = run_checked(
+                ["git", "worktree", "add", "--detach", str(tree), "HEAD"], cwd=repo_root
+            )
+            yield tree
+        finally:
+            _ = run_command(["git", "worktree", "remove", "--force", str(tree)], cwd=repo_root)
+
+
+def check_freshness(
+    *, base_ref: str = "HEAD", repo_root: Path = ROOT
+) -> tuple[CheckOutcome, ReleaseVerdict, str | None]:
+    """Refresh lockfiles in a temporary worktree; return its verdict and any newer oxipng."""
+    name = "freshness"
+    try:
+        with detached_worktree(repo_root) as tree:
+            _ = run_checked(["cargo", "update"], cwd=tree)
+            _ = run_checked(["uv", "lock", "--upgrade"], cwd=tree)
+            changed = run_checked(["git", "diff", "--name-only", "HEAD", "--"], cwd=tree).split()
+            verdict = classify_release_verdict(base_ref=base_ref, repo_root=tree)
+            # Offline, cargo info answers from a stale index and still succeeds, so it must
+            # follow cargo update. It may also rewrite Cargo.lock, so keep it in the worktree.
+            info = run_checked(["cargo", "info", "oxipng"], cwd=tree)
+    except (OSError, RuntimeError, ValueError, TypeError) as exc:
+        return CheckOutcome(name=name, passed=False, detail=str(exc)), UNKNOWN_VERDICT, None
+    match = re.search(r"^version: (\S+)(?: \(latest (\S+)\))?", info, re.MULTILINE)
+    if match is None:
+        detail = "cargo info printed no oxipng version"
+        return CheckOutcome(name=name, passed=False, detail=detail), UNKNOWN_VERDICT, None
+    locked, latest = match.group(1), match.group(2)
+    updates = f"Updates available in {', '.join(changed)}." if changed else "Lockfiles are current."
+    detail = f"{updates} oxipng {locked} is locked; latest is {latest or locked}."
+    return CheckOutcome(name=name, passed=True, detail=detail), verdict, latest
+
+
 def build_brief_payload(
     *,
     verdict: ReleaseVerdict,
     checks: Sequence[CheckOutcome],
     known_advisories: Sequence[str],
     target: BriefTarget = DEFAULT_BRIEF_TARGET,
+    new_upstream: str | None = None,
 ) -> BriefPayload | None:
     """Build an agent-ops brief payload when action or owner review is needed."""
     failed = [check for check in checks if not check.passed]
-    advisory_note = f" Known advisories: {', '.join(known_advisories)}." if known_advisories else ""
+    notes = f" Known advisories: {', '.join(known_advisories)}." if known_advisories else ""
+    if new_upstream is not None:
+        notes = f" Upstream oxipng {new_upstream} is available.{notes}"
     if failed:
         failed_names = ", ".join(check.name for check in failed)
         first_detail = failed[0].detail.splitlines()[0] if failed[0].detail else "failed"
         summary = (
             f"Daily check failed ({failed_names}: {first_detail}). "
-            f"Release verdict: {verdict.label} ({verdict.reason}).{advisory_note}"
+            f"Release verdict: {verdict.label} ({verdict.reason}).{notes}"
         )
         return BriefPayload(
             division=target.division,
@@ -276,16 +334,17 @@ def build_brief_payload(
             run_id=target.run_id,
         )
 
-    if verdict.release_needed:
+    if verdict.release_needed or new_upstream is not None:
+        action = verdict.label if new_upstream is None else f"upstream oxipng {new_upstream}"
         summary = (
             f"Release verdict: {verdict.label} ({verdict.reason}). "
-            f"All local daily checks passed.{advisory_note}"
+            f"All local daily checks passed.{notes}"
         )
         return BriefPayload(
             division=target.division,
             repo=target.repo,
             severity="decision",
-            title=f"daily-check: {verdict.label}",
+            title=f"daily-check: {action}",
             summary=summary,
             run_id=target.run_id,
         )
@@ -323,8 +382,9 @@ def run_daily_checks(
     emit_brief: bool = True,
 ) -> DailyCheckReport:
     """Execute all local daily checks and optionally emit an agent-ops brief."""
-    verdict = classify_release_verdict(base_ref=base_ref, repo_root=repo_root)
+    freshness, verdict, new_upstream = check_freshness(base_ref=base_ref, repo_root=repo_root)
     checks = (
+        freshness,
         check_command("rust-deny", ["cargo", "deny", "check"], repo_root=repo_root),
         check_py_audit_lock(repo_root=repo_root),
         check_command(
@@ -368,6 +428,7 @@ def run_daily_checks(
         checks=checks,
         known_advisories=known_advisories,
         target=target,
+        new_upstream=new_upstream,
     )
     if emit_brief and brief is not None:
         brief_result = emit_agent_ops_brief(brief, repo_root=repo_root)

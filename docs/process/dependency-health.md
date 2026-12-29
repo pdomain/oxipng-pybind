@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-27
+last_verified: 2026-12-28
 ---
 # Dependency Health
 
@@ -37,6 +37,13 @@ release-judgment verdict, records known unfixed advisories (such as
 `pillow 13.0.0` / `GHSA-rr9w-vmjp-9cg9`) without masking unrelated audit
 failures, and files `agent-ops` briefs for division `oxipng-pybind` when
 action or owner review is needed.
+
+It also checks freshness. It runs `cargo update` and `uv lock --upgrade` in a
+temporary git worktree, so your checkout does not change. The
+release verdict describes that refreshed tree. The check also compares the
+locked `oxipng` version with the latest one on crates.io. A new version or a
+`release-needed` refresh files a `decision` brief. Other lockfile updates only
+appear in the report.
 
 For third-party notice drift only, run:
 

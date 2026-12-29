@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -11,11 +15,13 @@ from scripts import daily_check
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
-    from pathlib import Path
 
 
 def _ok_result(stdout: str = "") -> daily_check.CommandResult:
     return daily_check.CommandResult(returncode=0, stdout=stdout, stderr="")
+
+
+UPSTREAM_CURRENT = "oxipng #png\nversion: 10.2.1\nrust-version: 1.88.0\n"
 
 
 def _fail_result(stderr: str = "", stdout: str = "", code: int = 1) -> daily_check.CommandResult:
@@ -126,6 +132,8 @@ def test_run_daily_checks_clean_run_emits_no_brief(
                     }
                 )
             )
+        if cmd[:2] == ["cargo", "info"]:
+            return _ok_result(UPSTREAM_CURRENT)
         return _ok_result("ok")
 
     monkeypatch.setattr(daily_check, "run_command", fake_run)
@@ -162,6 +170,8 @@ def test_run_daily_checks_release_needed_emits_decision_brief(
         if cmd[0] == "agent-ops":
             brief_calls.append(cmd)
             return _ok_result("brief added")
+        if cmd[:2] == ["cargo", "info"]:
+            return _ok_result(UPSTREAM_CURRENT)
         return _ok_result("ok")
 
     monkeypatch.setattr(daily_check, "run_command", fake_run)
@@ -203,6 +213,8 @@ def test_run_daily_checks_failure_emits_blocker_brief_and_nonzero_exit(
         if cmd[0] == "agent-ops":
             brief_calls.append(cmd)
             return _ok_result("brief added")
+        if cmd[:2] == ["cargo", "info"]:
+            return _ok_result(UPSTREAM_CURRENT)
         return _ok_result("ok")
 
     monkeypatch.setattr(daily_check, "run_command", fake_run)
@@ -216,3 +228,128 @@ def test_run_daily_checks_failure_emits_blocker_brief_and_nonzero_exit(
     assert "rust-deny" in parsed["brief"]["title"]
     assert len(brief_calls) == 1
     assert brief_calls[0][brief_calls[0].index("--severity") + 1] == "blocker"
+
+
+def _report(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    *,
+    upstream: str = UPSTREAM_CURRENT,
+    changed: str = "",
+    failing: tuple[str, ...] = ("nothing",),
+) -> tuple[daily_check.DailyCheckReport, list[list[str]]]:
+    """Run the daily checks with every subprocess faked and no release needed."""
+    commands: list[list[str]] = []
+    verdict = {"release_needed": False, "label": "no-release-needed", "reason": "Tooling only."}
+
+    def fake_run(command: Sequence[str], *, cwd: Path = tmp_path) -> daily_check.CommandResult:
+        del cwd
+        cmd = list(command)
+        commands.append(cmd)
+        if tuple(cmd[: len(failing)]) == failing:
+            return _fail_result(stderr="network unreachable")
+        if any("classify_dependency_refresh.py" in part for part in cmd):
+            return _ok_result(json.dumps(verdict))
+        if cmd[:2] == ["cargo", "info"]:
+            return _ok_result(upstream)
+        return _ok_result(changed if cmd[:2] == ["git", "diff"] else "ok")
+
+    monkeypatch.setattr(daily_check, "run_command", fake_run)
+    return daily_check.run_daily_checks(repo_root=tmp_path, emit_brief=False), commands
+
+
+def test_tooling_only_refresh_is_reported_without_brief(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Tooling lockfile updates appear in the report but file nothing."""
+    report, _ = _report(monkeypatch, tmp_path, changed="uv.lock\n")
+
+    assert report.brief is None
+    assert "Updates available in uv.lock." in daily_check.format_text_report(report)
+
+
+def test_new_upstream_version_files_decision_brief(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A newer upstream crate needs a decision even when no dependency release does."""
+    report, _ = _report(monkeypatch, tmp_path, upstream="version: 10.2.1 (latest 10.10.0)\n")
+
+    assert report.ok is True
+    assert report.brief is not None
+    assert report.brief.severity == "decision"
+    assert report.brief.title == "daily-check: upstream oxipng 10.10.0"
+
+
+@pytest.mark.parametrize(
+    "failing",
+    [("git", "worktree", "add"), ("cargo", "update"), ("uv", "lock"), ("cargo", "info")],
+)
+def test_freshness_tool_failure_is_a_failed_check(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, failing: tuple[str, ...]
+) -> None:
+    """A tool or network failure fails its check and still removes the worktree."""
+    report, commands = _report(monkeypatch, tmp_path, failing=failing)
+
+    assert [check.name for check in report.checks if not check.passed] == ["freshness"]
+    assert report.brief is not None
+    assert "network unreachable" in report.brief.summary
+    assert any(cmd[:3] == ["git", "worktree", "remove"] for cmd in commands)
+
+
+def test_unreadable_upstream_version_is_a_failed_check(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Changed cargo output fails the check instead of reading as current."""
+    report, _ = _report(monkeypatch, tmp_path, upstream="unexpected")
+
+    assert [check.name for check in report.checks if not check.passed] == ["freshness"]
+
+
+def _git(repo: Path, *args: str) -> str:
+    git = shutil.which("git")
+    assert git is not None
+    completed = subprocess.run(  # noqa: S603  # fixed argv from this test
+        [git, "-c", "user.name=t", "-c", "user.email=t@invalid", *args],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return completed.stdout
+
+
+def test_freshness_judges_refreshed_worktree_not_checkout(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The verdict comes from the refreshed worktree, and the checkout stays untouched."""
+    repo = tmp_path / "repo"
+    (repo / "scripts").mkdir(parents=True)
+    classifier = Path(daily_check.__file__).with_name("classify_dependency_refresh.py")
+    _ = shutil.copy(classifier, repo / "scripts")
+    _ = (repo / "Cargo.toml").write_text("[package]\n", encoding="utf-8")
+    _ = (repo / "pyproject.toml").write_text("[project]\ndependencies = []\n", encoding="utf-8")
+    _ = _git(repo, "init", "--quiet")
+    _ = _git(repo, "add", ".")
+    _ = _git(repo, "commit", "--quiet", "--no-verify", "-m", "init")
+    real_run = daily_check.run_command
+
+    def fake_run(command: Sequence[str], *, cwd: Path = repo) -> daily_check.CommandResult:
+        if list(command) == ["cargo", "update"]:
+            _ = (cwd / "Cargo.toml").write_text("[package]\n# new\n", encoding="utf-8")
+            return _ok_result()
+        if list(command) == ["uv", "lock", "--upgrade"]:
+            return _ok_result()
+        if list(command) == ["cargo", "info", "oxipng"]:
+            assert "# new" in (cwd / "Cargo.toml").read_text(encoding="utf-8")
+            return _ok_result(UPSTREAM_CURRENT)
+        assert command[0] in {"git", sys.executable}
+        return real_run(command, cwd=cwd)
+
+    monkeypatch.setattr(daily_check, "run_command", fake_run)
+
+    check, verdict, _ = daily_check.check_freshness(repo_root=repo)
+
+    assert check.detail.startswith("Updates available in Cargo.toml.")
+    assert verdict.release_needed is True
+    assert _git(repo, "status", "--porcelain") == ""
+    assert len(_git(repo, "worktree", "list").splitlines()) == 1

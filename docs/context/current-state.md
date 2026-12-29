@@ -1,7 +1,7 @@
 ---
 kind: context
 status: active
-last_verified: 2026-12-27
+last_verified: 2026-12-28
 ---
 # Current State
 
@@ -39,17 +39,14 @@ See the durable process docs for workflow details:
 
 ## Open Work and Known Caveats
 
-No deferred release work remains from prior dependency refreshes.
-
-- Live installation of `oxipng-pybind-daily.timer` and
-  `oxipng-pybind-daily.service` on `omarchy-main` is pending owner approval.
-  The copy-based installer passed its scratch-prefix install verification in
-  `b-20261228-0032-9a07` (commit `8ca06d6ca0248fba5411d91e2db8bb44ccc42921`).
+- `oxipng-pybind-daily.timer` has been installed on `omarchy-main` since
+  2026-12-28 and runs `just daily-check` each morning. See the
+  [local daily checks plan](../plans/local-daily-checks.md).
+- The dependency refresh of 2026-12-28 changed packages that ship in the
+  wheels, including `libdeflater` 1.27.1. It is on `master` but not yet on
+  PyPI. The next `.postN` release needs owner approval.
+- The Rust toolchain pin stays at 1.100.1, the version local checks run on.
+  Rust 1.101.0 is available.
 - `just py-audit-lock` reports `pillow 13.0.0` (`GHSA-rr9w-vmjp-9cg9`), which
   has no upstream fix yet. `just daily-check` records and surfaces this
   advisory without masking unrelated audit failures.
-- `scripts/audit_github_settings.py` does not read the active repository
-  ruleset. It reports missing branch protection and required checks even though
-  the ruleset enforces them. See [GitHub Settings](../process/github-settings.md)
-  for the separate ruleset check and the disabled Actions pull-request
-  permission.

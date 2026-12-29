@@ -1,7 +1,7 @@
 ---
 kind: process
 status: active
-last_verified: 2026-12-27
+last_verified: 2026-12-28
 ---
 # Local Development
 
@@ -122,7 +122,9 @@ Scratch-prefix verification passed in `b-20261228-0032-9a07` (commit
 replaced symlinks, rejected `--enable` with `--prefix` (exit 2), and passed
 `systemd-analyze verify --user` (exit 0).
 
-Live installation on `omarchy-main` requires owner approval:
+The timer has been installed on `omarchy-main` since 2026-12-28. The installed
+units are copies, so rerun the installer after changing either file. A live
+install requires owner approval:
 
 ```bash
 scripts/install_daily_timer.sh --enable

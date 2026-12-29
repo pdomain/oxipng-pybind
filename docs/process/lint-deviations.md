@@ -66,8 +66,8 @@ docstrings only when they clarify shared behavior.
 ## Pylint and Astroid Workarounds
 
 This project uses Ruff and basedpyright, not Pylint. Some consumers still run
-Pylint over code that imports `oxipng`. The locked canary is Pylint 4.1.3,
-which uses Astroid 4.3.4 and clears GHSA-22qq-2fwx-7p67. The same test also
+Pylint over code that imports `oxipng`. The locked canary is Pylint 4.1.5,
+which uses Astroid 4.4.0 and clears GHSA-22qq-2fwx-7p67. The same test also
 runs Pylint 4.0.6, the Standard Ebooks developer pin, which still uses Astroid
 4.0.4.
 

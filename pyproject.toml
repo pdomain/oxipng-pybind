@@ -42,8 +42,8 @@ Upstream = "https://github.com/oxipng/oxipng"
 [dependency-groups]
 test = [
     "pillow>=12.2; python_version >= '3.11'",
-    # 4.1.3 clears GHSA-22qq-2fwx-7p67. The consumer test also runs 4.0.6.
-    "pylint==4.1.3",
+    # Clears GHSA-22qq-2fwx-7p67. The consumer test also runs 4.0.6.
+    "pylint==4.1.5",
     "pytest>=8.4",
     "pytest-cov>=6.2.1",
     "pytest-timeout>=2.3",

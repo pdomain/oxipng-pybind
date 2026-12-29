@@ -1,6 +1,7 @@
 {
   "graph_rule": 1,
   "sections": {
+    "adr-trace": {},
     "arch-api-break": {},
     "arch-crossing": {},
     "arch-dead-code": {
@@ -41,32 +42,38 @@
     "clones": {
       "oxipng/__init__.py <> oxipng/__init__.py": {
         "value": 34
-      },
-      "scripts/audit_github_settings.py <> scripts/update_github_actions.py": {
-        "value": 21
       }
     },
+    "deprecated-callers": {},
     "edges": {
       "scripts-release -> oxipng : oxipng/__init__.py": {
         "value": 1
       }
     },
     "exceptions": {},
+    "folder-sprawl": {
+      "dir:.": {
+        "value": 26
+      },
+      "dir:tests": {
+        "value": 37
+      }
+    },
     "fork-or-upstream": {},
     "functions": {
-      "src/options.rs::parse_filters": {
-        "value": 20
-      },
-      "src/options.rs::parse_strip": {
-        "value": 19
-      },
-      "src/raw_image.rs::new_pyoxipng_compat": {
-        "value": 26
+      "src/raw_image/constructors.rs::new_pyoxipng_compat": {
+        "value": 17
       }
     },
     "module-capability": {},
     "module-cluster": {
+      "agent_verify::clusters": {
+        "value": 0
+      },
       "oxipng::clusters": {
+        "value": 0
+      },
+      "scripts-daily::clusters": {
         "value": 0
       },
       "scripts-dependencies::clusters": {
@@ -84,6 +91,9 @@
       "tests.api::clusters": {
         "value": 0
       },
+      "tests.cli::clusters": {
+        "value": 0
+      },
       "tests.dependencies::clusters": {
         "value": 0
       },
@@ -98,16 +108,26 @@
       },
       "tests.repo-policy::clusters": {
         "value": 0
+      },
+      "tests.upstream::clusters": {
+        "value": 0
       }
     },
     "module-cochange": {},
+    "module-cohesion": {},
     "module-consumer": {},
+    "module-cycles": {},
+    "module-fan-in": {},
+    "module-fan-out": {},
     "module-prefixes": {},
+    "module-shallow": {},
     "module-surface": {
       "oxipng::export": {
         "value": 14
       }
     },
+    "module-weight": {},
+    "private-access": {},
     "reimplementation": {
       "scripts/scan_upstream_surface.py::load_rustdoc_json#json-io": {
         "value": 1
@@ -116,6 +136,8 @@
         "value": 1
       }
     },
+    "schema-coexistence": {},
+    "shim-without-deprecation": {},
     "smell-async": {},
     "smell-changelog-comment": {},
     "smell-cognitive-complexity": {
@@ -181,9 +203,6 @@
         "value": 1
       },
       "scripts/audit_dependency_overrides.py::resolve_probe_lock": {
-        "value": 1
-      },
-      "scripts/audit_github_settings.py::run_gh": {
         "value": 1
       },
       "scripts/bump_upstream.py::crates_io_version_available": {
@@ -274,13 +293,32 @@
         "value": 1
       }
     },
-    "smell-too-many-returns": {
-      "src/options.rs::parse_filters": {
+    "smell-too-many-returns": {},
+    "smell-vague-name": {},
+    "toctou": {
+      "scripts/bump_upstream.py::toctou-replace::append_upstream_release_note": {
+        "value": 1
+      },
+      "scripts/scan_upstream_surface.py::toctou-replace::append_generated_docs": {
         "value": 1
       }
     },
-    "smell-vague-name": {},
-    "vendor-or-clean-room": {}
+    "vendor-or-clean-room": {},
+    "write-capability": {
+      "oxipng::fs": {
+        "value": 2
+      },
+      "scripts-dependencies::fs": {
+        "value": 15
+      },
+      "scripts-release::fs": {
+        "value": 3
+      },
+      "src::fs": {
+        "value": 1
+      }
+    },
+    "write-ownership": {}
   },
   "version": 1
 }

@@ -10,7 +10,7 @@ This repo's automation requires the GitHub settings on this page to be turned on
 Maintainers can audit API-visible settings with:
 
 ```bash
-uv run --group dev python scripts/audit_github_settings.py
+uv run --group dev python -m scripts.audit_github_settings
 ```
 
 The script reads both classic branch protection and the rulesets that apply to

@@ -73,13 +73,13 @@ pub(super) fn parse_filters(value: &Bound<'_, PyAny>) -> PyResult<IndexSet<oxi::
     }
 
     if let Ok(list) = value.cast::<PyList>() {
-        return parse_filter_sequence(list.iter());
+        return parse_filter_items(list.is_empty(), list);
     }
     if let Ok(tuple) = value.cast::<PyTuple>() {
-        return parse_filter_sequence(tuple.iter());
+        return parse_filter_items(tuple.is_empty(), tuple);
     }
     if let Ok(set) = value.cast::<PySet>() {
-        return parse_filter_sequence(set.iter());
+        return parse_filter_items(set.is_empty(), set);
     }
 
     Err(PyValueError::new_err(
@@ -87,11 +87,16 @@ pub(super) fn parse_filters(value: &Bound<'_, PyAny>) -> PyResult<IndexSet<oxi::
     ))
 }
 
-fn parse_filter_sequence<'py>(
-    items: impl ExactSizeIterator<Item = Bound<'py, PyAny>>,
+/// `is_empty` comes from the collection: a set iterator's length is only a hint.
+fn parse_filter_items<'py>(
+    is_empty: bool,
+    items: impl IntoIterator<Item = Bound<'py, PyAny>>,
 ) -> PyResult<IndexSet<oxi::FilterStrategy>> {
-    if items.len() == 0 {
+    if is_empty {
         return Err(PyValueError::new_err("filter must not be empty"));
     }
-    items.map(|item| parse_filter_strategy(&item)).collect()
+    items
+        .into_iter()
+        .map(|item| parse_filter_strategy(&item))
+        .collect()
 }

@@ -6,14 +6,13 @@ from __future__ import annotations
 import argparse
 import contextlib
 import re
-import shutil
-import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from scripts.commands import run_captured
 from scripts.daily_report import (
     DEFAULT_BRIEF_TARGET,
     DEFAULT_DIVISION,
@@ -54,26 +53,9 @@ class CommandResult:
         return "\n".join(parts)
 
 
-def resolve_executable(name: str) -> str:
-    """Resolve an executable path for subprocess calls."""
-    if Path(name).is_absolute():
-        return name
-    executable = shutil.which(name)
-    if executable is None:
-        raise RuntimeError(f"unable to find executable: {name}")
-    return executable
-
-
 def run_command(command: Sequence[str], *, cwd: Path = ROOT) -> CommandResult:
     """Run a command without raising on non-zero exit."""
-    resolved = [resolve_executable(command[0]), *command[1:]]
-    completed = subprocess.run(  # noqa: S603
-        resolved,
-        cwd=cwd,
-        check=False,
-        capture_output=True,
-        text=True,
-    )
+    completed = run_captured(command, cwd=cwd)
     return CommandResult(
         returncode=completed.returncode,
         stdout=completed.stdout,

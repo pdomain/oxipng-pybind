@@ -5,12 +5,14 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import subprocess
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import cast
+
+from scripts.commands import run_captured
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REQUIRED_CHECKS = (
@@ -46,6 +48,7 @@ PROTECTIVE_RULE_TYPES = frozenset(
 )
 
 GhRunner = Callable[[list[str]], subprocess.CompletedProcess[str]]
+RUN_GH: GhRunner = partial(run_captured, cwd=ROOT, check=True)
 
 
 @dataclass(frozen=True)
@@ -54,26 +57,6 @@ class AuditLine:
 
     passed: bool
     message: str
-
-
-def resolve_executable(name: str) -> str:
-    """Resolve an executable path for subprocess calls."""
-    executable = shutil.which(name)
-    if executable is None:
-        raise RuntimeError(f"{name} executable not found on PATH")
-    return executable
-
-
-def run_gh(command: list[str]) -> subprocess.CompletedProcess[str]:
-    """Run a GitHub CLI command and return captured output."""
-    resolved_command = [resolve_executable(command[0]), *command[1:]]
-    return subprocess.run(  # noqa: S603
-        resolved_command,
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
 
 
 def gh_api(endpoint: str, runner: GhRunner) -> dict[str, object]:
@@ -211,7 +194,7 @@ def audit_settings(
     *,
     required_checks: Sequence[str] = DEFAULT_REQUIRED_CHECKS,
     required_secrets: Sequence[str] = DEFAULT_REQUIRED_SECRETS,
-    runner: GhRunner = run_gh,
+    runner: GhRunner = RUN_GH,
 ) -> list[AuditLine]:
     """Audit repository settings that the GitHub API exposes reliably."""
     repo_payload = gh_api(f"repos/{repo}", runner)
@@ -251,7 +234,7 @@ def audit_settings(
     return checks
 
 
-def main(argv: Sequence[str] | None = None, *, run_gh: GhRunner = run_gh) -> int:
+def main(argv: Sequence[str] | None = None, *, run_gh: GhRunner = RUN_GH) -> int:
     """Run the GitHub settings audit."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

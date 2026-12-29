@@ -4,7 +4,7 @@ dup_min_lines = 8
 source = ["**/*.py", "**/*.rs"]
 tests = ["tests/**", "**/tests/**", "**/test_*.py", "**/*_test.py", "**/*.test.*", "**/*.spec.*"]
 generated = []
-vendor = []
+vendor = ["agent_verify/**"]
 
 [hygiene]
 require_files = ["AGENTS.md"]
@@ -32,18 +32,27 @@ reason = "Reassigned the public API examples 2026-12-10: current size plus 15%."
 
 [[module]]
 name = "tests.dependencies"
-owns = "Verify dependency and toolchain maintenance, including upstream API tracking and dependency notice generation."
+owns = "Verify dependency and toolchain maintenance and dependency notice generation."
 paths = []
 tests = [
     "tests/test_audit_dependency_overrides.py",
-    "tests/test_bump_upstream.py",
     "tests/test_dependency_refresh_classification.py",
-    "tests/test_scan_upstream_surface.py",
     "tests/test_third_party_notices.py",
     "tests/test_update_github_actions.py",
 ]
-budget_lines = 2075
-reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
+budget_lines = 948
+reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review. Owner approved 2075 to 948 on 2026-12-28: current size plus 15%."
+
+[[module]]
+name = "tests.upstream"
+owns = "Verify upstream oxipng version bumps and API tracking."
+paths = []
+tests = [
+    "tests/test_bump_upstream.py",
+    "tests/test_scan_upstream_surface.py",
+]
+budget_lines = 1439
+reason = "Split from tests.dependencies 2026-12-28: current size plus 15%."
 
 [[module]]
 name = "tests.release"
@@ -57,8 +66,8 @@ tests = [
     "tests/test_validate_release_tag.py",
     "tests/test_wheel_tags.py",
 ]
-budget_lines = 671
-reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
+budget_lines = 754
+reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review. Owner approved 671 to 754 on 2026-12-28: current size plus 15%."
 
 [[module]]
 name = "tests.packaging"
@@ -82,8 +91,8 @@ tests = [
     "tests/test_workflow_release_policy.py",
     "tests/test_workflow_security.py",
 ]
-budget_lines = 1193
-reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
+budget_lines = 1324
+reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review. Owner approved 1193 to 1324 on 2026-12-28: current size plus 15%."
 
 [[module]]
 name = "tests.helpers"
@@ -97,8 +106,8 @@ tests = [
     "tests/test_helpers_warnings.py",
     "tests/test_helpers_workflows.py",
 ]
-budget_lines = 523
-reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review."
+budget_lines = 546
+reason = "Split from tests 2026-12-10: current size plus 15%. Owner to review. Owner approved 523 to 546 on 2026-12-28: current size plus 15%."
 
 [[module]]
 name = "tests.cli"
@@ -107,8 +116,8 @@ paths = []
 tests = [
     "tests/test_cli.py",
 ]
-budget_lines = 564
-reason = "Added CLI test module 2026-12-10 for PR #23 integration: current size plus 15%. Owner to review."
+budget_lines = 638
+reason = "Added CLI test module 2026-12-10 for PR #23 integration: current size plus 15%. Owner to review. Owner approved 564 to 638 on 2026-12-28: current size plus 15%."
 
 [[module]]
 name = "scripts-daily"
@@ -122,6 +131,7 @@ budget_lines = 935
 reason = "Added 2026-12-27 for scripts/daily_check.py and tests/test_daily_check.py (docs/plans/local-daily-checks.md#U3, h-20261226-1548-6fe2). Owner approved 700 to 935 on 2026-12-28 for the dependency and upstream freshness checks: current size plus 15%."
 capabilities = ["subprocess"]
 consumers = []
+may_import = ["scripts"]
 
 [[module]]
 name = "tests"
@@ -132,8 +142,8 @@ reason = "Set by sprawl init 2026-11-27; lowered 2026-12-10 after the split into
 [[module]]
 name = "oxipng"
 paths = ["oxipng/**"]
-budget_lines = 1408
-reason = "Expanded for PR #23 CLI integration (oxipng/cli.py and oxipng/__main__.py) 2026-12-10: current size plus 15%. Owner to review."
+budget_lines = 1476
+reason = "Expanded for PR #23 CLI integration (oxipng/cli.py and oxipng/__main__.py) 2026-12-10: current size plus 15%. Owner to review. Owner approved 1408 to 1476 on 2026-12-28: current size plus 15%."
 owns = "Expose the public Python API, pyoxipng compatibility, and the oxipng-py CLI."
 capabilities = []
 consumers = ["scripts-release"]
@@ -148,8 +158,8 @@ paths = [
     "scripts/verify_release_checks.py",
     "scripts/verify_release_version.py",
 ]
-budget_lines = 814
-reason = "Split from scripts 2026-12-09 (owner-approved splits): current size plus 15%. Owner to review."
+budget_lines = 914
+reason = "Split from scripts 2026-12-09 (owner-approved splits): current size plus 15%. Owner to review. Owner approved 814 to 914 on 2026-12-28: current size plus 15%."
 owns = "Verify that release candidates meet the requirements for publishing."
 capabilities = ["network", "subprocess"]
 consumers = []
@@ -164,8 +174,8 @@ paths = [
     "scripts/scan_upstream_surface.py",
     "scripts/update_github_actions.py",
 ]
-budget_lines = 1747
-reason = "Split from scripts 2026-12-09 (owner-approved splits): current size plus 15%. Owner to review."
+budget_lines = 2007
+reason = "Split from scripts 2026-12-09 (owner-approved splits): current size plus 15%. Owner to review. Owner approved 1747 to 2007 on 2026-12-28: current size plus 15%."
 owns = "Maintain dependency and toolchain updates, wrapper version bumps, and the records those updates produce."
 capabilities = ["network", "subprocess"]
 consumers = []
@@ -173,17 +183,18 @@ consumers = []
 [[module]]
 name = "scripts"
 paths = ["scripts/**"]
-budget_lines = 321
-reason = "Set by sprawl init 2026-11-27; lowered 2026-12-09 after the scripts-release and scripts-dependencies split: current size plus 15%. Owner to review."
+budget_lines = 348
+reason = "Set by sprawl init 2026-11-27; lowered 2026-12-09 after the scripts-release and scripts-dependencies split: current size plus 15%. Owner to review. Owner approved 321 to 348 on 2026-12-28: current size plus 15%."
 owns = "Provide shared automation utilities and audit GitHub repository settings."
 capabilities = ["subprocess"]
-consumers = ["scripts-release", "scripts-dependencies"]
+consumers = ["scripts-release", "scripts-dependencies", "scripts-daily"]
+public = ["scripts/commands.py"]
 
 [[module]]
 name = "src"
 paths = ["src/**"]
-budget_lines = 1339
-reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review."
+budget_lines = 1451
+reason = "Set by sprawl init 2026-11-27: current size plus 15%. Owner to review. Owner approved 1339 to 1451 on 2026-12-28: current size plus 15%."
 owns = "Provide the native Python bindings for upstream oxipng."
 capabilities = []
 consumers = []

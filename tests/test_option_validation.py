@@ -1,5 +1,6 @@
 """Cross-entry-point option validation tests."""
 
+from collections.abc import Iterator
 from typing import Any, cast
 
 import pytest
@@ -68,6 +69,19 @@ def test_predefined_filter_accepts_iterables(png_bytes: bytes) -> None:
     filters = FilterStrategy.predefined(name for name in ["none", "sub"])
 
     assert_png_structure(optimize_from_memory(png_bytes, filter=filters))
+
+
+def iterate_without_length_hint(items: set[str]) -> Iterator[str]:
+    yield from set[str].__iter__(items)
+
+
+NoLengthHintSet = type("NoLengthHintSet", (set,), {"__iter__": iterate_without_length_hint})
+
+
+def test_filter_accepts_set_subclass_without_length_hint(png_bytes: bytes) -> None:
+    result = optimize_from_memory(png_bytes, filter=cast("Any", NoLengthHintSet({"none"})))
+
+    assert_png_structure(result)
 
 
 def test_predefined_filter_rejects_mapping() -> None:

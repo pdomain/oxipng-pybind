@@ -98,6 +98,12 @@ def current_repo(runner: GhRunner) -> str:
     return str(payload["nameWithOwner"])
 
 
+def dict_items(value: object) -> list[dict[str, object]]:
+    """Return the object entries of a JSON array, or nothing for any other value."""
+    items = cast("list[object]", value) if isinstance(value, list) else []
+    return [cast("dict[str, object]", item) for item in items if isinstance(item, dict)]
+
+
 def required_check_names(protection: dict[str, object]) -> set[str]:
     """Return required status and check names from a branch protection payload."""
     required_status_checks = protection.get("required_status_checks")
@@ -110,13 +116,11 @@ def required_check_names(protection: dict[str, object]) -> set[str]:
     if isinstance(contexts, list):
         names.update(str(context) for context in cast("list[object]", contexts))
 
-    checks = status_checks.get("checks", [])
-    if isinstance(checks, list):
-        for check in cast("list[object]", checks):
-            if isinstance(check, dict):
-                check_payload = cast("dict[str, object]", check)
-                if check_payload.get("context"):
-                    names.add(str(check_payload["context"]))
+    names.update(
+        str(check["context"])
+        for check in dict_items(status_checks.get("checks"))
+        if check.get("context")
+    )
     return names
 
 
@@ -128,11 +132,7 @@ def branch_rules(repo: str, branch: str, runner: GhRunner) -> list[dict[str, obj
         return None
     if not isinstance(payload, list):
         return None
-    return [
-        cast("dict[str, object]", rule)
-        for rule in cast("list[object]", payload)
-        if isinstance(rule, dict)
-    ]
+    return dict_items(cast("list[object]", payload))
 
 
 def ruleset_check_names(rules: Sequence[Mapping[str, object]]) -> set[str]:
@@ -180,15 +180,30 @@ def audit_branch_protection(
 
 def available_secret_names(secrets_payload: dict[str, object]) -> set[str]:
     """Return repository secret names exposed by the GitHub Actions API."""
-    secrets = secrets_payload.get("secrets", [])
-    if not isinstance(secrets, list):
-        return set()
     return {
-        str(cast("dict[str, object]", secret)["name"])
-        for secret in cast("list[object]", secrets)
-        if isinstance(secret, dict)
-        and isinstance(cast("dict[str, object]", secret).get("name"), str)
+        str(secret["name"])
+        for secret in dict_items(secrets_payload.get("secrets"))
+        if isinstance(secret.get("name"), str)
     }
+
+
+def audit_line(passed: bool, when_passed: str, when_failed: str) -> AuditLine:
+    """Build a result line with the message that matches its outcome."""
+    return AuditLine(passed, when_passed if passed else when_failed)
+
+
+def requirement_lines(
+    kind: str, found: str, required: Sequence[str], actual: set[str]
+) -> list[AuditLine]:
+    """Report whether each required check or secret exists."""
+    return [
+        audit_line(
+            name in actual,
+            f"required {kind} {found}: {name}",
+            f"required {kind} missing: {name}",
+        )
+        for name in required
+    ]
 
 
 def audit_settings(
@@ -201,63 +216,38 @@ def audit_settings(
     """Audit repository settings that the GitHub API exposes reliably."""
     repo_payload = gh_api(f"repos/{repo}", runner)
     default_branch = str(repo_payload.get("default_branch", ""))
+    branch_message = f"default branch is {default_branch}, expected master"
     checks: list[AuditLine] = [
-        AuditLine(
-            default_branch == "master", f"default branch is {default_branch}, expected master"
-        ),
-        AuditLine(
+        AuditLine(default_branch == "master", branch_message),
+        audit_line(
             repo_payload.get("allow_auto_merge") is True,
-            "repository auto-merge is enabled"
-            if repo_payload.get("allow_auto_merge") is True
-            else "repository auto-merge is disabled",
+            "repository auto-merge is enabled",
+            "repository auto-merge is disabled",
         ),
-        AuditLine(
+        audit_line(
             repo_payload.get("allow_rebase_merge") is True,
-            "rebase merge is enabled"
-            if repo_payload.get("allow_rebase_merge") is True
-            else "rebase merge is disabled",
+            "rebase merge is enabled",
+            "rebase merge is disabled",
         ),
-        AuditLine(
+        audit_line(
             repo_payload.get("allow_merge_commit") is False,
-            "merge commits are disabled"
-            if repo_payload.get("allow_merge_commit") is False
-            else "merge commits are enabled",
+            "merge commits are disabled",
+            "merge commits are enabled",
         ),
-        AuditLine(
+        audit_line(
             repo_payload.get("allow_squash_merge") is False,
-            "squash merges are disabled"
-            if repo_payload.get("allow_squash_merge") is False
-            else "squash merges are enabled",
+            "squash merges are disabled",
+            "squash merges are enabled",
         ),
     ]
 
     protection_lines, actual_required_checks = audit_branch_protection(repo, default_branch, runner)
     checks.extend(protection_lines)
-    checks.extend(
-        [
-            AuditLine(
-                check_name in actual_required_checks,
-                f"required check present: {check_name}"
-                if check_name in actual_required_checks
-                else f"required check missing: {check_name}",
-            )
-            for check_name in required_checks
-        ]
-    )
+    checks.extend(requirement_lines("check", "present", required_checks, actual_required_checks))
 
     secrets_payload = gh_api(f"repos/{repo}/actions/secrets", runner)
     actual_secrets = available_secret_names(secrets_payload)
-    checks.extend(
-        [
-            AuditLine(
-                secret_name in actual_secrets,
-                f"required secret available: {secret_name}"
-                if secret_name in actual_secrets
-                else f"required secret missing: {secret_name}",
-            )
-            for secret_name in required_secrets
-        ]
-    )
+    checks.extend(requirement_lines("secret", "available", required_secrets, actual_secrets))
     return checks
 
 

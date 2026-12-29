@@ -113,7 +113,7 @@ reason = "Added CLI test module 2026-12-10 for PR #23 integration: current size 
 [[module]]
 name = "scripts-daily"
 owns = "Run local daily dependency, upstream, and repository health checks."
-paths = ["scripts/daily_check.py"]
+paths = ["scripts/daily_check.py", "scripts/daily_report.py"]
 tests = [
     "tests/test_daily_check.py",
     "tests/test_install_daily_timer.py",

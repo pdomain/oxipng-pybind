@@ -98,7 +98,7 @@ repository health checks run locally:
 just daily-check
 ```
 
-`just daily-check` runs `scripts/daily_check.py`, emits structured JSON
+`just daily-check` runs `python -m scripts.daily_check`, emits structured JSON
 release-judgment output via `scripts/classify_dependency_refresh.py --json`,
 and files `agent-ops` briefs for division `oxipng-pybind` when action or
 review is needed.

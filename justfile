@@ -193,7 +193,7 @@ dependency-refresh-check:
 
 # Run local daily dependency, upstream, and health checks.
 daily-check *args: _wait-cpu
-    uv run --no-sync --group dev python scripts/daily_check.py "$@"
+    uv run --no-sync --group dev python -m scripts.daily_check "$@"
 
 # Refresh reviewed GitHub Action pins and sync the allowlist for local sign-off.
 refresh-actions:

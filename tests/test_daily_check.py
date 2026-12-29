@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from scripts import daily_check
+from scripts import daily_check, daily_report
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -38,9 +38,9 @@ def test_parse_release_verdict_parses_valid_json() -> None:
         }
     )
 
-    verdict = daily_check.parse_release_verdict(payload)
+    verdict = daily_report.parse_release_verdict(payload)
 
-    assert verdict == daily_check.ReleaseVerdict(
+    assert verdict == daily_report.ReleaseVerdict(
         release_needed=True,
         label="release-needed",
         reason="Cargo.toml changed.",
@@ -50,10 +50,10 @@ def test_parse_release_verdict_parses_valid_json() -> None:
 def test_parse_release_verdict_rejects_invalid_payloads() -> None:
     """Malformed or incomplete verdict JSON raises ValueError."""
     with pytest.raises(ValueError, match="invalid release verdict JSON"):
-        daily_check.parse_release_verdict("{not-json")
+        daily_report.parse_release_verdict("{not-json")
 
     with pytest.raises(TypeError, match="missing required fields"):
-        daily_check.parse_release_verdict(json.dumps({"release_needed": "yes", "label": "x"}))
+        daily_report.parse_release_verdict(json.dumps({"release_needed": "yes", "label": "x"}))
 
 
 def test_check_py_audit_lock_surfaces_known_pillow_advisory_transparently(
@@ -237,7 +237,7 @@ def _report(
     upstream: str = UPSTREAM_CURRENT,
     changed: str = "",
     failing: tuple[str, ...] = ("nothing",),
-) -> tuple[daily_check.DailyCheckReport, list[list[str]]]:
+) -> tuple[daily_report.DailyCheckReport, list[list[str]]]:
     """Run the daily checks with every subprocess faked and no release needed."""
     commands: list[list[str]] = []
     verdict = {"release_needed": False, "label": "no-release-needed", "reason": "Tooling only."}
@@ -265,7 +265,7 @@ def test_tooling_only_refresh_is_reported_without_brief(
     report, _ = _report(monkeypatch, tmp_path, changed="uv.lock\n")
 
     assert report.brief is None
-    assert "Updates available in uv.lock." in daily_check.format_text_report(report)
+    assert "Updates available in uv.lock." in daily_report.format_text_report(report)
 
 
 def test_new_upstream_version_files_decision_brief(

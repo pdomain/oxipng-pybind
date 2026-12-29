@@ -31,7 +31,8 @@ with JSON release-judgment output):
 just daily-check
 ```
 
-`just daily-check` runs `scripts/daily_check.py`, invokes
+`just daily-check` runs `python -m scripts.daily_check`, which builds its report
+with `scripts/daily_report.py`. It invokes
 `scripts/classify_dependency_refresh.py --json` for a structured
 release-judgment verdict, records known unfixed advisories (such as
 `pillow 13.0.0` / `GHSA-rr9w-vmjp-9cg9`) without masking unrelated audit

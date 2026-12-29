@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import binascii
-import importlib
 import shutil
 import struct
 import sys
@@ -22,9 +21,6 @@ from oxipng import BitDepth, ColorType, PngError, RawImage, optimize, optimize_f
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-
-    # Pillow is optional: it is imported with importlib only when a check needs it.
-    from PIL import Image, PngImagePlugin
 
 TYPING_FILES = {"oxipng/__init__.pyi", "oxipng/py.typed"}
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -58,22 +54,20 @@ def make_stdlib_png_bytes() -> bytes:
 
 def make_pillow_png_bytes() -> bytes:
     """Create a small PNG for smoke testing."""
-    pillow_image = importlib.import_module("PIL.Image")
-    png_plugin = importlib.import_module("PIL.PngImagePlugin")
+    from PIL import Image, PngImagePlugin  # noqa: PLC0415 - optional 3.11+ smoke dependency.
 
     buffer = BytesIO()
-    info: PngImagePlugin.PngInfo = png_plugin.PngInfo()
+    info = PngImagePlugin.PngInfo()
     info.add_text("Comment", "wheel smoke metadata")
-    pillow_image.new("RGBA", (16, 16), (255, 255, 255, 255)).save(
-        buffer, format="PNG", pnginfo=info
-    )
+    Image.new("RGBA", (16, 16), (255, 255, 255, 255)).save(buffer, format="PNG", pnginfo=info)
     return buffer.getvalue()
 
 
 def verify_png_with_pillow(source: Path | BytesIO) -> None:
     """Verify a PNG file or in-memory stream with Pillow."""
-    pillow_image = importlib.import_module("PIL.Image")
-    image: Image.Image = pillow_image.open(source)
+    from PIL import Image  # noqa: PLC0415 - optional 3.11+ smoke dependency.
+
+    image = Image.open(source)
     with image:
         image.verify()
 

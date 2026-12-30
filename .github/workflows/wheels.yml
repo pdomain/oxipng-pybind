@@ -148,7 +148,7 @@ jobs:
             smoke-args: ""
             smoke: true
           - artifact: wheels-macos-aarch64
-            runner: macos-latest
+            runner: macos-15
             target: aarch64-apple-darwin
             expected-platform: macosx_*_arm64
             python: "3.10"
@@ -158,7 +158,7 @@ jobs:
             smoke-args: --stdlib-png
             smoke: true
           - artifact: wheels-macos-aarch64-py311
-            runner: macos-latest
+            runner: macos-15
             target: aarch64-apple-darwin
             expected-platform: macosx_*_arm64
             python: "3.11"

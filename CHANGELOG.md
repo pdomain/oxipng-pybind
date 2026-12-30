@@ -7,6 +7,24 @@ last_verified: 2026-12-10
 
 ## Release Notes
 
+## 10.2.1.post5 - Update PyO3 and bundled Rust dependencies
+
+- Updated PyO3 from 0.29.3 to 0.30.1, and `libdeflater` and `libdeflate-sys`
+  from 1.27.0 to 1.27.1. Updated `indexmap` from 2.14.2 to 2.15.0, `libc`
+  from 0.2.191 to 0.2.192, and `rustc-hash` from 2.1.4 to 2.1.5.
+- Updated the build dependencies `cc` from 1.14.0 to 1.16.0, `proc-macro2`
+  from 1.0.107 to 1.0.113, and `syn` from 2.0.119 to 3.0.12. Refreshed
+  third-party notices.
+- Building from source now requires Rust 1.88 or later. The declared minimum
+  was 1.85.1. See [build from source](docs/usage/build-from-source.md).
+- Passing too many positional arguments together with a keyword option still
+  raises `TypeError`, but the message no longer counts the keyword arguments.
+- Removed the unused `gitlint` development dependency and the `click` and `sh`
+  overrides it needed. Updated Pylint from 4.1.3 to 4.1.5 and refreshed other
+  development dependencies, pre-commit hooks, and GitHub Action pins.
+- Code that uses the public Python API needs no changes. The package still
+  wraps upstream `oxipng` 10.2.1. Python runtime dependencies remain empty.
+
 ## 10.2.1.post4 - Add the oxipng-py command
 
 - Added the `oxipng-py` command and `python -m oxipng` entry point for file,

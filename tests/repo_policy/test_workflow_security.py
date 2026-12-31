@@ -144,10 +144,15 @@ def test_release_tag_workflow_contains_release_token_to_push_step() -> None:
     assert token_steps == [create]
 
 
-def test_workflows_run_only_on_manual_dispatch() -> None:
-    """Routine checks run locally; workflows have no automatic or scheduled triggers."""
+def test_only_release_tags_start_a_workflow_automatically() -> None:
+    """Routine checks run locally; only a pushed release tag starts the publishing workflow."""
     workflows = sorted((ROOT / ".github/workflows").glob("*.yml"))
     assert workflows
     for path in workflows:
         workflow = load_workflow(str(path.relative_to(ROOT)))
-        assert set(workflow_trigger(workflow)) == {"workflow_dispatch"}, path.name
+        trigger = workflow_trigger(workflow)
+        if path.name == "wheels.yml":
+            assert set(trigger) == {"workflow_dispatch", "push"}
+            assert trigger["push"] == {"tags": ["v*"]}
+        else:
+            assert set(trigger) == {"workflow_dispatch"}, path.name

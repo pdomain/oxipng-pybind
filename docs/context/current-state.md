@@ -25,7 +25,8 @@ outside durable process docs.
   point, along with C11 atomics fixes for Windows wheels and dependency updates.
 - `10.2.1.post3` shipped `crc32fast` `1.5.5` and `bumpalo` `3.20.4`.
 - Automatic and scheduled triggers in `.github/workflows/` are disabled
-  (manual `workflow_dispatch` only). Routine dependency, upstream, and
+  (manual `workflow_dispatch` only), except that pushing a `v*` release tag
+  starts `wheels.yml` and publishes to PyPI. Routine dependency, upstream, and
   repository health checks run locally via `just daily-check`
   (`scripts/daily_check.py`).
 

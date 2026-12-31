@@ -1,6 +1,7 @@
 name: wheels
 
-# Automatic triggers disabled: routine checks run locally (docs/plans/local-daily-checks.md).
+# Routine checks run locally (docs/plans/local-daily-checks.md). Only a release tag starts this
+# workflow automatically, because the publish job runs only on a tag push.
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +13,9 @@ on:
         options:
           - none
           - testpypi
+  push:
+    tags:
+      - "v*"
 
 permissions:
   contents: read

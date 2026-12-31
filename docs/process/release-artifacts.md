@@ -28,8 +28,7 @@ working on one stage of the local artifact pipeline.
 only workflow that publishes artifacts. It runs for:
 
 - `workflow_dispatch`;
-- `v*` tags;
-- pull requests that touch release files.
+- `v*` tags.
 
 Manual runs are build-only by default. Set `publish-target` to `testpypi` to
 publish verified artifacts to TestPyPI through the `testpypi` GitHub

@@ -130,7 +130,7 @@ dependencies retain their upstream licenses and notices.
 - License: MIT
 
 - Project: [syn](https://github.com/dtolnay/syn)
-- Version: 3.0.12
+- Version: 3.0.14
 - License: MIT OR Apache-2.0
 
 - Project: [unicode-ident](https://github.com/dtolnay/unicode-ident)

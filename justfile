@@ -321,6 +321,20 @@ sprawl-audit *args:
     set -euo pipefail
     agent-practice-sprawl audit "$@"
 
+# Check Agent Practice Sprawl performance budgets against the committed baseline.
+sprawl-perf *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v agent-practice-sprawl >/dev/null 2>&1; then
+        if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+            echo "agent-practice-sprawl not installed on GitHub Actions runner; skipping"
+            exit 0
+        fi
+        echo "install agent-practice-sprawl" >&2
+        exit 1
+    fi
+    agent-practice-sprawl perf --no-update "$@"
+
 # Copy .env.just into each new git worktree of this checkout (idempotent).
 install-worktree-hook:
     #!/usr/bin/env bash
@@ -362,7 +376,7 @@ check-cli-parity:
     uv run --no-sync --group dev python -m scripts.scan_upstream_surface --check-cli
 
 # Run the full local verification gate.
-check: _wait-cpu format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test test-slow build smoke docs sprawl
+check: _wait-cpu format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test test-slow build smoke docs sprawl sprawl-perf
 
 # Run full CI (environment setup plus all verification gates).
 ci: _wait-cpu setup-env check

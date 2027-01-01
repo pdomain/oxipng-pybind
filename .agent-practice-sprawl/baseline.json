@@ -1,6 +1,7 @@
 {
   "boundary_rule": 1,
   "graph_rule": 1,
+  "identity_origin": "d02833e2a5f2cad2cc71280bff35819c24a9fa33",
   "sections": {
     "adr-trace": {},
     "arch-api-break": {},
@@ -108,6 +109,23 @@
       }
     },
     "module-weight": {},
+    "perf": {
+      "cli-batch-optimize.optimize.a.png": {
+        "value": 1
+      },
+      "cli-batch-optimize.optimize.b.png": {
+        "value": 1
+      },
+      "cli-batch-optimize.optimize.c.png": {
+        "value": 1
+      },
+      "cli-batch-optimize.optimize.d.png": {
+        "value": 1
+      },
+      "cli-batch-optimize.optimize.total": {
+        "value": 4
+      }
+    },
     "private-access": {},
     "reimplementation": {
       "scripts/scan_upstream_surface.py::load_rustdoc_json#json-io": {

@@ -11,6 +11,12 @@ require_files = ["AGENTS.md"]
 pytest_timeout = true
 max_unpushed_commits = 30
 
+[[perf]]
+name = "cli-batch-optimize"
+kind = "count"
+command = ["uv", "run", "--no-sync", "--group", "dev", "python", "-B", "-m", "tests.helpers.cli_perf"]
+reason = "oxipng.cli invokes oxipng.optimize once per PNG target across a multi-file batch"
+
 [[module]]
 name = "tests.api"
 owns = "Verify the public Python API, including pyoxipng compatibility and support for Python tooling."

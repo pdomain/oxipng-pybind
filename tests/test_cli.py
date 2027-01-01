@@ -26,6 +26,7 @@ from scripts.scan_upstream_surface import (
 )
 from scripts.upstream.cli_source import parse_upstream_cli
 from scripts.upstream.local_cli_check import LocalCliSurface, validate_local_cli
+from tests.helpers.cli_perf import measure_cli_batch_optimize
 from tests.helpers.png import assert_png_path, assert_png_structure, make_png_bytes, png_chunk_names
 
 
@@ -738,3 +739,13 @@ def test_cli_parity_detects_local_drift_and_disallowed_flags() -> None:
     assert any("value mismatch for --strip" in err for err in errors)
     assert any("range mismatch for --zc" in err for err in errors)
     assert any("display chunks mismatch" in err for err in errors)
+
+
+def test_cli_batch_optimize_work_count() -> None:
+    assert measure_cli_batch_optimize() == {
+        "optimize.a.png": 1,
+        "optimize.b.png": 1,
+        "optimize.c.png": 1,
+        "optimize.d.png": 1,
+        "optimize.total": 4,
+    }

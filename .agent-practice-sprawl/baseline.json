@@ -124,6 +124,9 @@
       },
       "cli-batch-optimize.optimize.total": {
         "value": 4
+      },
+      "native-optimize": {
+        "value": 341224834
       }
     },
     "private-access": {},

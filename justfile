@@ -333,7 +333,29 @@ sprawl-perf *args:
         echo "install agent-practice-sprawl" >&2
         exit 1
     fi
-    agent-practice-sprawl perf --no-update "$@"
+    if [ "$#" -eq 0 ]; then
+        exec agent-practice-sprawl perf --no-update --name cli-batch-optimize
+    fi
+    exec agent-practice-sprawl perf --no-update "$@"
+
+# Run optional Valgrind callgrind native instruction budgets (skips if valgrind is absent).
+sprawl-perf-native: _wait-cpu
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v valgrind >/dev/null 2>&1; then
+        echo "valgrind not installed; skipping native instruction budget"
+        exit 0
+    fi
+    if ! command -v agent-practice-sprawl >/dev/null 2>&1; then
+        if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+            echo "agent-practice-sprawl not installed on GitHub Actions runner; skipping"
+            exit 0
+        fi
+        echo "install agent-practice-sprawl" >&2
+        exit 1
+    fi
+    scripts/with-build-scratch uv run --group dev maturin develop --release --quiet
+    exec agent-practice-sprawl perf --no-update --name native-optimize
 
 # Copy .env.just into each new git worktree of this checkout (idempotent).
 install-worktree-hook:

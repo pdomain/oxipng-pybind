@@ -53,5 +53,34 @@ def measure_cli_batch_optimize() -> dict[str, int]:
     return counts
 
 
+_NATIVE_OPTIONS: dict[str, Any] = {
+    "level": 0,
+    "strip": "all",
+    "idat_recoding": False,
+    "bit_depth_reduction": False,
+    "color_type_reduction": False,
+    "palette_reduction": False,
+    "grayscale_reduction": False,
+    "optimize_alpha": False,
+}
+
+
+def measure_native_optimize(iterations: int = 80) -> int:
+    """Run deterministic single-threaded native oxipng.optimize for instruction budgeting."""
+    sample = make_stdlib_png_bytes()
+    total_bytes = 0
+    with tempfile.TemporaryDirectory(prefix="oxipng-native-perf-") as scratch:
+        src, dst = Path(scratch) / "sample.png", Path(scratch) / "optimized.png"
+        src.write_bytes(sample)
+        for _ in range(iterations):
+            oxipng.optimize(src, dst, **_NATIVE_OPTIONS)
+            total_bytes += dst.stat().st_size
+        assert_png_path(dst)
+    return total_bytes
+
+
 if __name__ == "__main__":
-    sys.stdout.write(f"{json.dumps(measure_cli_batch_optimize())}\n")
+    if sys.argv[1:] == ["--native"]:
+        measure_native_optimize()
+    else:
+        sys.stdout.write(f"{json.dumps(measure_cli_batch_optimize())}\n")

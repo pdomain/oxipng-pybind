@@ -17,6 +17,12 @@ kind = "count"
 command = ["uv", "run", "--no-sync", "--group", "dev", "python", "-B", "-m", "tests.helpers.cli_perf"]
 reason = "oxipng.cli invokes oxipng.optimize once per PNG target across a multi-file batch"
 
+[[perf]]
+name = "native-optimize"
+kind = "instructions"
+command = [".venv/bin/python", "-B", "-m", "tests.helpers.cli_perf", "--native"]
+reason = "Deterministic Valgrind callgrind instruction budget for the native Rust oxipng.optimize hot path (tolerance 2%)"
+
 [[module]]
 name = "tests.api"
 owns = "Verify the public Python API, including pyoxipng compatibility and support for Python tooling."

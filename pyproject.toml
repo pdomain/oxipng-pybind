@@ -85,6 +85,9 @@ addopts = [
     "--strict-markers",
     "--strict-config",
 ]
+markers = [
+    "slow: slow tests excluded from fast test-py runs and enforced in CI",
+]
 testpaths = ["tests"]
 filterwarnings = ["error"]
 # Leave time for the isolated Pylint subprocess to report its own timeout.

@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 import sys
+import threading
 from importlib import metadata
 from io import BytesIO
 from pathlib import Path
@@ -541,6 +542,64 @@ def test_cli_optimizes_multiple_files_successfully(tmp_path: Path) -> None:
     for path in (first, second):
         assert_png_path(path)
         assert b"tEXt" not in png_chunk_names(path.read_bytes())
+
+
+def test_cli_parallel_multi_file_preserves_order_and_matches_sequential(
+    tmp_path: Path,
+    corrupt_png_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    inputs = [tmp_path / f"img-{i}.png" for i in range(4)]
+    for path in inputs:
+        path.write_bytes(make_png_bytes())
+    ordered = [inputs[0], corrupt_png_path, inputs[1], inputs[2], inputs[3]]
+    argv = ["-j", "-d", *(str(p) for p in ordered)]
+
+    assert main(argv) == 1
+    parallel_payload = json.loads(capsys.readouterr().out)
+    assert main(["--sequential", *argv]) == 1
+    sequential_payload = json.loads(capsys.readouterr().out)
+
+    assert parallel_payload == sequential_payload
+    assert [entry["input"] for entry in parallel_payload["results"]] == [str(p) for p in ordered]
+
+
+def test_cli_multi_file_runs_concurrently_unless_sequential(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first = tmp_path / "one.png"
+    second = tmp_path / "two.png"
+    first.write_bytes(make_png_bytes())
+    second.write_bytes(make_png_bytes())
+    barrier = threading.Barrier(2)
+
+    def parallel_analyze(path: Path, **_kwargs: object) -> oxipng.OptimizationResult:
+        barrier.wait(timeout=5.0)
+        return real_analyze(path)
+
+    real_analyze = oxipng.analyze
+    monkeypatch.setattr(oxipng, "analyze", parallel_analyze)
+    assert main(["-d", "-q", str(first), str(second)]) == 0
+
+    active = 0
+    max_active = 0
+    lock = threading.Lock()
+
+    def tracking_analyze(path: Path, **_kwargs: object) -> oxipng.OptimizationResult:
+        nonlocal active, max_active
+        with lock:
+            active += 1
+            max_active = max(max_active, active)
+        try:
+            return real_analyze(path)
+        finally:
+            with lock:
+                active -= 1
+
+    monkeypatch.setattr(oxipng, "analyze", tracking_analyze)
+    assert main(["--sequential", "-d", "-q", str(first), str(second)]) == 0
+    assert max_active == 1
 
 
 def test_cli_reports_failures_and_keeps_going(

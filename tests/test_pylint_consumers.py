@@ -13,6 +13,8 @@ import pytest
 
 import oxipng
 
+pytestmark = pytest.mark.slow
+
 # Standard Ebooks injects this release into the toolset environment.
 # It resolves to Astroid 4.0.4, the same line as the original workaround.
 _EXTERNAL_PYLINT_VERSIONS = ("4.0.6",)

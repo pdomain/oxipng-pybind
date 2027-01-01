@@ -74,20 +74,42 @@ test *args: _wait-cpu
         exec scripts/with-build-scratch uv run --no-sync --group dev pytest "$@"
     fi
 
-# Run Rust tests.
+# Run Rust tests (skipped when no Rust tests exist).
 test-rust:
-    scripts/with-build-scratch cargo test
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if find src tests -name '*.rs' -type f 2>/dev/null | xargs -r grep -qE '#\[(tokio::)?test\]|#\[cfg\(test\)\]'; then
+        scripts/with-build-scratch cargo test
+    else
+        echo "No Rust tests found; skipping cargo test."
+    fi
 
 # Run Python tests against editable extension (pass pytest args for a focused run).
 test-py *args:
     #!/usr/bin/env bash
     set -euo pipefail
-    scripts/with-build-scratch uv run --group dev maturin develop --quiet
+    venv="${UV_PROJECT_ENVIRONMENT:-.venv}"
+    ext=""
+    for candidate in "$venv"/lib/python*/site-packages/_oxipng/_oxipng*.so "$venv"/Lib/site-packages/_oxipng/_oxipng*.pyd; do
+        if [ -f "$candidate" ]; then
+            ext="$candidate"
+            break
+        fi
+    done
+    if [ -z "$ext" ] || [ Cargo.toml -nt "$ext" ] || [ Cargo.lock -nt "$ext" ] || [ -n "$(find src -type f -newer "$ext" -print -quit)" ]; then
+        scripts/with-build-scratch uv run --group dev maturin develop --quiet
+    fi
     if [ "$#" -eq 0 ]; then
-        exec scripts/with-build-scratch uv run --no-sync --group dev pytest -v -ra -n auto --cov=oxipng --cov=scripts --cov-branch --cov-report=term-missing:skip-covered --cov-fail-under=60
+        exec scripts/with-build-scratch uv run --no-sync --group dev pytest -v -ra -n auto -m "not slow" --cov=oxipng --cov=scripts --cov-branch --cov-report=term-missing:skip-covered --cov-fail-under=60
     else
         exec scripts/with-build-scratch uv run --no-sync --group dev pytest "$@"
     fi
+
+# Run slow Python tests (excluded from fast test-py, mandatory in check/ci).
+test-slow:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    exec scripts/with-build-scratch uv run --no-sync --group dev pytest -v -ra -n auto -m slow
 
 # Run pytest with branch coverage and HTML report.
 coverage:
@@ -340,7 +362,7 @@ check-cli-parity:
     uv run --no-sync --group dev python -m scripts.scan_upstream_surface --check-cli
 
 # Run the full local verification gate.
-check: _wait-cpu format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test build smoke docs sprawl
+check: _wait-cpu format-check pre-commit-check lint rust-deny py-audit-lock third-party-notices-check typecheck check-cli-parity test test-slow build smoke docs sprawl
 
 # Run full CI (environment setup plus all verification gates).
 ci: _wait-cpu setup-env check

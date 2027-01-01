@@ -4,14 +4,19 @@ Flags track upstream Rust `oxipng` 10.2.1 as far as `oxipng-pybind` bindings
 support.
 """
 
+from __future__ import annotations
+
 import json
 import sys
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from oxipng._cli.arguments import PROG_NAME, CliOptions, package_version, parse_options
-from oxipng._cli.execution import run_target
+from oxipng._cli.execution import run_targets
 from oxipng._cli.targets import TargetOutcome, collect_targets, prepare_output_dir
 from oxipng._cli.values import GIB, KIB, MIB
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -128,7 +133,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stderr.write(f"{PROG_NAME}: error: {flag} needs exactly one input file\n")
         return 2
 
-    outcomes = pre_errors + [run_target(target, options) for target in targets]
+    outcomes = pre_errors + run_targets(targets, options)
     using_stdout = any(target.to_stdout for target in targets)
 
     if not using_stdout:

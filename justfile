@@ -366,3 +366,14 @@ check: _wait-cpu format-check pre-commit-check lint rust-deny py-audit-lock thir
 
 # Run full CI (environment setup plus all verification gates).
 ci: _wait-cpu setup-env check
+
+# Audit tests for structural smells and speed hazards.
+test-audit *args:
+    #!/bin/sh
+    set -eu
+    command -v audit-tests >/dev/null 2>&1 || {
+        printf '%s\n' 'audit-tests not found on PATH; install agent-practice-builds' >&2
+        exit 1
+    }
+    if [ "$#" -eq 0 ]; then set -- tests; fi
+    exec audit-tests "$@"

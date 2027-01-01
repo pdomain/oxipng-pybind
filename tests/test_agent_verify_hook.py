@@ -16,6 +16,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 from agent_verify import check
 from agent_verify.check import handle
@@ -963,7 +964,8 @@ class CheckTests(unittest.TestCase):
         """The checker kills a recipe that exceeds the profile timeout."""
         self._commit_profile(mode="enforce", recipe_body="sleep 30", timeout_seconds=1)
         self._dirty_package()
-        code, out, _err = self._run(self._stop_event())
+        with patch("agent_verify.check._HOST_MARGIN_SECONDS", 0.15):
+            code, out, _err = self._run(self._stop_event())
         assert code == 2
         assert "timed out" in out
 
@@ -1145,7 +1147,8 @@ class CheckTests(unittest.TestCase):
         self._commit_profile(mode="enforce", timeout_seconds=1, receipts=True)
         self._commit_branch_change("oxipng/changed.py")
         env = self._install_verifier("sleep 30\n")
-        code, out, _err = self._run(self._stop_event(), env)
+        with patch("agent_verify.check._HOST_MARGIN_SECONDS", 0.15):
+            code, out, _err = self._run(self._stop_event(), env)
         assert code == 2
         assert "receipt-missing" in out
         assert "timed out" in out

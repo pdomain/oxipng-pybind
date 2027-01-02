@@ -1,11 +1,22 @@
 ---
 kind: reference
 status: active
-last_verified: 2026-12-10
+last_verified: 2027-01-01
 ---
 # Changelog
 
 ## Release Notes
+
+## Unreleased
+
+- Parallelized multi-file batch optimization in `oxipng-py` and
+  `python -m oxipng` using a bounded thread pool while the Rust extension
+  releases the GIL (measured 5.26x faster on 16x 512x512 PNG batches),
+  preserving deterministic output order.
+- Updated the `syn` build dependency from 3.0.12 to 3.0.14.
+- Added `just test-audit`, deterministic `cli-batch-optimize` work-count CI
+  budgets, and optional Valgrind `native-optimize` instruction-count checks.
+- The public Python API and optimization behavior are unchanged.
 
 ## 10.2.1.post5 - Update PyO3 and bundled Rust dependencies
 

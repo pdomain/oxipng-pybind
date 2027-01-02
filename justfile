@@ -338,10 +338,14 @@ sprawl-perf *args:
     fi
     exec agent-practice-sprawl perf --no-update "$@"
 
-# Run optional Valgrind callgrind native instruction budgets (skips if valgrind is absent).
+# Run optional Linux x86_64 Valgrind callgrind native instruction budgets (skips on other platforms or if valgrind is absent).
 sprawl-perf-native: _wait-cpu
     #!/usr/bin/env bash
     set -euo pipefail
+    if [ "$(uname -s)" != "Linux" ] || [ "$(uname -m)" != "x86_64" ]; then
+        echo "sprawl-perf-native requires Linux x86_64 (baseline is arch/libc/Python-pinned); skipping"
+        exit 0
+    fi
     if ! command -v valgrind >/dev/null 2>&1; then
         echo "valgrind not installed; skipping native instruction budget"
         exit 0
